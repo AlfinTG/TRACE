@@ -86,7 +86,6 @@ export function WelcomeCard({
             onClick={() => onSelectIntent(opt.id)}
             disabled={disabled}
           >
-            <span className="ga-intent-num">0{idx + 1}</span>
             <span className="ga-intent-copy">
               <strong>{lang === 'hi' ? opt.labelHi : opt.label}</strong>
               <small>{lang === 'hi' ? opt.descHi : opt.desc}</small>
