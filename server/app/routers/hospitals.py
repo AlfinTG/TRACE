@@ -82,7 +82,8 @@ def list_hospitals(
     items = []
     for fac in facilities:
         item = _facility_base(fac)
-        item["distance_km"] = round(haversine_km(area_row["lat"], area_row["lon"], fac.lat, fac.lon), 1) if area_row else None
+        has_coords = fac.lat is not None and fac.lon is not None
+        item["distance_km"] = round(haversine_km(area_row["lat"], area_row["lon"], fac.lat, fac.lon), 1) if (area_row and has_coords) else None
         if treatment_id:
             entry = price_map.get(fac.id)
             item["sample_price"] = entry.price if entry else None
@@ -93,7 +94,7 @@ def list_hospitals(
     if max_distance_km is not None and area_row is not None:
         items = [i for i in items if i["distance_km"] is not None and i["distance_km"] <= max_distance_km]
     if area_row is not None:
-        items.sort(key=lambda i: (i["distance_km"], i["name"]))
+        items.sort(key=lambda i: (i["distance_km"] is None, i["distance_km"] if i["distance_km"] is not None else 0.0, i["name"]))
     elif treatment_id:
         items.sort(key=lambda i: (i.get("sample_price") is None, i.get("sample_price") or 0, i["name"]))
     else:
