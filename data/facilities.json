@@ -121,6 +121,68 @@
           "fee": 400
         }
       ]
+    },
+    {
+      "name": "Sri Aurobindo Institute of Medical Sciences (SAIMS)",
+      "kind": "hospital",
+      "city": "Indore",
+      "area": "Indore Ujjain Road",
+      "address": "Indore Ujjain State Highway, near Rau, Indore, Madhya Pradesh 453555 (sample listing)",
+      "lat": 22.7864,
+      "lon": 75.803,
+      "type": "trust",
+      "price_band": "standard",
+      "price_index": 0.98,
+      "emergency": true,
+      "specialties": [
+        "general_medicine",
+        "cardiology",
+        "orthopedics",
+        "neurology",
+        "gastroenterology",
+        "pulmonology",
+        "gynecology",
+        "pediatrics",
+        "ent",
+        "ophthalmology",
+        "dermatology"
+      ],
+      "services": [
+        "emergency",
+        "icu",
+        "ambulance",
+        "blood_bank",
+        "dialysis",
+        "imaging",
+        "pharmacy",
+        "lab",
+        "day_care",
+        "maternity",
+        "nicu",
+        "physiotherapy",
+        "cath_lab"
+      ],
+      "description": "Large medical college hospital on the Indore Ujjain highway. Sample listing with a trauma and teaching focus.",
+      "doctors": [
+        {
+          "role": "Orthopedic Surgeon (sample profile)",
+          "specialty": "orthopedics",
+          "availability": "Mon to Sat, 9:00 to 13:00 (sample)",
+          "fee": 450
+        },
+        {
+          "role": "Pediatrician (sample profile)",
+          "specialty": "pediatrics",
+          "availability": "Mon to Sat, 10:00 to 14:00 (sample)",
+          "fee": 350
+        },
+        {
+          "role": "ENT Consultant (sample profile)",
+          "specialty": "ent",
+          "availability": "Tue, Thu, Sat, 10:00 to 13:00 (sample)",
+          "fee": 400
+        }
+      ]
     }
   ]
 }
