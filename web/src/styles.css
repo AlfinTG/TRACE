@@ -1698,21 +1698,92 @@ button {
 /* ---------- Hospitals ---------- */
 .filters {
   margin-bottom: 24px;
-  padding: 20px;
-  border-radius: var(--radius);
-  border: 1px solid var(--line);
-  background: rgba(7, 35, 52, 0.45);
+  padding: 22px 24px;
+  border-radius: 16px;
+  border: 1px solid rgba(143, 166, 179, 0.22);
+  background: rgba(11, 48, 72, 0.72);
+  box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.55);
 }
 
 .filter-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
+  gap: 16px 18px;
   align-items: end;
+}
+
+.filters .label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: #9bb3c2;
+  margin-bottom: 2px;
+}
+
+.filters .select {
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 42px;
+  padding: 9px 36px 9px 13px;
+  border-radius: 10px;
+  border: 1px solid rgba(143, 166, 179, 0.28);
+  background-color: rgba(7, 30, 46, 0.85);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239bb3c2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 15px;
+  font-size: 14px;
+  transition: border-color 150ms ease-out, box-shadow 150ms ease-out, background-color 150ms ease-out;
+}
+
+.filters .select:hover:not(:disabled) {
+  border-color: rgba(185, 241, 47, 0.45);
+}
+
+.filters .select:focus {
+  outline: none;
+  border-color: var(--lime);
+  box-shadow: 0 0 0 3px rgba(185, 241, 47, 0.16);
+}
+
+.filters .field-check {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.filters .check-row {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 13px;
+  border-radius: 10px;
+  border: 1px solid rgba(143, 166, 179, 0.28);
+  background: rgba(7, 30, 46, 0.85);
+  font-size: 14px;
+  font-weight: 500;
+  transition: border-color 150ms ease-out;
+}
+
+.filters .check-row:hover {
+  border-color: rgba(185, 241, 47, 0.45);
+}
+
+.filters .check-row input {
+  accent-color: var(--lime);
 }
 
 .emergency-link {
   margin-top: 2px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--lime);
+  text-decoration: none;
+  padding-left: 2px;
+}
+
+.emergency-link:hover {
+  text-decoration: underline;
 }
 
 .discover-grid {
