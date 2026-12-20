@@ -68,8 +68,8 @@ export function WelcomeCard({
 
       <p className="ga-welcome-intro ga-stagger ga-stagger-3">
         {lang === 'hi'
-          ? 'मैं आपकी स्वास्थ्य यात्रा को आसान बनाने में मदद करने के लिए यहाँ हूँ — चाहे कोई स्वास्थ्य समस्या हो, डॉक्टर खोजना हो, खर्च का अनुमान लगाना हो या मेडिकल रिपोर्ट समझनी हो।'
-          : "I'm here to help you navigate your healthcare journey — whether you're experiencing a health concern, looking for a doctor, exploring treatment costs, or trying to understand a medical report."}
+          ? 'मैं आपकी स्वास्थ्य यात्रा को आसान बनाने में मदद करने के लिए यहाँ हूँ, चाहे कोई स्वास्थ्य समस्या हो, डॉक्टर खोजना हो, खर्च का अनुमान लगाना हो या मेडिकल रिपोर्ट समझनी हो।'
+          : "I'm here to help you navigate your healthcare journey. Whether you're experiencing a health concern, looking for a doctor, exploring treatment costs, or trying to understand a medical report."}
       </p>
 
       <p className="ga-welcome-question ga-stagger ga-stagger-4">

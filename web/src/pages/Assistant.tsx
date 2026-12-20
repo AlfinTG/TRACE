@@ -421,8 +421,8 @@ export default function Assistant() {
           id: nextId(),
           role: 'assistant',
           kind: 'question',
-          text: 'Who is this consultation for? (Optional — you can skip)',
-          textHi: 'यह सलाह किसके लिए है? (वैकल्पिक — आप छोड़ सकते हैं)',
+          text: 'Who is this consultation for? (Optional, you can skip)',
+          textHi: 'यह सलाह किसके लिए है? (वैकल्पिक, आप छोड़ सकते हैं)',
         },
       ],
     }));

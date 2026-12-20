@@ -667,3 +667,113 @@
   .lp-rise, .lp-dot-live, .lp-modal-backdrop, .lp-modal-card { animation: none; }
   .lp-step-card:hover { transform: none; }
 }
+
+/* Combined landing page: header actions and Pawan estimator card tokens */
+.lp-brand-tagline {
+  display: none;
+  font-size: 13px;
+  line-height: 18px;
+  color: #8FA6B3;
+  margin-left: 4px;
+}
+@media (min-width: 640px) {
+  .lp-brand-tagline { display: inline; }
+}
+
+.lp-header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.lp-header-nav {
+  display: none;
+  align-items: center;
+  gap: 16px;
+}
+@media (min-width: 1024px) {
+  .lp-header-nav { display: flex; }
+}
+
+.lp-nav-link {
+  color: #C9D6DE;
+  text-decoration: none;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  transition: color 150ms ease-out;
+}
+.lp-nav-link:hover {
+  color: #B9F52B;
+}
+
+.lp-lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 9999px;
+  border: 1px solid #2B4A60;
+  background-color: #0F2B3E;
+}
+.lp-lang button {
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: #8FA6B3;
+  padding: 4px 10px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.lp-lang button.is-active {
+  background-color: #B9F52B;
+  color: #0D3045;
+}
+
+.lp-eyebrow {
+  margin: 0;
+  font-family: 'Spline Sans Mono', monospace;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: #B9F52B;
+}
+
+.lp-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.lp-cta-btn--ghost {
+  background-color: transparent;
+  color: #EAF2F5;
+  border: 1px solid #2B4A60;
+  box-shadow: none;
+}
+.lp-cta-btn--ghost:hover {
+  background-color: #163B52;
+  border-color: rgba(185, 245, 43, 0.45);
+  color: #FFFFFF;
+  box-shadow: none;
+}
+
+.lp-panel {
+  --l-card-bg: #10243a;
+  --l-card-fg: #f5f3ed;
+  --l-card-fg-85: rgba(245, 243, 237, 0.85);
+  --l-card-fg-75: rgba(245, 243, 237, 0.75);
+  --l-card-border: rgba(245, 243, 237, 0.15);
+  --l-card-control-bg: #10243a;
+  --l-card-control-border: rgba(245, 243, 237, 0.25);
+  --l-card-shadow: 0 20px 44px -12px rgba(16, 36, 58, 0.18);
+  --l-accent: #4d8dff;
+  --l-on-accent: #10243a;
+  --l-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+}
