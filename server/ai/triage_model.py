@@ -213,6 +213,8 @@ def predict(message: str, lang: str | None = None) -> dict:
         "disclaimer_hi": DISCLAIMER_HI,
         "emergency_message_hi": None,
         "red_flag": None,
+        "red_flags": [],
+        "sources": [],
         "low_confidence": False,
         "alternates": [],
         "reason": "",
@@ -232,6 +234,15 @@ def predict(message: str, lang: str | None = None) -> dict:
                     "title_hi": flag.get("title_hi"),
                     "matched": flag["matched_keyword"],
                 },
+                "red_flags": [
+                    {
+                        "id": flag["id"],
+                        "title": flag["title"],
+                        "title_hi": flag.get("title_hi"),
+                        "matched": flag["matched_keyword"],
+                    }
+                ],
+                "sources": ["red-flag safety rules", "symptom dataset version 1"],
                 "specialty": None,
                 "specialty_hi": None,
                 "confidence": 1.0,
@@ -253,6 +264,8 @@ def predict(message: str, lang: str | None = None) -> dict:
                 "reason": "Please describe your symptoms in words so TRACE can suggest a specialty.",
                 "reason_hi": "कृपया अपने लक्षण शब्दों में लिखें ताकि TRACE सही विभाग सुझा सके।",
                 "low_confidence": True,
+                "red_flags": [],
+                "sources": ["symptom triage model", "specialty keyword rules"],
             }
         )
         return base
@@ -288,6 +301,8 @@ def predict(message: str, lang: str | None = None) -> dict:
             "reason": reason_en,
             "reason_hi": reason_hi,
             "low_confidence": low_confidence,
+            "red_flags": [],
+            "sources": ["symptom triage model", "specialty keyword rules", "symptom dataset version 1"],
         }
     )
     return base
