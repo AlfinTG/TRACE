@@ -1,0 +1,463 @@
+text,specialty
+fever and chills,general_medicine
+high fever for three days,general_medicine
+body ache and tiredness,general_medicine
+constant weakness and fatigue,general_medicine
+mild cold and cough,general_medicine
+sore throat and runny nose,general_medicine
+headache with mild fever,general_medicine
+vomiting and loose motions,general_medicine
+loss of appetite and weakness,general_medicine
+dizziness when standing up,general_medicine
+night sweats and low grade fever,general_medicine
+recurring fever every evening,general_medicine
+dehydration and dry mouth,general_medicine
+general health checkup,general_medicine
+unexplained weight loss,general_medicine
+body pain with chills,general_medicine
+तेज़ बुखार और ठंड लगना,general_medicine
+तीन दिन से बुखार है,general_medicine
+शरीर में दर्द और कमजोरी,general_medicine
+लगातार थकान रहती है,general_medicine
+हल्की सर्दी और खांसी,general_medicine
+गले में खराश और नाक बहना,general_medicine
+सिर दर्द के साथ हल्का बुखार,general_medicine
+उल्टी और दस्त हो रहे हैं,general_medicine
+भूख नहीं लगती और कमजोरी है,general_medicine
+खड़े होने पर चक्कर आते हैं,general_medicine
+रात में पसीना और हल्का बुखार,general_medicine
+हर शाम को बुखार आता है,general_medicine
+मुँह सूखता है और पानी की कमी लगती है,general_medicine
+सामान्य स्वास्थ्य जांच करानी है,general_medicine
+बिना कारण वजन कम हो रहा है,general_medicine
+ठंड लगकर बदन दर्द होता है,general_medicine
+chest pain while walking,cardiology
+chest tightness after climbing stairs,cardiology
+heart beating very fast,cardiology
+palpitations at night,cardiology
+shortness of breath on exertion,cardiology
+swelling in both legs,cardiology
+high blood pressure not controlled,cardiology
+irregular heartbeat,cardiology
+discomfort in chest spreading to left arm,cardiology
+chest heaviness with sweating,cardiology
+dizzy spells with heart racing,cardiology
+waking up breathless at night,cardiology
+known heart patient with chest pain,cardiology
+chest discomfort during stress,cardiology
+swollen ankles and fatigue,cardiology
+flutter feeling in chest,cardiology
+चलने पर सीने में दर्द,cardiology
+सीढ़ियां चढ़ने पर छाती में भारीपन,cardiology
+दिल बहुत तेज़ धड़कता है,cardiology
+रात में धड़कन तेज़ महसूस होती है,cardiology
+थोड़ा चलने पर सांस फूलती है,cardiology
+दोनों पैरों में सूजन है,cardiology
+ब्लड प्रेशर काबू में नहीं आता,cardiology
+धड़कन अनियमित लगती है,cardiology
+सीने का दर्द बाएं हाथ तक जाता है,cardiology
+पसीने के साथ छाती में भारीपन,cardiology
+धड़कन तेज़ होने के साथ चक्कर,cardiology
+रात में सांस फूलकर नींद खुलती है,cardiology
+पुराने हृदय रोगी को सीने में दर्द,cardiology
+तनाव में छाती में बेचैनी,cardiology
+टखनों में सूजन और थकान,cardiology
+छाती में कुछ फड़फड़ाता महसूस होता है,cardiology
+knee pain while walking,orthopedics
+knee pain and swelling,orthopedics
+lower back pain,orthopedics
+neck pain and stiffness,orthopedics
+shoulder pain when lifting arm,orthopedics
+wrist pain after a fall,orthopedics
+ankle sprain and swelling,orthopedics
+hairline fracture in leg,orthopedics
+hip pain at night,orthopedics
+morning joint stiffness,orthopedics
+arthritis pain in fingers,orthopedics
+sports injury to knee,orthopedics
+bone pain after accident,orthopedics
+difficulty climbing stairs due to knee,orthopedics
+elbow pain after gym,orthopedics
+heel pain in the morning,orthopedics
+knee making cracking sound,orthopedics
+posture related back ache,orthopedics
+चलने पर घुटने में दर्द,orthopedics
+घुटने में दर्द और सूजन,orthopedics
+कमर के निचले हिस्से में दर्द,orthopedics
+गर्दन में दर्द और अकड़न,orthopedics
+हाथ उठाने पर कंधे में दर्द,orthopedics
+गिरने के बाद कलाई में दर्द,orthopedics
+मोच से टखने में सूजन,orthopedics
+पैर में बाल जैसी दरार,orthopedics
+रात में कूल्हे में दर्द,orthopedics
+सुबह जोड़ों में अकड़न,orthopedics
+उंगलियों में गठिया का दर्द,orthopedics
+खेलते समय घुटने में चोट,orthopedics
+दुर्घटना के बाद हड्डी में दर्द,orthopedics
+घुटने के कारण सीढ़ी चढ़ने में तकलीफ,orthopedics
+जिम के बाद कोहनी में दर्द,orthopedics
+सुबह एड़ी में दर्द,orthopedics
+घुटने से चटकने की आवाज़ आती है,orthopedics
+बैठने के तरीके से कमर दर्द,orthopedics
+itchy rash on arms,dermatology
+red patches on skin,dermatology
+pimples on face,dermatology
+acne and oily skin,dermatology
+hair fall every day,dermatology
+dandruff and scalp itching,dermatology
+dry and flaky skin,dermatology
+ringworm patch on thigh,dermatology
+boils in armpit,dermatology
+hives after eating food,dermatology
+skin allergy with redness,dermatology
+dark spots on cheeks,dermatology
+white patches on skin,dermatology
+fungal infection between toes,dermatology
+nail fungus and discoloured nails,dermatology
+eczema flare on hands,dermatology
+हाथों पर खुजली वाले दाने,dermatology
+त्वचा पर लाल चकत्ते,dermatology
+चेहरे पर मुँहासे,dermatology
+मुँहासे और चिपचिपी त्वचा,dermatology
+रोज़ बाल झड़ते हैं,dermatology
+रूसी और सिर की खुजली,dermatology
+सूखी और परतदार त्वचा,dermatology
+जांघ पर दाद का गोल निशान,dermatology
+बगल में फोड़े,dermatology
+खाने के बाद पित्ती उभरती है,dermatology
+त्वचा की एलर्जी और लालिमा,dermatology
+गालों पर काले दाग,dermatology
+त्वचा पर सफेद दाग,dermatology
+उंगलियों के बीच फंगस,dermatology
+नाखून में फंगस और रंग बदलना,dermatology
+हाथों पर एक्जिमा भड़क गया,dermatology
+child has high fever,pediatrics
+baby is not feeding,pediatrics
+child has cough and cold,pediatrics
+child vomiting after milk,pediatrics
+child has loose motions,pediatrics
+child ear pain at night,pediatrics
+child rash with fever,pediatrics
+vaccination due for baby,pediatrics
+child not gaining weight,pediatrics
+newborn has yellow skin,pediatrics
+child breathing fast,pediatrics
+child crying and pulling ear,pediatrics
+child has throat pain,pediatrics
+child has worms in stool,pediatrics
+child falls sick again and again,pediatrics
+baby has diaper rash,pediatrics
+बच्चे को तेज़ बुखार है,pediatrics
+शिशु दूध नहीं पी रहा,pediatrics
+बच्चे को सर्दी और खांसी है,pediatrics
+बच्चा दूध पीने के बाद उल्टी करता है,pediatrics
+बच्चे को दस्त लगे हैं,pediatrics
+रात में बच्चे के कान में दर्द,pediatrics
+बुखार के साथ बच्चे के शरीर पर दाने,pediatrics
+बच्चे का टीकाकरण होना है,pediatrics
+बच्चे का वजन नहीं बढ़ रहा,pediatrics
+नवजात की त्वचा पीली पड़ गई,pediatrics
+बच्चा तेज़-तेज़ सांस ले रहा है,pediatrics
+बच्चा रोता है और कान खींचता है,pediatrics
+बच्चे के गले में दर्द है,pediatrics
+बच्चे की शौच में कीड़े हैं,pediatrics
+बच्चा बार-बार बीमार पड़ता है,pediatrics
+शिशु को नैपकिन रैश है,pediatrics
+irregular periods,gynecology
+heavy bleeding during periods,gynecology
+missed period and nausea,gynecology
+white discharge with itching,gynecology
+lower pelvic pain,gynecology
+difficulty getting pregnant,gynecology
+pcos and facial hair,gynecology
+period cramps every month,gynecology
+pregnancy checkup,gynecology
+breast lump felt on touching,gynecology
+hot flashes at night,gynecology
+pain during periods,gynecology
+antenatal visit due,gynecology
+post delivery checkup,gynecology
+light bleeding after delivery,gynecology
+contraception advice,gynecology
+अनियमित मासिक धर्म,gynecology
+पीरियड्स में बहुत ज़्यादा रक्तस्राव,gynecology
+पीरियड्स मिस और उल्टी जैसा मन,gynecology
+सफेद स्राव के साथ खुजली,gynecology
+पेट के निचले हिस्से में दर्द,gynecology
+गर्भधारण में कठिनाई,gynecology
+पीसीओएस और चेहरे पर बाल,gynecology
+हर महीने पीरियड्स में ऐंठन,gynecology
+गर्भावस्था की जांच करानी है,gynecology
+स्तन में गांठ महसूस होती है,gynecology
+रात में गर्माहट के दौरे,gynecology
+पीरियड्स के दौरान दर्द,gynecology
+प्रसवपूर्व जांच का समय है,gynecology
+प्रसव के बाद की जांच करानी है,gynecology
+प्रसव के बाद हल्का रक्तस्राव,gynecology
+गर्भनिरोधक सलाह चाहिए,gynecology
+severe headache for two days,neurology
+migraine with light sensitivity,neurology
+spinning sensation when turning head,neurology
+numbness in fingers,neurology
+tingling in feet,neurology
+hand shaking at rest,neurology
+memory problems,neurology
+frequent confusion,neurology
+difficulty walking steadily,neurology
+forgetfulness at work,neurology
+recurrent headache with vomiting,neurology
+weakness in legs while climbing,neurology
+facial twitching,neurology
+muscle stiffness in whole body,neurology
+tremor in right hand,neurology
+nerve pain in leg,neurology
+one foot dragging while walking,neurology
+दो दिन से तेज़ सिरदर्द,neurology
+रोशनी से परेशानी के साथ माइग्रेन,neurology
+सिर घुमाने पर चक्कर और घूमता हुआ महसूस होना,neurology
+उंगलियों में सुन्नपन,neurology
+पैरों में झुनझुनी,neurology
+आराम करते समय हाथ कांपता है,neurology
+याददाश्त की समस्या,neurology
+बार-बार भ्रम होता है,neurology
+चलने में संतुलन नहीं रहता,neurology
+काम में चीजें भूल जाना,neurology
+बार-बार सिरदर्द के साथ उल्टी,neurology
+सीढ़ी चढ़ते समय पैरों में कमजोरी,neurology
+चेहरे पर मांसपेशियों का फड़कना,neurology
+पूरे शरीर में अकड़न,neurology
+दाएं हाथ में कंपन,neurology
+पैर में नस का दर्द,neurology
+चलते समय एक पैर घसीटता है,neurology
+ear pain and discharge,ent
+hearing loss in one ear,ent
+blocked nose for weeks,ent
+sinus pressure and headache,ent
+severe sore throat,ent
+swollen tonsils,ent
+ringing sound in ears,ent
+snoring every night,ent
+nose bleeding now and then,ent
+difficulty swallowing food,ent
+hoarse voice for days,ent
+ear fullness and buzzing,ent
+child keeps ear infection,ent
+post nasal drip,ent
+sneezing fits in dust,ent
+bad smell from nose,ent
+कान में दर्द और मवाद,ent
+एक कान से सुनाई कम देता है,ent
+हफ्तों से नाक बंद है,ent
+साइनस के दबाव से सिरदर्द,ent
+गले में तेज़ दर्द,ent
+टॉन्सिल सूज गए हैं,ent
+कान में लगातार घंटी जैसी आवाज़,ent
+रोज़ रात में खर्राटे आते हैं,ent
+कभी-कभी नाक से खून आता है,ent
+खाना निगलने में कठिनाई,ent
+कई दिनों से आवाज़ बैठी है,ent
+कान भरा लगता है और भनभनाहट,ent
+बच्चे को बार-बार कान का संक्रमण,ent
+नाक के पीछे बलगम गिरता है,ent
+धूल में लगातार छींकें आती हैं,ent
+नाक से बदबू आती है,ent
+blurred vision in one eye,ophthalmology
+eye pain and redness,ophthalmology
+watery eyes all day,ophthalmology
+cataract and cloudy vision,ophthalmology
+itching in eyes,ophthalmology
+double vision at night,ophthalmology
+floaters in vision,ophthalmology
+difficulty reading small print,ophthalmology
+swelling around the eye,ophthalmology
+something stuck in eye,ophthalmology
+eye strain after screen work,ophthalmology
+short sightedness increasing,ophthalmology
+difficulty seeing at night,ophthalmology
+eye discharge in morning,ophthalmology
+redness after wearing lens,ophthalmology
+dry eyes and burning,ophthalmology
+एक आंख से धुंधला दिखता है,ophthalmology
+आंख में दर्द और लालिमा,ophthalmology
+दिन भर आंखों से पानी आता है,ophthalmology
+मोतियाबिंद और धुंधली दृष्टि,ophthalmology
+आंखों में खुजली,ophthalmology
+रात में दोहरा दिखाई देता है,ophthalmology
+आंखों में काले धब्बे तैरते दिखते हैं,ophthalmology
+छोटे अक्षर पढ़ने में परेशानी,ophthalmology
+आंख के आसपास सूजन,ophthalmology
+आंख में कुछ चुभा हुआ है,ophthalmology
+स्क्रीन पर काम से आंखों में थकान,ophthalmology
+नज़र का नंबर बढ़ता जा रहा है,ophthalmology
+रात में देखने में परेशानी,ophthalmology
+सुबह आंख से चिपचिपा स्राव,ophthalmology
+लेंस लगाने के बाद आंख लाल,ophthalmology
+आंखें सूखी और जलन वाली,ophthalmology
+stomach pain after eating,gastroenterology
+acidity and burning,gastroenterology
+gas and bloating,gastroenterology
+indigestion and heaviness,gastroenterology
+constipation for four days,gastroenterology
+loose motions for two days,gastroenterology
+yellow eyes and jaundice,gastroenterology
+blood in stool,gastroenterology
+burning in chest after meals,gastroenterology
+piles and pain while passing stool,gastroenterology
+stomach ulcer pain,gastroenterology
+fatty liver on scan,gastroenterology
+milk causes bloating,gastroenterology
+vomiting after every meal,gastroenterology
+stomach pain with loss of appetite,gastroenterology
+pale stools and dark urine,gastroenterology
+खाने के बाद पेट में दर्द,gastroenterology
+एसिडिटी और जलन,gastroenterology
+गैस और पेट फूलना,gastroenterology
+बदहजमी और भारीपन,gastroenterology
+चार दिन से कब्ज,gastroenterology
+दो दिन से दस्त,gastroenterology
+आंखें पीली और पीलिया,gastroenterology
+मल में खून,gastroenterology
+खाने के बाद छाती में जलन,gastroenterology
+बवासीर और शौच में दर्द,gastroenterology
+पेट के अल्सर में दर्द,gastroenterology
+स्कैन में फैटी लिवर,gastroenterology
+दूध पीने से पेट फूलता है,gastroenterology
+हर भोजन के बाद उल्टी,gastroenterology
+पेट दर्द के साथ भूख नहीं लगती,gastroenterology
+हल्का मल और गहरे रंग का पेशाब,gastroenterology
+wheezing sound while breathing,pulmonology
+asthma and night cough,pulmonology
+cough with thick phlegm,pulmonology
+chronic cough for three weeks,pulmonology
+smoker cough every morning,pulmonology
+repeated chest infections,pulmonology
+cough and cold for a month,pulmonology
+breathlessness while climbing stairs,pulmonology
+dust allergy and wheezing,pulmonology
+cough worse at night,pulmonology
+inhaler not giving relief,pulmonology
+tight feeling in chest with wheeze,pulmonology
+whistling sound from chest,pulmonology
+long standing cough with mucus,pulmonology
+shortness of breath after mild exercise,pulmonology
+lung infection on X-ray,pulmonology
+सांस लेते समय सीटी जैसी आवाज़,pulmonology
+दमा और रात में खांसी,pulmonology
+गाढ़े बलगम के साथ खांसी,pulmonology
+तीन हफ्तों से लगातार खांसी,pulmonology
+धूम्रपान करने वाले की सुबह खांसी,pulmonology
+बार-बार छाती का संक्रमण,pulmonology
+महीने भर से खांसी और जुकाम,pulmonology
+सीढ़ियां चढ़ने पर सांस फूलना,pulmonology
+धूल से एलर्जी और सांस में सीटी,pulmonology
+रात में खांसी बढ़ जाती है,pulmonology
+इनहेलर से आराम नहीं मिल रहा,pulmonology
+छाती में सीटी के साथ जकड़न,pulmonology
+छाती से सीटी जैसी आवाज़ आती है,pulmonology
+पुरानी खांसी में बलगम आता है,pulmonology
+हल्के व्यायाम के बाद सांस फूलती है,pulmonology
+एक्स-रे में फेफड़ों का संक्रमण,pulmonology
+feeling anxious all the time,psychiatry
+panic attack with fast heartbeat,psychiatry
+constant sadness,psychiatry
+loss of interest in everything,psychiatry
+cannot sleep at night,psychiatry
+excessive worry about health,psychiatry
+mood swings every day,psychiatry
+withdrawing from friends,psychiatry
+poor concentration at work,psychiatry
+exam stress and tension,psychiatry
+nightmares every night,psychiatry
+anger outbursts,psychiatry
+obsessive thoughts,psychiatry
+fear of crowded places,psychiatry
+craving alcohol,psychiatry
+thinking of ending my life,psychiatry
+हर समय घबराहट रहती है,psychiatry
+तेज़ धड़कन के साथ पैनिक अटैक,psychiatry
+लगातार उदासी छाई रहती है,psychiatry
+किसी चीज़ में मन नहीं लगता,psychiatry
+रात में नींद नहीं आती,psychiatry
+स्वास्थ्य की बहुत ज़्यादा चिंता,psychiatry
+रोज़ मूड बदलता रहता है,psychiatry
+दोस्तों से कटा हुआ महसूस करता हूँ,psychiatry
+काम में ध्यान नहीं लगता,psychiatry
+परीक्षा का तनाव और घबराहट,psychiatry
+रोज़ बुरे सपने आते हैं,psychiatry
+बात-बात पर गुस्सा आता है,psychiatry
+बार-बार एक ही विचार दिमाग में आता है,psychiatry
+भीड़ भरी जगह से डर लगता है,psychiatry
+शराब पीने की तीव्र इच्छा,psychiatry
+मन जीवन खत्म करने का करता है,psychiatry
+sudden weakness and high fever,general_medicine
+fever with severe headache,general_medicine
+repeated bouts of vomiting,general_medicine
+बुखार के साथ तेज़ सिरदर्द,general_medicine
+बार-बार उल्टी हो रही है,general_medicine
+दस्त के बाद शरीर में पानी की कमी,general_medicine
+pain in jaw and left shoulder with sweating,cardiology
+heart rate above 120 at rest,cardiology
+breathless after climbing one flight of stairs,cardiology
+बाएं कंधे और जबड़े में दर्द के साथ पसीना,cardiology
+आराम करते हुए भी नाड़ी 120 से ऊपर,cardiology
+एक मंजिल चढ़ने पर सांस फूल जाती है,cardiology
+knee locked while getting up,orthopedics
+pain in big toe joint,orthopedics
+lower back stiffness in morning,orthopedics
+उठते समय घुटना अटक जाता है,orthopedics
+पैर के अंगूठे के जोड़ में दर्द,orthopedics
+सुबह कमर में अकड़न,orthopedics
+skin peeling on palms,dermatology
+itchy bumps in skin folds,dermatology
+sudden hair loss patches,dermatology
+हथेलियों की त्वचा छिल रही है,dermatology
+त्वचा की सिलवटों में खुजली वाले दाने,dermatology
+अचानक बालों के गुच्छे झड़ना,dermatology
+child has ear discharge,pediatrics
+baby vomits forcefully after feeding,pediatrics
+child is lethargic and not playing,pediatrics
+बच्चे के कान से मवाद आ रहा है,pediatrics
+शिशु दूध पीने के बाद ज़ोर से उल्टी करता है,pediatrics
+बच्चा सुस्त है और खेल नहीं रहा,pediatrics
+periods stopped for three months,gynecology
+pain in lower belly during pregnancy,gynecology
+excessive hair growth on face,gynecology
+तीन महीने से पीरियड्स नहीं आए,gynecology
+गर्भावस्था में पेट के निचले हिस्से में दर्द,gynecology
+चेहरे पर अनचाहे बाल बढ़ रहे हैं,gynecology
+tingling and numbness in both hands at night,neurology
+sudden forgetfulness and getting lost,neurology
+weak grip in right hand,neurology
+रात में दोनों हाथों में झुनझुनी और सुन्नपन,neurology
+अचानक याददाश्त जाना और रास्ता भूलना,neurology
+दाएं हाथ की पकड़ कमजोर हो गई है,neurology
+ear pain while chewing,ent
+voice change for two weeks,ent
+blocked ear after cold,ent
+चबाते समय कान में दर्द,ent
+दो हफ्तों से आवाज़ में बदलाव,ent
+जुकाम के बाद कान बंद लगता है,ent
+redness and swelling in eyelid,ophthalmology
+difficulty seeing faces clearly,ophthalmology
+sensitivity to bright light,ophthalmology
+पलक में लालिमा और सूजन,ophthalmology
+चेहरे साफ नहीं दिखते,ophthalmology
+तेज़ रोशनी से आंखों में परेशानी,ophthalmology
+burning sensation in upper stomach,gastroenterology
+motion after every meal,gastroenterology
+pain in right upper abdomen after oily food,gastroenterology
+पेट के ऊपरी हिस्से में जलन,gastroenterology
+हर भोजन के बाद शौच जाना पड़ता है,gastroenterology
+तली चीज़ खाने के बाद दाईं तरफ ऊपरी पेट में दर्द,gastroenterology
+phlegm in throat every morning,pulmonology
+shortness of breath around smoke or dust,pulmonology
+hard to take a deep breath during cold weather,pulmonology
+हर सुबह गले में बलगम रहता है,pulmonology
+धुएं या धूल के पास सांस फूलती है,pulmonology
+ठंड में गहरी सांस लेने में परेशानी होती है,pulmonology
+feeling hopeless most days,psychiatry
+avoiding people and staying alone,psychiatry
+racing thoughts that will not stop,psychiatry
+अधिकतर दिन निराशा महसूस होती है,psychiatry
+लोगों से कटकर अकेले रहना पसंद है,psychiatry
+विचार रुकते नहीं और दिमाग तेज़ चलता है,psychiatry
