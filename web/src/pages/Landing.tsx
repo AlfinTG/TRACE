@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { TraceLogo } from '../components/Shell';
 import { api, ApiError } from '../lib/api';
 import { useAuth, type User } from '../state';
 import './Landing.css';
@@ -86,22 +87,7 @@ export default function Landing() {
       <div id="top" className="lp-shell">
         <header className="lp-header">
           <a href="#top" className="lp-brand" aria-label="TRACE home">
-            <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true">
-              <path
-                d="M4 13C4 8.02944 8.02944 4 13 4C16.2 4 19.0096 5.67081 20.6011 8.19127"
-                stroke="#FFFFFF"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-              />
-              <path
-                d="M22 13C22 17.9706 17.9706 22 13 22C9.79997 22 6.99036 20.3292 5.39889 17.8087"
-                stroke="#8FA6B3"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-              />
-              <path d="M9.5 13H16.5" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" />
-              <circle cx="19.5" cy="13" r="2.25" fill="#B9F52B" />
-            </svg>
+            <TraceLogo size={26} />
             <span className="lp-brand-name">TRACE</span>
           </a>
         </header>
