@@ -53,7 +53,7 @@ export default function Landing() {
       });
       setUser(data.user);
       setModalOpen(false);
-      navigate(data.user.role === 'admin' ? '/admin' : '/plans');
+      navigate(data.user.role === 'admin' ? '/admin' : '/assistant');
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Sign in failed. Please check your credentials.');
     } finally {
@@ -71,7 +71,7 @@ export default function Landing() {
       });
       setUser(data.user);
       setModalOpen(false);
-      navigate('/plans');
+      navigate('/assistant');
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Demo sign-in failed.');
     } finally {
@@ -87,7 +87,7 @@ export default function Landing() {
       <div id="top" className="lp-shell">
         <header className="lp-header">
           <a href="#top" className="lp-brand" aria-label="TRACE home">
-            <TraceLogo size={26} />
+            <TraceLogo size={32} />
             <span className="lp-brand-name">TRACE</span>
           </a>
         </header>
@@ -113,8 +113,8 @@ export default function Landing() {
 
               <div className="lp-actions lp-rise lp-rise-4">
                 {user ? (
-                  <Link to="/plans" className="lp-cta-btn">
-                    <span>Open care plans</span>
+                  <Link to="/assistant" className="lp-cta-btn">
+                    <span>Open Assistant</span>
                     <span className="material-symbols-outlined lp-cta-arrow" aria-hidden="true">
                       arrow_forward
                     </span>

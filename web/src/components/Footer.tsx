@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
+import { TraceLogo } from './Shell';
 import './Footer.css';
 
 const NAV_ITEMS = ['Home', 'Assistant', 'Cost Estimator', 'Care Plans'];
@@ -146,7 +147,7 @@ export default function Footer() {
           <div className="tr-hub-wrap">
             <div ref={hubRef} className="tr-hub-card">
               <div className="tr-hub-title-row">
-                <span className="tr-hub-dot" aria-hidden="true" />
+                <TraceLogo size={26} />
                 <h2 className="tr-hub-title">TRACE</h2>
                 <span className="tr-hub-tag">HEALTH</span>
               </div>

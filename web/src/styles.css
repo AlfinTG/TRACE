@@ -516,17 +516,21 @@ button {
 
 .topbar {
   position: sticky;
-  top: 0;
+  top: 14px;
   z-index: 50;
+  width: min(1240px, calc(100% - 32px));
+  margin: 14px auto 0;
   display: flex;
   align-items: center;
-  gap: 20px;
-  min-height: 66px;
-  padding: 8px 4vw;
-  background: rgba(11, 48, 72, 0.92);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--line);
+  gap: 16px;
+  min-height: 58px;
+  padding: 7px 10px 7px 16px;
+  border-radius: 9999px;
+  background: rgba(13, 48, 69, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(143, 166, 179, 0.24);
+  box-shadow: 0 18px 44px -18px rgba(0, 0, 0, 0.65);
 }
 
 .brand {
@@ -573,16 +577,19 @@ button {
 .topnav {
   display: flex;
   align-items: center;
-  gap: 2px;
+  justify-content: center;
+  gap: 4px;
   flex: 1;
   min-width: 0;
 }
 
 .navlink {
-  padding: 9px 11px;
+  padding: 8px 11px;
   border-radius: 999px;
-  font-size: 14px;
-  font-weight: 550;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--pearl-dim);
   text-decoration: none;
   white-space: nowrap;
@@ -591,12 +598,12 @@ button {
 
 .navlink:hover {
   color: var(--pearl);
-  background: rgba(242, 240, 233, 0.07);
+  background: rgba(242, 240, 233, 0.08);
 }
 
 .navlink-active {
-  color: var(--pearl);
-  background: rgba(242, 240, 233, 0.13);
+  color: var(--lime);
+  background: rgba(185, 241, 47, 0.12);
 }
 
 .navlink-admin {
@@ -3986,9 +3993,12 @@ button {
 
 @media (max-width: 620px) {
   .topbar {
-    padding: 8px 14px;
+    top: 10px;
+    width: calc(100% - 20px);
+    margin: 10px auto 0;
+    padding: 6px 10px 6px 12px;
     gap: 10px;
-    min-height: 60px;
+    min-height: 54px;
   }
 
   .brand-text small {
