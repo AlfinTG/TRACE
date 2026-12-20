@@ -1,0 +1,23 @@
+{
+  "note": "All three reports are synthetic samples written for demos. They do not belong to any person.",
+  "samples": [
+    {
+      "id": "annual-diabetes-lipid",
+      "title": "Annual diabetes and lipid check",
+      "title_hi": "वार्षिक मधुमेह और लिपिड जांच",
+      "text": "CITY DIAGNOSTIC LAB (SAMPLE REPORT)\nPatient: SAMPLE PATIENT A, Age 46, Male\nSample type: Fasting blood\n\nTEST NAME                        RESULT      UNIT         REFERENCE RANGE\nHemoglobin                       14.6        g/dL         13.0 - 17.0\nFasting Blood Glucose            142         mg/dL        70 - 100\nHbA1c                            7.8         %            4.0 - 5.6\nTotal Cholesterol                226         mg/dL        Below 200\nLDL Cholesterol                  138         mg/dL        Below 100\nTriglycerides                    188         mg/dL        50 - 150\nCreatinine                       0.9         mg/dL        0.6 - 1.2\nTSH                              2.1         mIU/L        0.4 - 4.0\n\nNote: Sample report for software demonstration only."
+    },
+    {
+      "id": "fever-fatigue",
+      "title": "Fever and fatigue panel",
+      "title_hi": "बुखार और कमजोरी पैनल",
+      "text": "CITY DIAGNOSTIC LAB (SAMPLE REPORT)\nPatient: SAMPLE PATIENT B, Age 29, Female\nSample type: Blood\n\nTest                    Result        Unit          Reference\nHaemoglobin             10.4          g/dL          13.0 - 17.0\nWBC Count               13,800        /uL           4,000 - 11,000\nPlatelet Count          1,18,000      /uL           1,50,000 - 4,50,000\nALT (SGPT)              38            U/L           7 - 56\nCreatinine              0.8           mg/dL         0.6 - 1.2\nVitamin D (25-OH)       16            ng/mL         30 - 100\n\nNote: Sample report for software demonstration only."
+    },
+    {
+      "id": "womens-thyroid",
+      "title": "Women's health and thyroid check",
+      "title_hi": "महिला स्वास्थ्य और थायरॉइड जांच",
+      "text": "CITY DIAGNOSTIC LAB (SAMPLE REPORT)\nPatient: SAMPLE PATIENT C, Age 34, Female\nSample type: Blood\n\nTest Name             Result      Unit        Biological Reference\nHemoglobin            12.6        g/dL        13.0 - 17.0\nTSH                   6.8         mIU/L       0.4 - 4.0\nVitamin D             22          ng/mL       30 - 100\nTotal Cholesterol     184         mg/dL       125 - 200\nLDL Cholesterol       112         mg/dL       40 - 100\nTriglycerides         132         mg/dL       50 - 150\nFasting Glucose       92          mg/dL       70 - 100\nCreatinine            0.7         mg/dL       0.6 - 1.2\n\nNote: Sample report for software demonstration only."
+    }
+  ]
+}

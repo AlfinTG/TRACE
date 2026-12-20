@@ -1,0 +1,67 @@
+{
+  "synthetic_data_disclosure": "Every price in TRACE is a synthetic sample estimate. Base amounts are chosen by hand from public Indian rate cards and then adjusted for city, hospital type and room class. TRACE does not hold any hospital's actual price list, and no number in the app is a quote or a bill from a hospital. Lab reports in the report reader are synthetic samples. Facility names are real, publicly known names used as sample listings; coordinates are approximate and sample prices are not their real charges. Doctor entries are role-based sample profiles, not real people.",
+  "currency": "INR",
+  "sources": [
+    {
+      "id": "pmjay-hbp-2022",
+      "title": "Ayushman Bharat PM-JAY Health Benefit Package Master 2022",
+      "publisher": "National Health Authority, Ministry of Health and Family Welfare, Government of India",
+      "year": 2022,
+      "url": "https://nha.gov.in/strapi/uploads/HBP_2022_14bf060cbb.pdf",
+      "used_for": "Anchor rates for cataract surgery (SE020A), knee replacement (SB039A), angioplasty (MC011A), normal delivery (SO074A), C-section (SO057A), dialysis (MG072D), appendectomy (SG017A), gallbladder removal (SG039A), implant and stent amounts, and Tier 2 city classification (Indore is listed as Tier 2).",
+      "note": "Scheme payment rates to empanelled hospitals, not private hospital bills. State rates can differ."
+    },
+    {
+      "id": "cghs-2025",
+      "title": "CGHS rate list, effective 13 October 2025",
+      "publisher": "Central Government Health Scheme, Ministry of Health and Family Welfare",
+      "year": 2025,
+      "url": "https://cghs.mohfw.gov.in/",
+      "used_for": "Anchor rates for OPD consultation (₹350, ₹700 for super-specialty or psychiatry), complete blood count (₹300 NABH), HbA1c (₹300), lipid profile (₹490), thyroid profile (₹450), X-ray chest (₹230), CT head (₹1,035), MRI brain (₹2,750), ultrasound abdomen (₹800), normal delivery (₹33,250 NABH) and C-section (₹50,350 NABH).",
+      "note": "Reimbursement rates for central government employees and pensioners. Private hospital bills are usually higher."
+    },
+    {
+      "id": "cghs-summary-2025",
+      "title": "CGHS rate list summary tables (secondary check of the October 2025 order)",
+      "publisher": "Best Worst Insurance and Zospital summaries of the CGHS order dated 3 October 2025",
+      "year": 2025,
+      "url": "https://www.bestworstinsurance.com/in/documents/cghs-rate-list",
+      "used_for": "Cross-check of CGHS Tier I NABH rates and the Tier II and Tier III columns used to sanity-check Tier 2 anchors.",
+      "note": "Secondary source. The official CGHS portal above is the primary reference."
+    },
+    {
+      "id": "pmjay-rates-summary",
+      "title": "PM-JAY HBP 2022 rates for common procedures (secondary check of Annexure 1)",
+      "publisher": "Best Worst Insurance summary of NHA Office Memorandum S12015/008/2022/NHA(HPQA)",
+      "year": 2026,
+      "url": "https://www.bestworstinsurance.com/in/documents/pmjay-package-list-hbp-2022",
+      "used_for": "Cross-check of the Tier 2 rates, implant amounts and the 2026 NHA guidelines that still name HBP 2022 as the current national master.",
+      "note": "Secondary source. The official NHA PDF above is the primary reference."
+    },
+    {
+      "id": "osm",
+      "title": "OpenStreetMap contributors",
+      "publisher": "OpenStreetMap Foundation",
+      "year": 2026,
+      "url": "https://www.openstreetmap.org/copyright",
+      "used_for": "Map tiles through Leaflet. No paid map key is used. Distances use sample area coordinates, not routing data.",
+      "note": "Map data is © OpenStreetMap contributors, available under the Open Database License."
+    }
+  ],
+  "city_factors": {
+    "Indore": 1.0,
+    "Bhopal": 0.96
+  },
+  "hospital_type_factors": {
+    "government": 0.45,
+    "trust": 0.72,
+    "private": 1.0
+  },
+  "room_class_factors": {
+    "general": 0.55,
+    "semi_private": 1.0,
+    "private": 1.6,
+    "icu": 2.4
+  },
+  "adjustment_note": "City, hospital and room factors are synthetic modelling choices, not official multipliers. Government is set low because patients at public hospitals usually pay little or nothing for general services. ICU is priced only for surgical admissions. These factors are published so anyone can check the model."
+}
