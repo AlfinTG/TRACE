@@ -1,0 +1,476 @@
+{
+  "meta": {
+    "note": "All base amounts are synthetic sample quotes for a private hospital in Indore (Tier 2) and are anchored to public Indian rate cards. They are not any hospital's actual charges.",
+    "currency": "INR",
+    "room_base_per_night": 4500,
+    "room_base_note": "Semi-private room base at a private Indore hospital. Room class factors: general ward 0.55, semi-private 1.00, private 1.60, ICU 2.40 (ICU is offered only for surgical admissions, other treatments use general ward)."
+  },
+  "treatments": [
+    {
+      "slug": "general_consultation",
+      "name": "General consultation",
+      "name_hi": "सामान्य परामर्श",
+      "category": "consultation",
+      "specialty": "general_medicine",
+      "public_anchor": 700,
+      "anchor_short": "CGHS OPD consultation ₹350 (regular) and ₹700 (super-specialty)",
+      "anchor_detail": "CGHS rate list effective 13 October 2025, codes CN001 and CN003.",
+      "nights": 0,
+      "items": {
+        "consultation": 600,
+        "diagnostics": 0,
+        "procedure": 0,
+        "room_per_night": 0,
+        "medicines": 0,
+        "follow_up": 100
+      },
+      "extra_costs": [
+        {
+          "en": "Lab tests and scans advised in the visit are billed separately.",
+          "hi": "जांच में लिखे गए लैब टेस्ट और स्कैन का बिल अलग से लगता है।"
+        },
+        {
+          "en": "A specialist or super-specialist fee can be higher than a general physician fee.",
+          "hi": "विशेषज्ञ या सुपर-स्पेशलिस्ट की फीस सामान्य चिकित्सक से ज़्यादा हो सकती है।"
+        }
+      ],
+      "icu_allowed": false
+    },
+    {
+      "slug": "blood_count",
+      "name": "Full blood count (CBC)",
+      "name_hi": "पूर्ण रक्त गणना (सीबीसी)",
+      "category": "diagnostics",
+      "specialty": "general_medicine",
+      "public_anchor": 300,
+      "anchor_short": "CGHS complete blood count NABH rate ₹300 (code LB012)",
+      "anchor_detail": "CGHS rate list effective 13 October 2025, code LB012.",
+      "nights": 0,
+      "items": {
+        "consultation": 0,
+        "diagnostics": 450,
+        "procedure": 0,
+        "room_per_night": 0,
+        "medicines": 0,
+        "follow_up": 0
+      },
+      "extra_costs": [
+        {
+          "en": "A doctor consultation is extra if you do not already have a prescription.",
+          "hi": "अगर आपके पास पहले से पर्चा नहीं है, तो डॉक्टर की फीस अलग लगेगी।"
+        },
+        {
+          "en": "Home sample collection can add a small charge.",
+          "hi": "घर से सैंपल लेने का अलग शुल्क जुड़ सकता है।"
+        }
+      ],
+      "icu_allowed": false
+    },
+    {
+      "slug": "xray",
+      "name": "Chest X-ray",
+      "name_hi": "छाती का एक्स-रे",
+      "category": "diagnostics",
+      "specialty": "pulmonology",
+      "public_anchor": 230,
+      "anchor_short": "CGHS chest X-ray NABH rate ₹230",
+      "anchor_detail": "CGHS rate list effective 13 October 2025, radiology investigation: X-ray chest PA view.",
+      "nights": 0,
+      "items": {
+        "consultation": 0,
+        "diagnostics": 400,
+        "procedure": 0,
+        "room_per_night": 0,
+        "medicines": 0,
+        "follow_up": 0
+      },
+      "extra_costs": [
+        {
+          "en": "A repeat film or a second view may be charged separately.",
+          "hi": "दोबारा फिल्म या दूसरा व्यू लेने का शुल्क अलग लग सकता है।"
+        },
+        {
+          "en": "Radiologist reporting can be included or billed as a separate line.",
+          "hi": "रेडियोलॉजिस्ट की रिपोर्ट शुल्क में शामिल हो सकती है या अलग से लग सकती है।"
+        }
+      ],
+      "icu_allowed": false
+    },
+    {
+      "slug": "mri_knee",
+      "name": "MRI knee",
+      "name_hi": "घुटने का एमआरआई",
+      "category": "diagnostics",
+      "specialty": "orthopedics",
+      "public_anchor": 2750,
+      "anchor_short": "CGHS MRI reference ₹2,750 (MRI brain, code RI089); knee MRI sample base is higher",
+      "anchor_detail": "CGHS rate list effective 13 October 2025, code RI089 (MRI brain without contrast, NABH). Knee MRI is not listed in the extract used, so the private base is a synthetic sample quote.",
+      "nights": 0,
+      "items": {
+        "consultation": 0,
+        "diagnostics": 5500,
+        "procedure": 0,
+        "room_per_night": 0,
+        "medicines": 0,
+        "follow_up": 0
+      },
+      "extra_costs": [
+        {
+          "en": "Contrast dye, if needed, is charged extra.",
+          "hi": "ज़रूरत पड़ने पर कॉन्ट्रास्ट डाई का शुल्क अलग लगता है।"
+        },
+        {
+          "en": "Printing films or a courier copy can add a small charge.",
+          "hi": "फिल्म प्रिंट या कूरियर से रिपोर्ट भेजने का छोटा शुल्क जुड़ सकता है।"
+        }
+      ],
+      "icu_allowed": false
+    },
+    {
+      "slug": "ct_scan",
+      "name": "CT scan abdomen",
+      "name_hi": "पेट का सीटी स्कैन",
+      "category": "diagnostics",
+      "specialty": "gastroenterology",
+      "public_anchor": 3450,
+      "anchor_short": "CGHS CT abdomen without contrast ₹3,450 (code RI041)",
+      "anchor_detail": "CGHS rate list effective 13 October 2025: CT whole abdomen without contrast ₹3,450 NABH, with contrast is higher.",
+      "nights": 0,
+      "items": {
+        "consultation": 0,
+        "diagnostics": 4800,
+        "procedure": 0,
+        "room_per_night": 0,
+        "medicines": 0,
+        "follow_up": 0
+      },
+      "extra_costs": [
+        {
+          "en": "Contrast dye and a creatinine test before the scan are often extra.",
+          "hi": "कॉन्ट्रास्ट डाई और स्कैन से पहले क्रेटिनिन जांच का शुल्क अक्सर अलग होता है।"
+        },
+        {
+          "en": "A second scan or a repeat view adds to the bill.",
+          "hi": "दूसरा स्कैन या दोबारा व्यू लेने पर बिल बढ़ता है।"
+        }
+      ],
+      "icu_allowed": false
+    },
+    {
+      "slug": "cataract_surgery",
+      "name": "Cataract surgery",
+      "name_hi": "मोतियाबिंद का ऑपरेशन",
+      "category": "surgery",
+      "specialty": "ophthalmology",
+      "public_anchor": 8300,
+      "anchor_short": "PM-JAY HBP 2022 SE020A Tier 2 ₹5,300 plus foldable lens ₹3,000",
+      "anchor_detail": "PM-JAY Health Benefit Package 2022, procedure SE020A (phaco with foldable IOL), Tier 2 rate ₹5,300 and lens ₹3,000.",
+      "nights": 0,
+      "items": {
+        "consultation": 500,
+        "diagnostics": 1500,
+        "procedure": 14500,
+        "room_per_night": 0,
+        "medicines": 1000,
+        "follow_up": 500
+      },
+      "extra_costs": [
+        {
+          "en": "A premium or toric lens costs more than the standard foldable lens.",
+          "hi": "प्रीमियम या टोरिक लेंस का दाम साधारण फोल्डेबल लेंस से ज़्यादा होता है।"
+        },
+        {
+          "en": "Surgery on the second eye is a separate charge.",
+          "hi": "दूसरी आंख के ऑपरेशन का शुल्क अलग लगता है।"
+        }
+      ],
+      "icu_allowed": false
+    },
+    {
+      "slug": "normal_delivery",
+      "name": "Normal delivery",
+      "name_hi": "सामान्य प्रसव",
+      "category": "maternity",
+      "specialty": "gynecology",
+      "public_anchor": 33250,
+      "anchor_short": "CGHS NABH normal delivery ₹33,250; PM-JAY SO074A Tier 2 ₹8,800",
+      "anchor_detail": "CGHS rate list effective 13 October 2025 (normal delivery with or without episiotomy, Tier I NABH) and PM-JAY HBP 2022 SO074A Tier 2.",
+      "nights": 2,
+      "items": {
+        "consultation": 2000,
+        "diagnostics": 4000,
+        "procedure": 12000,
+        "room_per_night": 4000,
+        "medicines": 5000,
+        "follow_up": 5000
+      },
+      "extra_costs": [
+        {
+          "en": "Extra hospital days and a private room add to the room charges.",
+          "hi": "अस्पताल में ज़्यादा दिन रुकने और प्राइवेट कमरे से कमरे का शुल्क बढ़ता है।"
+        },
+        {
+          "en": "An emergency C-section changes the cost to the C-section range.",
+          "hi": "आपातकालीन सिजेरियन होने पर खर्च सिजेरियन प्रसव के दायरे में आ जाता है।"
+        },
+        {
+          "en": "Newborn check-ups, vaccines and blood tests can be billed separately.",
+          "hi": "नवजात की जांच, टीके और खून की जांच का बिल अलग लग सकता है।"
+        }
+      ],
+      "icu_allowed": true
+    },
+    {
+      "slug": "c_section",
+      "name": "C-section",
+      "name_hi": "सिजेरियन प्रसव",
+      "category": "maternity",
+      "specialty": "gynecology",
+      "public_anchor": 50350,
+      "anchor_short": "CGHS NABH C-section ₹50,350; PM-JAY SO057A Tier 2 ₹14,100",
+      "anchor_detail": "CGHS rate list effective 13 October 2025 (caesarean section, Tier I NABH) and PM-JAY HBP 2022 SO057A Tier 2.",
+      "nights": 4,
+      "items": {
+        "consultation": 2500,
+        "diagnostics": 6000,
+        "procedure": 24000,
+        "room_per_night": 4500,
+        "medicines": 5000,
+        "follow_up": 2500
+      },
+      "extra_costs": [
+        {
+          "en": "Extra hospital days and a private room add to the room charges.",
+          "hi": "अस्पताल में ज़्यादा दिन रुकने और प्राइवेट कमरे से कमरे का शुल्क बढ़ता है।"
+        },
+        {
+          "en": "Blood products, newborn care and vaccines can be billed separately.",
+          "hi": "ब्लड, नवजात की देखभाल और टीकों का बिल अलग लग सकता है।"
+        }
+      ],
+      "icu_allowed": true
+    },
+    {
+      "slug": "angioplasty",
+      "name": "Angioplasty (PTCA with stent)",
+      "name_hi": "एंजियोप्लास्टी (स्टेंट के साथ)",
+      "category": "surgery",
+      "specialty": "cardiology",
+      "public_anchor": 91828,
+      "anchor_short": "PM-JAY HBP 2022 MC011A Tier 2 ₹57,700 plus drug-eluting stent ₹34,128",
+      "anchor_detail": "PM-JAY HBP 2022 procedure MC011A (PTCA with diagnostic angiogram), Tier 2 rate, plus the mapped drug-eluting stent. A bare metal stent is cheaper.",
+      "nights": 2,
+      "items": {
+        "consultation": 2000,
+        "diagnostics": 15000,
+        "procedure": 105000,
+        "room_per_night": 4500,
+        "medicines": 10000,
+        "follow_up": 4000
+      },
+      "extra_costs": [
+        {
+          "en": "The stent brand is the largest swing factor in the final bill.",
+          "hi": "स्टेंट का ब्रांड अंतिम बिल में सबसे बड़ा अंतर डालता है।"
+        },
+        {
+          "en": "A second stent or a repeat procedure is charged separately.",
+          "hi": "दूसरा स्टेंट या दोबारा प्रक्रिया का शुल्क अलग लगता है।"
+        },
+        {
+          "en": "ICU stay and blood thinners after discharge can add to the cost.",
+          "hi": "आईसीयू में रुकना और छुट्टी के बाद खून पतला करने की दवाओं का खर्च जुड़ सकता है।"
+        }
+      ],
+      "icu_allowed": true
+    },
+    {
+      "slug": "knee_replacement",
+      "name": "Knee replacement",
+      "name_hi": "घुटने का प्रत्यारोपण",
+      "category": "surgery",
+      "specialty": "orthopedics",
+      "public_anchor": 96300,
+      "anchor_short": "PM-JAY HBP 2022 SB039A Tier 2 ₹41,300 plus implant ₹55,000",
+      "anchor_detail": "PM-JAY HBP 2022 procedure SB039A (primary total knee replacement), Tier 2 rate ₹41,300, plus the mapped implant ₹55,000.",
+      "nights": 4,
+      "items": {
+        "consultation": 3000,
+        "diagnostics": 12000,
+        "procedure": 110000,
+        "room_per_night": 4500,
+        "medicines": 12000,
+        "follow_up": 10000
+      },
+      "extra_costs": [
+        {
+          "en": "The implant brand and type can move the bill by tens of thousands of rupees.",
+          "hi": "इम्प्लांट का ब्रांड और प्रकार बिल में हज़ारों से लाख तक का अंतर डाल सकता है।"
+        },
+        {
+          "en": "Physiotherapy after surgery is often billed per session.",
+          "hi": "ऑपरेशन के बाद फिजियोथेरेपी का शुल्क अक्सर हर सत्र पर लगता है।"
+        },
+        {
+          "en": "Extra hospital days and a private room add to the room charges.",
+          "hi": "अस्पताल में ज़्यादा दिन रुकने और प्राइवेट कमरे से कमरे का शुल्क बढ़ता है।"
+        }
+      ],
+      "icu_allowed": true
+    },
+    {
+      "slug": "gallbladder_removal",
+      "name": "Gallbladder removal",
+      "name_hi": "पित्त की थैली का ऑपरेशन",
+      "category": "surgery",
+      "specialty": "gastroenterology",
+      "public_anchor": 36400,
+      "anchor_short": "PM-JAY HBP 2022 SG039A Tier 2 ₹36,400",
+      "anchor_detail": "PM-JAY HBP 2022 procedure SG039A (cholecystectomy, open, no CBD exploration), Tier 2 rate ₹36,400.",
+      "nights": 2,
+      "items": {
+        "consultation": 1500,
+        "diagnostics": 9000,
+        "procedure": 45000,
+        "room_per_night": 4500,
+        "medicines": 5000,
+        "follow_up": 2500
+      },
+      "extra_costs": [
+        {
+          "en": "Keyhole (laparoscopic) surgery and surgical consumables can cost more than the open method.",
+          "hi": "लैप्रोस्कोपी (बंद छेद वाला) ऑपरेशन और सर्जिकल सामान खुले ऑपरेशन से महंगे हो सकते हैं।"
+        },
+        {
+          "en": "A bile duct stone found during surgery can need a second procedure.",
+          "hi": "ऑपरेशन के दौरान पित्त नली में पत्थर मिलने पर दूसरी प्रक्रिया की ज़रूरत पड़ सकती है।"
+        }
+      ],
+      "icu_allowed": true
+    },
+    {
+      "slug": "dialysis_session",
+      "name": "Dialysis session",
+      "name_hi": "डायलिसिस सत्र",
+      "category": "day_care",
+      "specialty": "general_medicine",
+      "public_anchor": 1800,
+      "anchor_short": "PM-JAY HBP 2022 MG072D Tier 2 ₹1,800 (haemodialysis, chronic)",
+      "anchor_detail": "PM-JAY HBP 2022 procedure MG072D (haemodialysis, chronic), Tier 2 rate ₹1,800. The package master does not state the unit clearly; it is treated here as one session, which is the common reading.",
+      "nights": 0,
+      "items": {
+        "consultation": 300,
+        "diagnostics": 500,
+        "procedure": 1900,
+        "room_per_night": 0,
+        "medicines": 200,
+        "follow_up": 100
+      },
+      "extra_costs": [
+        {
+          "en": "Blood tests before and after the session can be billed separately.",
+          "hi": "सत्र से पहले और बाद की खून जांच का बिल अलग लग सकता है।"
+        },
+        {
+          "en": "Injections such as erythropoietin and iron are usually extra.",
+          "hi": "इरिथ्रोपोइटिन और आयरन जैसे इंजेक्शन आम तौर पर अलग से लगते हैं।"
+        },
+        {
+          "en": "A monthly package usually costs less than paying per session.",
+          "hi": "हर सत्र अलग से भुगतान करने से मासिक पैकेज आम तौर पर सस्ता पड़ता है।"
+        }
+      ],
+      "icu_allowed": false
+    },
+    {
+      "slug": "fever_workup",
+      "name": "Fever workup",
+      "name_hi": "बुखार की जांच",
+      "category": "diagnostics",
+      "specialty": "general_medicine",
+      "public_anchor": 1300,
+      "anchor_short": "CGHS anchors: OPD consultation ₹350, CBC ₹300, plus sample rates for dengue, malaria and typhoid tests",
+      "anchor_detail": "Consultation and CBC from the CGHS rate list effective 13 October 2025. The full test panel and medicine share are synthetic sample amounts.",
+      "nights": 0,
+      "items": {
+        "consultation": 700,
+        "diagnostics": 1900,
+        "procedure": 0,
+        "room_per_night": 0,
+        "medicines": 700,
+        "follow_up": 200
+      },
+      "extra_costs": [
+        {
+          "en": "More tests can be added if the fever does not settle in three days.",
+          "hi": "तीन दिन में बुखार न उतरने पर और जांच जोड़ी जा सकती हैं।"
+        },
+        {
+          "en": "Admission for dengue or severe infection is charged at ward rates.",
+          "hi": "डेंगू या गंभीर संक्रमण में भर्ती होने पर वार्ड के रेट अलग लगते हैं।"
+        }
+      ],
+      "icu_allowed": false
+    },
+    {
+      "slug": "diabetes_annual",
+      "name": "Diabetes annual check",
+      "name_hi": "मधुमेह वार्षिक जांच",
+      "category": "diagnostics",
+      "specialty": "general_medicine",
+      "public_anchor": 1710,
+      "anchor_short": "CGHS anchors: OPD consultation ₹350, HbA1c ₹300, lipid profile ₹490, kidney function ₹500, urine routine ₹100",
+      "anchor_detail": "Tests and consultation from the CGHS rate list effective 13 October 2025. The eye and foot exam shares are synthetic sample amounts.",
+      "nights": 0,
+      "items": {
+        "consultation": 800,
+        "diagnostics": 3000,
+        "procedure": 0,
+        "room_per_night": 0,
+        "medicines": 0,
+        "follow_up": 400
+      },
+      "extra_costs": [
+        {
+          "en": "An eye exam and a foot exam are often charged as separate consultations.",
+          "hi": "आंख और पैर की जांच का शुल्क अक्सर अलग परामर्श के रूप में लगता है।"
+        },
+        {
+          "en": "Vitamin B12 and vitamin D tests are usually not part of the basic panel.",
+          "hi": "विटामिन बी12 और विटामिन डी की जांच आम तौर पर बुनियादी पैनल में शामिल नहीं होती।"
+        }
+      ],
+      "icu_allowed": false
+    },
+    {
+      "slug": "appendectomy",
+      "name": "Appendectomy",
+      "name_hi": "अपेंडिक्स का ऑपरेशन",
+      "category": "surgery",
+      "specialty": "gastroenterology",
+      "public_anchor": 23400,
+      "anchor_short": "PM-JAY HBP 2022 SG017A Tier 2 ₹23,400 (appendicectomy, open or laparoscopic)",
+      "anchor_detail": "PM-JAY HBP 2022 procedure SG017A (appendicectomy, open or laparoscopic), Tier 2 rate ₹23,400.",
+      "nights": 2,
+      "items": {
+        "consultation": 1500,
+        "diagnostics": 6500,
+        "procedure": 32500,
+        "room_per_night": 4500,
+        "medicines": 4000,
+        "follow_up": 1500
+      },
+      "extra_costs": [
+        {
+          "en": "A burst appendix or an abscess can need a longer stay and more medicines.",
+          "hi": "अपेंडिक्स फटने या मवाद बनने पर ज़्यादा दिन रुकना और ज़्यादा दवाएं लग सकती हैं।"
+        },
+        {
+          "en": "A CT scan done in the emergency is often billed on top of the ultrasound.",
+          "hi": "इमरजेंसी में हुए सीटी स्कैन का बिल अल्ट्रासाउंड के अलावा अलग लग सकता है।"
+        }
+      ],
+      "icu_allowed": true
+    }
+  ]
+}
