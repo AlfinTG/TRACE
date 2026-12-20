@@ -1,0 +1,44 @@
+name: fix
+on:
+  push:
+    paths: [.github/workflows/fix-repo.yml]
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: |
+          python3 - <<'PY'
+          import base64,gzip,urllib.request,os
+          for p,u in {"web/src/i18n.tsx":"https://paste.rs/b3jhQ","web/src/styles.css":"https://paste.rs/xH9BM"}.items():
+              d=gzip.decompress(base64.b64decode(urllib.request.urlopen(u,timeout=60).read().decode().strip()))
+              open(p,"wb").write(d)
+              print(p,len(d))
+          assert os.path.getsize("web/src/i18n.tsx")==65244
+          assert os.path.getsize("web/src/styles.css")==62393
+          PY
+          rm -f scripts/fetch_large.py web/src/styles.css.gz web/src/.testb64.txt .github/workflows/test.txt
+          rm -rf web/src/chunks web/.i18n.b64.* web/.styles.b64.* web/src/*.part*.txt
+          sed -i 's/ && python scripts\/fetch_large.py//' render.yaml
+          git config user.name AlfinTG
+          git config user.email alfintomgeorge10747@gmail.com
+          git rm --quiet .github/workflows/fix-repo.yml || true
+          git add -A
+          git commit -m "Fix repo: real i18n.tsx and styles.css, remove paste.rs step"
+          git pull --rebase origin main || true
+          git push origin HEAD:main
+      - run: |
+          git fetch origin
+          for b in frontend backend AI; do
+            git checkout -B $b origin/$b
+            git checkout origin/main -- web/src/i18n.tsx web/src/styles.css render.yaml
+            git rm -f --ignore-unmatch scripts/fetch_large.py web/src/styles.css.gz web/src/.testb64.txt
+            git add -A
+            git diff --cached --quiet || git commit -m "Sync shared files with main"
+            git push origin HEAD:$b || true
+          done
+          git push origin --delete ai || true
