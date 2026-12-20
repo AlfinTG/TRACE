@@ -3,10 +3,20 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .specialties import DISCLAIMER_EN, DISCLAIMER_HI, SPECIALTIES, SPECIALTY_KEYS, detect_language, match_red_flag, normalize
+from .specialties import (
+    DISCLAIMER_EN,
+    DISCLAIMER_HI,
+    SPECIALTIES,
+    SPECIALTY_KEYS,
+    _keyword_hit,
+    detect_language,
+    match_red_flag,
+    normalize,
+)
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 ARTIFACTS_DIR = Path(__file__).resolve().parent / "artifacts"
@@ -27,7 +37,7 @@ def _load_rows() -> list[tuple[str, str]]:
 
 def _keyword_signal(text: str) -> list[float]:
     norm = normalize(text)
-    return [float(sum(1 for kw in SPECIALTIES[key]["keywords"] if kw in norm)) for key in SPECIALTY_KEYS]
+    return [float(sum(1 for kw in SPECIALTIES[key]["keywords"] if _keyword_hit(kw, norm))) for key in SPECIALTY_KEYS]
 
 
 try:  # sklearn is a hard dependency; the guard keeps static tools quiet.
@@ -63,13 +73,17 @@ def build_pipeline():
 def train() -> dict:
     """Train on the curated CSV and save the model plus real test metrics."""
     import joblib
+    import numpy as np
     from sklearn.metrics import accuracy_score, classification_report, confusion_matrix, f1_score
-    from sklearn.model_selection import train_test_split
+    from sklearn.model_selection import StratifiedKFold, cross_validate, train_test_split
 
     rows = _load_rows()
     texts = [r[0] for r in rows]
     labels = [r[1] for r in rows]
     x_train, x_test, y_train, y_test = train_test_split(texts, labels, test_size=0.2, random_state=42, stratify=labels)
+
+    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+    cv_scores = cross_validate(build_pipeline(), texts, labels, cv=cv, scoring=("accuracy", "f1_macro"))
 
     pipeline = build_pipeline()
     pipeline.fit(x_train, y_train)
@@ -122,13 +136,16 @@ def train() -> dict:
         "class_names_hi": {k: SPECIALTIES[k]["name_hi"] for k in labels_order},
         "test_accuracy": round(float(accuracy_score(y_test, preds)), 4),
         "macro_f1": round(float(f1_score(y_test, preds, average="macro", labels=labels_order, zero_division=0)), 4),
+        "cv_accuracy_mean": round(float(np.mean(cv_scores["test_accuracy"])), 4),
+        "cv_accuracy_std": round(float(np.std(cv_scores["test_accuracy"])), 4),
+        "cv_macro_f1_mean": round(float(np.mean(cv_scores["test_f1_macro"])), 4),
         "per_class": per_class,
         "confusion_matrix": matrix.tolist(),
         "sample_cases": sample_cases,
         "low_confidence_threshold": LOW_CONFIDENCE,
         "safety_note": "Red-flag rules run before the model. The model only suggests a specialty to talk to. It never names a disease. The 12 signal counts use the same hand-written specialty words that the reason line uses.",
         "trained_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
-        "languages": ["English", "Hindi"],
+        "languages": ["English", "Hindi", "Hinglish"],
     }
 
     ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -209,12 +226,33 @@ def predict(message: str, lang: str | None = None) -> dict:
                 "emergency": True,
                 "emergency_message": flag["message"],
                 "emergency_message_hi": flag["message_hi"],
-                "red_flag": {"id": flag["id"], "title": flag["title"], "matched": flag["matched_keyword"]},
+                "red_flag": {
+                    "id": flag["id"],
+                    "title": flag["title"],
+                    "title_hi": flag.get("title_hi"),
+                    "matched": flag["matched_keyword"],
+                },
                 "specialty": None,
                 "specialty_hi": None,
                 "confidence": 1.0,
                 "reason": "Safety rule matched before the model ran.",
                 "reason_hi": "मॉडल चलने से पहले सुरक्षा नियम लागू हुआ।",
+            }
+        )
+        return base
+
+    if not re.search(r"[a-z\u0900-\u097f]{2,}", text):
+        base.update(
+            {
+                "emergency": False,
+                "emergency_message": None,
+                "specialty": "general_medicine",
+                "specialty_hi": SPECIALTIES["general_medicine"]["name_hi"],
+                "confidence": 0.0,
+                "alternates": [],
+                "reason": "Please describe your symptoms in words so TRACE can suggest a specialty.",
+                "reason_hi": "कृपया अपने लक्षण शब्दों में लिखें ताकि TRACE सही विभाग सुझा सके।",
+                "low_confidence": True,
             }
         )
         return base

@@ -38,9 +38,11 @@ def _parse_lines(lines) -> list[dict]:
             category = raw.get("category")
         else:
             text = str(raw).strip()
-            match = re.search(r"(\d[\d,]*(?:\.\d+)?)\s*$", text)
+            cleaned = re.sub(r"(?:/-|\s*\([^)]*\))\s*$", "", text).strip()
+            match = re.search(r"(\d[\d,]*(?:\.\d+)?)\s*$", cleaned)
             amount = _to_amount(match.group(1)) if match else 0.0
-            label = text[: match.start()].strip(" :-") if match else text
+            label = cleaned[: match.start()].strip(" :-₹") if match else cleaned
+            label = re.sub(r"(?:\bRs\.?|\bINR)\s*$", "", label, flags=re.IGNORECASE).strip(" :-")
             category = None
         if not label or amount <= 0:
             continue
@@ -159,6 +161,32 @@ def bill_check(treatment_id: str, city: str, hospital_type: str, quoted_total: f
         lines_checked.append(entry)
 
     if parsed:
+        # Check aggregated spend per category when multiple lines share a category.
+        cat_totals: dict[str, float] = {}
+        cat_counts: dict[str, int] = {}
+        for entry in lines_checked:
+            cat = entry.get("category")
+            if cat and cat in items:
+                cat_totals[cat] = cat_totals.get(cat, 0.0) + entry["amount"]
+                cat_counts[cat] = cat_counts.get(cat, 0) + 1
+        for cat, cat_sum in cat_totals.items():
+            if cat_counts[cat] <= 1:
+                continue
+            bench_item = items[cat]
+            if cat_sum > bench_item["high"] * FLAG_THRESHOLD:
+                pct_over = (cat_sum - bench_item["high"]) / bench_item["high"] * 100.0 if bench_item["high"] else 0.0
+                flags.append(
+                    {
+                        "label": f"{bench_item['label']} (combined {cat_counts[cat]} lines)",
+                        "amount": int(round(cat_sum)),
+                        "benchmark_low": bench_item["low"],
+                        "benchmark_high": bench_item["high"],
+                        "percent_above": round(pct_over, 1),
+                        "message": f"Combined {bench_item['label'].lower()} lines total {_rupees(cat_sum)}, which is {round(pct_over)}% above the top of the benchmark ({_rupees(bench_item['low'])} to {_rupees(bench_item['high'])}).",
+                        "message_hi": f"{bench_item['label_hi']} की सभी मदों का कुल जोड़ {_rupees(cat_sum)} है, जो अनुमानित दायरे ({_rupees(bench_item['low'])} से {_rupees(bench_item['high'])}) से {round(pct_over)}% ऊपर है।",
+                    }
+                )
+
         line_sum = sum(l["amount"] for l in parsed)
         if quoted > 0 and abs(line_sum - quoted) / quoted > 0.10:
             diff_pct = (line_sum - quoted) / quoted * 100.0
