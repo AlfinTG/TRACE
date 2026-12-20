@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { PageHead } from '../components/Shell';
 import { CountUp, ErrorNote, Field } from '../components/ui';
@@ -49,6 +49,9 @@ export default function Estimator() {
   const [result, setResult] = useState<Estimate | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [payMode, setPayMode] = useState<'self' | 'insurance' | 'scheme'>('self');
+  const [coverPercent, setCoverPercent] = useState('80');
+  const didInit = useRef(false);
 
   useEffect(() => {
     api<{ treatments: Treatment[] }>('/treatments')
@@ -70,6 +73,13 @@ export default function Estimator() {
     if (treatment && treatment !== treatmentId) setTreatmentId(treatment);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params]);
+
+  useEffect(() => {
+    if (didInit.current) return;
+    didInit.current = true;
+    if (params.get('treatment')) runEstimate();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function runEstimate(event?: FormEvent) {
     event?.preventDefault();
@@ -153,6 +163,10 @@ export default function Estimator() {
               <p className="result-range">
                 {t('rangeLabel')}: <strong>{formatINR(result.low)}</strong> to <strong>{formatINR(result.high)}</strong>
               </p>
+              <div className="est-band" role="img" aria-label={`Low ${formatINR(result.low)}, mid ${formatINR(result.mid)}, high ${formatINR(result.high)}`}>
+                <div className="est-band-track" />
+                <div className="est-band-mid" style={{ left: `${Math.max(0, Math.min(100, ((result.mid - result.low) / Math.max(1, result.high - result.low)) * 100))}%` }} />
+              </div>
               <div className="result-meta">
                 <span className="badge">
                   {t('confidenceLabel')}: {t(confidenceKey)}
@@ -160,6 +174,29 @@ export default function Estimator() {
                 <span className="result-context">
                   {pick(result.treatment_name, result.treatment_name_hi)}, {result.city === 'Indore' ? (lang === 'hi' ? 'इंदौर' : 'Indore') : lang === 'hi' ? 'भोपाल' : 'Bhopal'}, {t(`type_${result.hospital_type}`)}
                 </span>
+              </div>
+              <ul className="driver-list">
+                <li>{lang === 'hi' ? `शहर: ${result.city === 'Indore' ? 'इंदौर' : 'भोपाल'}` : `City: ${result.city}`}</li>
+                <li>{lang === 'hi' ? `अस्पताल: ${t(`type_${result.hospital_type}`)}` : `Hospital type: ${t(`type_${result.hospital_type}`)}`}</li>
+                <li>{lang === 'hi' ? `कमरा: ${t(roomKey(result.room_class))}` : `Room type: ${t(roomKey(result.room_class))}`}</li>
+              </ul>
+              <div className="pay-box">
+                <label className="label" htmlFor="pay-mode">{lang === 'hi' ? 'भुगतान' : 'Payment'}</label>
+                <select id="pay-mode" className="select" value={payMode} onChange={(e) => setPayMode(e.target.value as 'self' | 'insurance' | 'scheme')}>
+                  <option value="self">{lang === 'hi' ? 'स्वयं भुगतान' : 'Self pay'}</option>
+                  <option value="insurance">{lang === 'hi' ? 'बीमा कवर' : 'Insurance covered'}</option>
+                  <option value="scheme">{lang === 'hi' ? 'योजना कवर' : 'Scheme covered'}</option>
+                </select>
+                {payMode !== 'self' ? (
+                  <Field label={lang === 'hi' ? 'कवर प्रतिशत' : 'Covered percent'} htmlFor="cover-pct">
+                    <input id="cover-pct" className="input" inputMode="numeric" value={coverPercent} onChange={(e) => setCoverPercent(e.target.value.replace(/[^\d]/g, ''))} />
+                  </Field>
+                ) : null}
+                <div className="pay-summary">
+                  <span>{lang === 'hi' ? 'कुल' : 'Total'}: {formatINR(result.mid)}</span>
+                  {payMode !== 'self' ? <span>{lang === 'hi' ? 'कवर' : 'Covered'}: {formatINR(Math.round(result.mid * (Number(coverPercent) || 0) / 100))}</span> : null}
+                  <strong>{lang === 'hi' ? 'आपका हिस्सा' : 'Your share'}: {formatINR(payMode === 'self' ? result.mid : Math.round(result.mid * (1 - (Number(coverPercent) || 0) / 100)))}</strong>
+                </div>
               </div>
               <p className="hint">{pick(result.confidence_note, result.confidence_note_hi)}</p>
               {result.room_class_coerced ? <p className="notice">{t('roomIcuCoerced')}</p> : null}
@@ -209,6 +246,9 @@ export default function Estimator() {
               </section>
 
               <div className="result-actions">
+                <Link className="btn btn-primary" to={`/plans?treatment=${result.treatment_id}&city=${result.city.toLowerCase()}&room=${result.room_class}`}>
+                  {lang === 'hi' ? 'केयर प्लान बनाएँ' : 'Build a care plan'}
+                </Link>
                 <Link className="btn btn-ghost" to={`/compare?treatment=${result.treatment_id}&city=${result.city.toLowerCase()}&room=${result.room_class}`}>
                   {t('compareCta')}
                 </Link>
