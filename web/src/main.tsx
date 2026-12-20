@@ -8,6 +8,7 @@ import '@fontsource/noto-sans-devanagari/600.css';
 import '@fontsource/noto-sans-devanagari/700.css';
 import 'leaflet/dist/leaflet.css';
 import './styles.css';
+import './fixes.css';
 import App from './App';
 import { LangProvider } from './i18n';
 import { AuthProvider, ThemeProvider } from './state';
