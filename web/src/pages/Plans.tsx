@@ -96,7 +96,7 @@ export default function Plans() {
     <div className="page">
       <PageHead title={t('plansTitle')} body={t('plansBody')} />
       <div className="split plans-split">
-        <form className="form-panel" onSubmit={create}>
+        <form className="form-panel plans-form" onSubmit={create}>
           <h2 className="section-h">{t('newPlan')}</h2>
           <Field label={t('planTitleLabel')} htmlFor="plan-title">
             <input id="plan-title" className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t('planTitlePlaceholder')} required minLength={2} maxLength={160} />

@@ -5,6 +5,16 @@ export type User = { id: number; name: string; email: string; role: 'patient' | 
 export type Theme = 'light' | 'dark';
 
 const THEME_STORAGE_KEY = 'trace-theme';
+const AUTH_HINT_KEY = 'trace-signed-in';
+
+function hasAuthHint(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.localStorage.getItem(AUTH_HINT_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
 
 function getInitialTheme(): Theme {
   if (typeof window === 'undefined') return 'dark';
@@ -71,10 +81,25 @@ type AuthValue = {
 const AuthContext = createContext<AuthValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [user, setUserState] = useState<User | null>(null);
+  const [loading, setLoading] = useState<boolean>(() => hasAuthHint());
+
+  const setUser = useCallback((next: User | null) => {
+    try {
+      if (next) window.localStorage.setItem(AUTH_HINT_KEY, '1');
+      else window.localStorage.removeItem(AUTH_HINT_KEY);
+    } catch {
+      /* ignore storage errors */
+    }
+    setUserState(next);
+  }, []);
 
   const refresh = useCallback(async () => {
+    if (!hasAuthHint()) {
+      setUserState(null);
+      setLoading(false);
+      return;
+    }
     try {
       const data = await api<{ user: User }>('/auth/me');
       setUser(data.user);
@@ -83,7 +108,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [setUser]);
 
   useEffect(() => {
     void refresh();
@@ -96,9 +121,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       /* clear local state anyway */
     }
     setUser(null);
-  }, []);
+  }, [setUser]);
 
-  const value = useMemo<AuthValue>(() => ({ user, loading, setUser, refresh, logout }), [user, loading, refresh, logout]);
+  const value = useMemo<AuthValue>(() => ({ user, loading, setUser, refresh, logout }), [user, loading, setUser, refresh, logout]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

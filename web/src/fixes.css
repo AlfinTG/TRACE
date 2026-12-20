@@ -1,0 +1,72 @@
+/* Targeted layout and theme fixes. */
+
+/* ALF-67: care plan form fields in light and dark themes. */
+.form-panel.plans-form .input,
+.form-panel.plans-form .select,
+.form-panel.plans-form .textarea {
+  color: #F2F0E9;
+}
+
+[data-theme='light'] .form-panel.plans-form .input,
+[data-theme='light'] .form-panel.plans-form .select,
+[data-theme='light'] .form-panel.plans-form .textarea {
+  background-color: #F2F0E9;
+  color: #0B3048;
+  border-color: rgba(11, 48, 72, 0.28);
+}
+
+[data-theme='light'] .form-panel.plans-form .select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230B3048' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+}
+
+[data-theme='light'] .form-panel.plans-form .input::placeholder,
+[data-theme='light'] .form-panel.plans-form .textarea::placeholder {
+  color: rgba(11, 48, 72, 0.55);
+}
+
+/* ALF-65: keep the landing room toggle readable at every width. */
+.landing-estimator-card .landing-card-controls {
+  grid-template-columns: 1fr;
+}
+
+.landing-estimator-card .landing-card-controls > *,
+.landing-estimator-card .landing-control-group {
+  min-width: 0;
+}
+
+.landing-estimator-card .landing-ward-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.landing-estimator-card .landing-ward-btn {
+  flex: 1 1 auto;
+  min-width: max-content;
+  padding: 8px 10px;
+  white-space: nowrap;
+}
+
+@media (min-width: 1200px) {
+  .landing-estimator-card .landing-card-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ALF-68: remove the boxed card treatment from landing feature rows. */
+.lp-root .lp-step-list::before {
+  display: none;
+}
+
+.lp-root .lp-step-card {
+  border-radius: 0;
+  background-color: transparent;
+  border: 0;
+  padding: 0;
+}
+
+.lp-root .lp-step-card:hover {
+  border-color: transparent;
+  background-color: transparent;
+  transform: none;
+}
