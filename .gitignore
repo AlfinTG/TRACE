@@ -1,0 +1,17 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+server/trace.db
+server/.pytest_cache/
+server/ai/artifacts/
+data/cost_training.csv
+
+# Node
+web/node_modules/
+web/dist/
+web/tsconfig.tsbuildinfo
+
+# Misc
+.DS_Store
+.env
