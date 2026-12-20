@@ -1,185 +1,330 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { PageHead, SignInPrompt } from '../components/Shell';
-import { ErrorNote, Field, Loading } from '../components/ui';
-import { useI18n } from '../i18n';
 import { api, ApiError } from '../lib/api';
-import { clampPercent, formatINR } from '../lib/logic';
-import { useAuth } from '../state';
+import { useAuth, type User } from '../state';
+import './Landing.css';
 
-type Plan = {
-  id: number;
-  title: string;
-  patient_relation: string;
-  treatment_name: string;
-  treatment_name_hi: string;
-  city: string;
-  facility_name: string;
-  target_date: string | null;
-  totals: { budget: number; planned: number; spent: number; remaining: number; spent_percent: number; items_done: number; items_total: number };
-};
-type Treatment = { id: string; name: string; name_hi: string };
-type Facility = { id: number; name: string; city: string };
+const HERO_IMAGE = '/images/hero-doctor.jpg';
 
-function isoPlus(days: number): string {
-  const d = new Date();
-  d.setDate(d.getDate() + days);
-  return d.toISOString().slice(0, 10);
-}
-
-export default function Plans() {
-  const { t, pick } = useI18n();
-  const { user, loading: authLoading } = useAuth();
+export default function Landing() {
+  const { user, setUser } = useAuth();
   const navigate = useNavigate();
-  const [plans, setPlans] = useState<Plan[]>([]);
-  const [treatments, setTreatments] = useState<Treatment[]>([]);
-  const [facilities, setFacilities] = useState<Facility[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
-
-  const [title, setTitle] = useState('');
-  const [relation, setRelation] = useState('Self');
-  const [treatmentId, setTreatmentId] = useState('knee_replacement');
-  const [city, setCity] = useState('indore');
-  const [facilityId, setFacilityId] = useState('');
-  const [targetDate, setTargetDate] = useState(isoPlus(14));
-  const [budget, setBudget] = useState('');
-  const [notes, setNotes] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const openBtnRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (!user) return;
-    setLoading(true);
-    Promise.all([api<{ plans: Plan[] }>('/plans'), api<{ treatments: Treatment[] }>('/treatments'), api<{ items: Facility[] }>('/hospitals')])
-      .then(([planData, treatData, facData]) => {
-        setPlans(planData.plans);
-        setTreatments(treatData.treatments);
-        setFacilities(facData.items);
-        setLoading(false);
-      })
-      .catch((err) => {
-        setError(err instanceof ApiError ? err.message : 'Something went wrong. Please try again.');
-        setLoading(false);
-      });
-  }, [user]);
+    if (!modalOpen) return;
+    document.body.style.overflow = 'hidden';
+    emailRef.current?.focus();
 
-  async function create(event: FormEvent) {
-    event.preventDefault();
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        setModalOpen(false);
+        openBtnRef.current?.focus();
+      }
+    }
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = '';
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [modalOpen]);
+
+  function closeModal() {
+    setModalOpen(false);
+    setError(null);
+    openBtnRef.current?.focus();
+  }
+
+  async function handleSignIn(e: FormEvent) {
+    e.preventDefault();
     setBusy(true);
     setError(null);
     try {
-      const data = await api<Plan>('/plans', {
+      const data = await api<{ user: User }>('/auth/login', {
         method: 'POST',
-        body: {
-          title,
-          patient_relation: relation,
-          treatment_id: treatmentId,
-          city,
-          facility_id: facilityId ? Number(facilityId) : null,
-          target_date: targetDate || null,
-          budget: budget ? Number(budget) : null,
-          notes,
-        },
+        body: { email, password },
       });
-      navigate(`/plans/${data.id}`);
+      setUser(data.user);
+      setModalOpen(false);
+      navigate(data.user.role === 'admin' ? '/admin' : '/plans');
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Something went wrong. Please try again.');
+      setError(err instanceof ApiError ? err.message : 'Sign in failed. Please check your credentials.');
     } finally {
       setBusy(false);
     }
   }
 
-  if (authLoading) return <div className="page"><Loading label={t('loading')} /></div>;
-  if (!user) return <div className="page"><PageHead title={t('plansTitle')} /><SignInPrompt message={t('signInToPlan')} next="/plans" /></div>;
+  async function handleDemoSignIn() {
+    setBusy(true);
+    setError(null);
+    try {
+      const data = await api<{ user: User }>('/auth/login', {
+        method: 'POST',
+        body: { email: 'patient@trace.demo', password: 'TracePatient#2026' },
+      });
+      setUser(data.user);
+      setModalOpen(false);
+      navigate('/plans');
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Demo sign-in failed.');
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
-    <div className="page">
-      <PageHead title={t('plansTitle')} body={t('plansBody')} />
-      <div className="split plans-split">
-        <form className="form-panel" onSubmit={create}>
-          <h2 className="section-h">{t('newPlan')}</h2>
-          <Field label={t('planTitleLabel')} htmlFor="plan-title">
-            <input id="plan-title" className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t('planTitlePlaceholder')} required minLength={2} maxLength={160} />
-          </Field>
-          <div className="form-row">
-            <Field label={t('relationLabel')} htmlFor="plan-relation">
-              <select id="plan-relation" className="select" value={relation} onChange={(e) => setRelation(e.target.value)}>
-                {['Self', 'Father', 'Mother', 'Spouse', 'Child', 'Other family'].map((value, index) => (
-                  <option key={value} value={value}>{t(['relationSelf', 'relationFather', 'relationMother', 'relationSpouse', 'relationChild', 'relationOther'][index])}</option>
-                ))}
-              </select>
-            </Field>
-            <Field label={t('treatment')} htmlFor="plan-treatment">
-              <select id="plan-treatment" className="select" value={treatmentId} onChange={(e) => setTreatmentId(e.target.value)}>
-                {treatments.map((item) => (
-                  <option key={item.id} value={item.id}>{pick(item.name, item.name_hi)}</option>
-                ))}
-              </select>
-            </Field>
-          </div>
-          <div className="form-row">
-            <Field label={t('city')} htmlFor="plan-city">
-              <select id="plan-city" className="select" value={city} onChange={(e) => { setCity(e.target.value); setFacilityId(''); }}>
-                <option value="indore">Indore</option>
-                <option value="bhopal">Bhopal</option>
-              </select>
-            </Field>
-            <Field label={t('facilityOptional')} htmlFor="plan-facility">
-              <select id="plan-facility" className="select" value={facilityId} onChange={(e) => setFacilityId(e.target.value)}>
-                <option value="">{t('noFacility')}</option>
-                {facilities.filter((f) => f.city.toLowerCase() === city).map((f) => (
-                  <option key={f.id} value={f.id}>{f.name}</option>
-                ))}
-              </select>
-            </Field>
-          </div>
-          <div className="form-row">
-            <Field label={t('targetDate')} htmlFor="plan-date">
-              <input id="plan-date" type="date" className="input" value={targetDate} onChange={(e) => setTargetDate(e.target.value)} />
-            </Field>
-            <Field label={t('budgetOptional')} htmlFor="plan-budget">
-              <input id="plan-budget" className="input" inputMode="numeric" value={budget} onChange={(e) => setBudget(e.target.value.replace(/[^\d]/g, ''))} placeholder="Auto from estimate" />
-            </Field>
-          </div>
-          <Field label={t('notesLabel')} htmlFor="plan-notes">
-            <textarea id="plan-notes" className="textarea" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={1000} />
-          </Field>
-          <ErrorNote message={error} />
-          <button type="submit" className="btn btn-primary btn-big btn-block" disabled={busy}>
-            {busy ? t('creating') : t('createPlan')}
-          </button>
-          <p className="hint">{t('planDisclaimer')}</p>
-        </form>
+    <div className="lp-root">
+      <div className="lp-page-bg" aria-hidden="true" />
+      <div className="lp-page-grid" aria-hidden="true" />
 
-        <div className="plans-list">
-          {loading ? <Loading label={t('loading')} /> : null}
-          {!loading && !plans.length ? <p className="empty-note">{t('plansEmpty')}</p> : null}
-          {plans.map((plan) => (
-            <article className="plan-card" key={plan.id}>
-              <div className="plan-card-top">
-                <div>
-                  <h3><Link to={`/plans/${plan.id}`}>{plan.title}</Link></h3>
-                  <p className="hospital-meta">
-                    {plan.patient_relation}, {pick(plan.treatment_name, plan.treatment_name_hi)}
-                    {plan.facility_name ? `, ${plan.facility_name}` : ''}
-                  </p>
+      <div id="top" className="lp-shell">
+        <header className="lp-header">
+          <a href="#top" className="lp-brand" aria-label="TRACE home">
+            <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true">
+              <path
+                d="M4 13C4 8.02944 8.02944 4 13 4C16.2 4 19.0096 5.67081 20.6011 8.19127"
+                stroke="#FFFFFF"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+              />
+              <path
+                d="M22 13C22 17.9706 17.9706 22 13 22C9.79997 22 6.99036 20.3292 5.39889 17.8087"
+                stroke="#8FA6B3"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+              />
+              <path d="M9.5 13H16.5" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" />
+              <circle cx="19.5" cy="13" r="2.25" fill="#B9F52B" />
+            </svg>
+            <span className="lp-brand-name">TRACE</span>
+          </a>
+        </header>
+
+        <main className="lp-main">
+          <div className="lp-grid">
+            <section className="lp-left">
+              <div className="lp-titles">
+                <h1 className="lp-h1 lp-rise lp-rise-1">
+                  Your care{' '}
+                  <span className="lp-underline-word">
+                    plans
+                    <span className="lp-underline-bar" aria-hidden="true" />
+                  </span>
+                  .
+                </h1>
+                <h2 className="lp-h2 lp-rise lp-rise-2">Healthcare decisions, made simpler.</h2>
+              </div>
+
+              <p className="lp-lead lp-rise lp-rise-3">
+                Sign in to create, manage and keep track of your personalized healthcare plans.
+              </p>
+
+              <div className="lp-actions lp-rise lp-rise-4">
+                {user ? (
+                  <Link to="/plans" className="lp-cta-btn">
+                    <span>Open care plans</span>
+                    <span className="material-symbols-outlined lp-cta-arrow" aria-hidden="true">
+                      arrow_forward
+                    </span>
+                  </Link>
+                ) : (
+                  <button
+                    ref={openBtnRef}
+                    id="open-signin-btn"
+                    type="button"
+                    aria-haspopup="dialog"
+                    aria-controls="signin-modal"
+                    className="lp-cta-btn"
+                    onClick={() => setModalOpen(true)}
+                  >
+                    <span>Sign in</span>
+                    <span className="material-symbols-outlined lp-cta-arrow" aria-hidden="true">
+                      arrow_forward
+                    </span>
+                  </button>
+                )}
+
+                <span className="lp-trust">
+                  <span className="material-symbols-outlined lp-trust-icon" aria-hidden="true">
+                    verified_user
+                  </span>
+                  Your healthcare journey, organized in one place.
+                </span>
+              </div>
+            </section>
+
+            <section className="lp-right lp-rise lp-rise-3" aria-label="What you can do with TRACE">
+              <div className="lp-panel">
+                <div className="lp-hero-image-wrap">
+                  <img
+                    src={HERO_IMAGE}
+                    alt="Healthcare specialist ready to guide your personalized care plan"
+                    referrerPolicy="no-referrer"
+                    width={800}
+                    height={240}
+                    className="lp-hero-img"
+                  />
                 </div>
-                <span className="badge">{plan.totals.items_done}/{plan.totals.items_total} {t('doneLabel')}</span>
+
+                <div className="lp-step-list">
+                  <article className="lp-step-card">
+                    <div className="lp-step-icon-box lp-step-icon-box--primary">
+                      <span className="material-symbols-outlined" aria-hidden="true">
+                        medical_services
+                      </span>
+                    </div>
+                    <div className="lp-step-body">
+                      <h3 className="lp-step-title">Find the right specialist.</h3>
+                      <p className="lp-step-desc">
+                        Match with verified, in-network doctors tailored to your diagnosis.
+                      </p>
+                    </div>
+                    <span className="lp-step-num lp-step-num--primary" aria-hidden="true">
+                      01
+                    </span>
+                  </article>
+
+                  <article className="lp-step-card">
+                    <div className="lp-step-icon-box">
+                      <span className="material-symbols-outlined" aria-hidden="true">
+                        receipt_long
+                      </span>
+                    </div>
+                    <div className="lp-step-body">
+                      <h3 className="lp-step-title">Understand treatment costs.</h3>
+                      <p className="lp-step-desc">
+                        Review clear out-of-pocket estimates and coverage before you book.
+                      </p>
+                    </div>
+                    <span className="lp-step-num" aria-hidden="true">
+                      02
+                    </span>
+                  </article>
+
+                  <article className="lp-step-card">
+                    <div className="lp-step-icon-box">
+                      <span className="material-symbols-outlined" aria-hidden="true">
+                        calendar_today
+                      </span>
+                    </div>
+                    <div className="lp-step-body">
+                      <h3 className="lp-step-title">Organize your care journey.</h3>
+                      <p className="lp-step-desc">
+                        Keep referrals, appointments, and follow-ups in one calm timeline.
+                      </p>
+                    </div>
+                    <span className="lp-step-num" aria-hidden="true">
+                      03
+                    </span>
+                  </article>
+                </div>
               </div>
-              <dl className="plan-facts">
-                <div><dt>{t('planBudget')}</dt><dd>{formatINR(plan.totals.budget)}</dd></div>
-                <div><dt>{t('planSpent')}</dt><dd>{formatINR(plan.totals.spent)}</dd></div>
-                <div><dt>{t('planRemaining')}</dt><dd>{formatINR(plan.totals.remaining)}</dd></div>
-              </dl>
-              <div className="progress" aria-hidden="true"><i style={{ width: `${clampPercent(plan.totals.spent_percent)}%` }} /></div>
-              <div className="plan-card-foot">
-                <span className="hint">{plan.target_date ? `${t('targetDate')}: ${plan.target_date}` : ''}</span>
-                <Link to={`/plans/${plan.id}`} className="btn btn-ghost btn-small">{t('openPlan')}</Link>
-              </div>
-            </article>
-          ))}
-        </div>
+            </section>
+          </div>
+        </main>
       </div>
+
+      {modalOpen && (
+        <div
+          id="signin-modal"
+          className="lp-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="signin-modal-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closeModal();
+          }}
+        >
+          <div className="lp-modal-card">
+            <div className="lp-modal-head">
+              <div>
+                <h2 id="signin-modal-title" className="lp-modal-title">
+                  Sign in to TRACE
+                </h2>
+                <p className="lp-modal-sub">
+                  Access your personalized care plans and coverage details.
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Close sign in dialog"
+                className="lp-modal-close"
+                onClick={closeModal}
+              >
+                <span className="material-symbols-outlined" aria-hidden="true">
+                  close
+                </span>
+              </button>
+            </div>
+
+            <form className="lp-modal-form" onSubmit={handleSignIn}>
+              <div className="lp-field">
+                <label htmlFor="signin-email" className="lp-label">
+                  Email address
+                </label>
+                <div className="lp-input-wrap">
+                  <span className="material-symbols-outlined lp-input-icon" aria-hidden="true">
+                    mail
+                  </span>
+                  <input
+                    ref={emailRef}
+                    id="signin-email"
+                    type="email"
+                    required
+                    autoComplete="email"
+                    placeholder="name@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="lp-input"
+                  />
+                </div>
+              </div>
+
+              <div className="lp-field">
+                <label htmlFor="signin-password" className="lp-label">
+                  Password
+                </label>
+                <div className="lp-input-wrap">
+                  <span className="material-symbols-outlined lp-input-icon" aria-hidden="true">
+                    lock
+                  </span>
+                  <input
+                    id="signin-password"
+                    type="password"
+                    required
+                    autoComplete="current-password"
+                    placeholder="Enter your password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="lp-input"
+                  />
+                </div>
+              </div>
+
+              {error && <p className="lp-error">{error}</p>}
+
+              <button type="submit" disabled={busy} className="lp-cta-btn" style={{ width: '100%' }}>
+                <span>{busy ? 'Signing in...' : 'Continue'}</span>
+              </button>
+
+              <div className="lp-demo-row">
+                <button type="button" className="lp-link-btn" onClick={handleDemoSignIn} disabled={busy}>
+                  Use demo patient account
+                </button>
+                <Link to="/signup" className="lp-link-btn">
+                  Create account
+                </Link>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
