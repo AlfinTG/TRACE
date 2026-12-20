@@ -20,6 +20,7 @@ from .specialties import (
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 ARTIFACTS_DIR = Path(__file__).resolve().parent / "artifacts"
+METRICS_DIR = Path(__file__).resolve().parent / "metrics"
 LOW_CONFIDENCE = 0.32
 MODEL_NAME = "TF-IDF (word 1 to 2 grams + character 2 to 4 grams) plus 12 specialty signal counts, with Logistic Regression"
 
@@ -149,8 +150,11 @@ def train() -> dict:
     }
 
     ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
+    METRICS_DIR.mkdir(parents=True, exist_ok=True)
     joblib.dump(pipeline, ARTIFACTS_DIR / "triage_model.joblib")
-    (ARTIFACTS_DIR / "triage_metrics.json").write_text(json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8")
+    payload = json.dumps(metrics, ensure_ascii=False, indent=2)
+    (ARTIFACTS_DIR / "triage_metrics.json").write_text(payload, encoding="utf-8")
+    (METRICS_DIR / "triage_metrics.json").write_text(payload, encoding="utf-8")
     return metrics
 
 
@@ -163,12 +167,19 @@ def load():
         import joblib
 
         _PIPELINE = joblib.load(ARTIFACTS_DIR / "triage_model.joblib")
-        _METRICS = json.loads((ARTIFACTS_DIR / "triage_metrics.json").read_text(encoding="utf-8"))
+        metrics_path = (METRICS_DIR / "triage_metrics.json") if (METRICS_DIR / "triage_metrics.json").exists() else (ARTIFACTS_DIR / "triage_metrics.json")
+        _METRICS = json.loads(metrics_path.read_text(encoding="utf-8"))
     return _PIPELINE, _METRICS
 
 
 def metrics() -> dict:
-    load()
+    global _METRICS
+    if _METRICS is None:
+        committed = METRICS_DIR / "triage_metrics.json"
+        if committed.exists():
+            _METRICS = json.loads(committed.read_text(encoding="utf-8"))
+        else:
+            load()
     return _METRICS or {}
 
 
