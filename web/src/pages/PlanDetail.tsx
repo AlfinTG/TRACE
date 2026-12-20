@@ -259,7 +259,7 @@ export default function PlanDetail() {
                   <li key={reminder.item_id} className={`reminder ${state === 'overdue' ? 'reminder-overdue' : ''}`}>
                     <div>
                       <strong>{reminder.title}</strong>
-                    <p>{reminder.due_date}, {t(KIND_KEYS[reminder.kind] || 'kindOther')}</p>
+                      <p>{reminder.due_date}, {t(KIND_KEYS[reminder.kind] || 'kindOther')}</p>
                     </div>
                     <span className="reminder-when">
                       {state === 'overdue' ? t('overdue') : state === 'today' ? t('dueToday') : `${reminder.days_away} ${t('dueIn')}`}
