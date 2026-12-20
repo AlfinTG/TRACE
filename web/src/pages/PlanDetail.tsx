@@ -48,6 +48,31 @@ const CAT_KEYS: Record<string, string> = {
   other: 'cat_other',
 };
 
+const DOC_CHECKLIST = [
+  'ID proof',
+  'Previous reports',
+  'Insurance card',
+  'Prescription list',
+];
+const DOC_CHECKLIST_HI = [
+  'पहचान पत्र',
+  'पिछली रिपोर्ट',
+  'बीमा कार्ड',
+  'दवा सूची',
+];
+const QUESTIONS = [
+  'What is the expected total cost?',
+  'How many days in hospital?',
+  'What are the risks?',
+  'When can I return to work?',
+];
+const QUESTIONS_HI = [
+  'कुल खर्च कितना होगा?',
+  'अस्पताल में कितने दिन?',
+  'क्या जोखिम हैं?',
+  'काम पर कब लौट सकता हूँ?',
+];
+
 function todayIso(): string {
   return new Date().toISOString().slice(0, 10);
 }
@@ -138,6 +163,8 @@ export default function PlanDetail() {
 
   const totals = plan.totals;
   const over = totals.remaining < 0;
+  const docList = lang === 'hi' ? DOC_CHECKLIST_HI : DOC_CHECKLIST;
+  const qList = lang === 'hi' ? QUESTIONS_HI : QUESTIONS;
 
   return (
     <div className="page plan-page">
@@ -152,6 +179,7 @@ export default function PlanDetail() {
           </p>
         </div>
         <div className="plan-head-actions">
+          <button type="button" className="btn btn-ghost btn-small" onClick={() => window.print()}>{lang === 'hi' ? 'प्रिंट' : 'Print'}</button>
           <a href={`/api/plans/${plan.id}/calendar.ics`} className="btn btn-ghost btn-small" download>{t('downloadCalendar')}</a>
           <button type="button" className="btn btn-ghost btn-small btn-danger-ghost" onClick={removePlan}>{t('deletePlan')}</button>
         </div>
@@ -159,6 +187,25 @@ export default function PlanDetail() {
 
       {error ? <p className="error-note" role="alert">{error}</p> : null}
       {message ? <p className="ok-note" role="status">{message}</p> : null}
+
+      <section className="print-sheet" aria-label="Print sheet">
+        <p><strong>TRACE</strong> {new Date().toLocaleDateString()}</p>
+        <p className="hint">{t('planDisclaimer')} {plan.disclaimer}</p>
+      </section>
+
+      <section className="doc-checklist">
+        <h2 className="section-h">{lang === 'hi' ? 'लाने के दस्तावेज़' : 'Documents to bring'}</h2>
+        <ul>
+          {docList.map((d, i) => <li key={i}>{d}</li>)}
+        </ul>
+      </section>
+
+      <section className="questions-box">
+        <h2 className="section-h">{lang === 'hi' ? 'डॉक्टर से पूछें' : 'Questions to ask the doctor'}</h2>
+        <ul>
+          {qList.map((q, i) => <li key={i}>{q}</li>)}
+        </ul>
+      </section>
 
       <section className="stat-row" aria-label="Plan budget summary">
         <div className="stat">
