@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { LangToggle } from '../components/Shell';
 import { api } from '../lib/api';
 import { useI18n } from '../i18n';
+import { useAuth } from '../state';
 
 type Estimate = {
   low: number;
@@ -16,6 +17,7 @@ const fmt = (n: number) => '₹' + n.toLocaleString('en-IN');
 
 export default function Landing() {
   const { pick } = useI18n();
+  const { user } = useAuth();
   const [estimate, setEstimate] = useState<Estimate | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -58,9 +60,15 @@ export default function Landing() {
         </Link>
         <div className="landing-header-actions">
           <LangToggle />
-          <Link to="/login" className="landing-signin">
-            {pick('Sign in', 'साइन इन')}
-          </Link>
+          {user ? (
+            <Link to="/profile" className="landing-signin">
+              {user.name || pick('Account', 'खाता')}
+            </Link>
+          ) : (
+            <Link to="/login" className="landing-signin">
+              {pick('Sign in', 'साइन इन')}
+            </Link>
+          )}
           <Link to="/estimator" className="btn btn-primary btn-small">
             {pick('Estimate my cost', 'मेरा खर्च जानें')}
           </Link>
