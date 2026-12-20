@@ -1,84 +1,87 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { PageHead, SignInPrompt } from '../components/Shell';
 import { ErrorNote, Field, Loading } from '../components/ui';
 import { useI18n } from '../i18n';
 import { api, ApiError } from '../lib/api';
+import { clampPercent, formatINR } from '../lib/logic';
 import { useAuth } from '../state';
 
-type ProfileData = {
-  exists: boolean;
-  consent: boolean;
-  profile: {
-    full_name: string;
-    age: number | null;
-    sex: string;
-    blood_group: string;
-    allergies: string;
-    conditions: string;
-    emergency_contact: string;
-    updated_at: string | null;
-  } | null;
+type Plan = {
+  id: number;
+  title: string;
+  patient_relation: string;
+  treatment_name: string;
+  treatment_name_hi: string;
+  city: string;
+  facility_name: string;
+  target_date: string | null;
+  totals: { budget: number; planned: number; spent: number; remaining: number; spent_percent: number; items_done: number; items_total: number };
 };
+type Treatment = { id: string; name: string; name_hi: string };
+type Facility = { id: number; name: string; city: string };
 
-const EMPTY = { full_name: '', age: '', sex: '', blood_group: '', allergies: '', conditions: '', emergency_contact: '' };
+function isoPlus(days: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  return d.toISOString().slice(0, 10);
+}
 
-export default function Profile() {
-  const { t } = useI18n();
+export default function Plans() {
+  const { t, pick } = useI18n();
   const { user, loading: authLoading } = useAuth();
+  const navigate = useNavigate();
+  const [plans, setPlans] = useState<Plan[]>([]);
+  const [treatments, setTreatments] = useState<Treatment[]>([]);
+  const [facilities, setFacilities] = useState<Facility[]>([]);
   const [loading, setLoading] = useState(true);
-  const [consent, setConsent] = useState(false);
-  const [form, setForm] = useState({ ...EMPTY });
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const [title, setTitle] = useState('');
+  const [relation, setRelation] = useState('Self');
+  const [treatmentId, setTreatmentId] = useState('knee_replacement');
+  const [city, setCity] = useState('indore');
+  const [facilityId, setFacilityId] = useState('');
+  const [targetDate, setTargetDate] = useState(isoPlus(14));
+  const [budget, setBudget] = useState('');
+  const [notes, setNotes] = useState('');
 
   useEffect(() => {
-    if (!user) {
-      setLoading(false);
-      return;
-    }
+    if (!user) return;
     setLoading(true);
-    api<ProfileData>('/profile')
-      .then((data) => {
-        setConsent(Boolean(data.consent));
-        if (data.profile) {
-          setForm({
-            full_name: data.profile.full_name || '',
-            age: data.profile.age !== null && data.profile.age !== undefined ? String(data.profile.age) : '',
-            sex: data.profile.sex || '',
-            blood_group: data.profile.blood_group || '',
-            allergies: data.profile.allergies || '',
-            conditions: data.profile.conditions || '',
-            emergency_contact: data.profile.emergency_contact || '',
-          });
-        }
+    Promise.all([api<{ plans: Plan[] }>('/plans'), api<{ treatments: Treatment[] }>('/treatments'), api<{ items: Facility[] }>('/hospitals')])
+      .then(([planData, treatData, facData]) => {
+        setPlans(planData.plans);
+        setTreatments(treatData.treatments);
+        setFacilities(facData.items);
         setLoading(false);
       })
-      .catch(() => setLoading(false));
+      .catch((err) => {
+        setError(err instanceof ApiError ? err.message : 'Something went wrong. Please try again.');
+        setLoading(false);
+      });
   }, [user]);
 
-  async function save(event: FormEvent) {
+  async function create(event: FormEvent) {
     event.preventDefault();
     setBusy(true);
     setError(null);
-    setMessage(null);
     try {
-      const data = await api<ProfileData>('/profile', {
-        method: 'PUT',
+      const data = await api<Plan>('/plans', {
+        method: 'POST',
         body: {
-          consent,
-          full_name: form.full_name,
-          age: form.age ? Number(form.age) : null,
-          sex: form.sex,
-          blood_group: form.blood_group,
-          allergies: form.allergies,
-          conditions: form.conditions,
-          emergency_contact: form.emergency_contact,
+          title,
+          patient_relation: relation,
+          treatment_id: treatmentId,
+          city,
+          facility_id: facilityId ? Number(facilityId) : null,
+          target_date: targetDate || null,
+          budget: budget ? Number(budget) : null,
+          notes,
         },
       });
-      setConsent(Boolean(data.consent));
-      if (!data.consent) setForm({ ...EMPTY });
-      setMessage(data.consent ? t('profileSaved') : t('consentOffNote'));
+      navigate(`/plans/${data.id}`);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Something went wrong. Please try again.');
     } finally {
@@ -86,95 +89,97 @@ export default function Profile() {
     }
   }
 
-  async function erase() {
-    if (!window.confirm(t('confirmDeleteProfile'))) return;
-    setBusy(true);
-    setError(null);
-    setMessage(null);
-    try {
-      await api('/profile', { method: 'DELETE' });
-      setConsent(false);
-      setForm({ ...EMPTY });
-      setMessage(t('profileDeleted'));
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Something went wrong. Please try again.');
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  if (authLoading || (user && loading)) return <div className="page"><Loading label={t('loading')} /></div>;
-  if (!user) return <div className="page"><PageHead title={t('profileTitle')} body={t('profileBody')} /><SignInPrompt message={t('signInToProfile')} next="/profile" /></div>;
+  if (authLoading) return <div className="page"><Loading label={t('loading')} /></div>;
+  if (!user) return <div className="page"><PageHead title={t('plansTitle')} /><SignInPrompt message={t('signInToPlan')} next="/plans" /></div>;
 
   return (
-    <div className="page profile-page">
-      <PageHead title={t('profileTitle')} body={t('profileBody')} />
-
-      <form className="form-panel profile-form" onSubmit={save}>
-        <div className={`consent-box ${consent ? 'consent-on' : ''}`}>
-          <label className="switch-row" htmlFor="consent">
-            <input id="consent" type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-            <span className="switch" aria-hidden="true"><i /></span>
-            <span className="switch-text">{t('consentLabel')}</span>
-          </label>
-          <p className="hint">{t('consentHelp')}</p>
-        </div>
-
-        <div className="form-row">
-          <Field label={t('fullName')} htmlFor="pf-name">
-            <input id="pf-name" className="input" value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} disabled={!consent} maxLength={120} />
+    <div className="page">
+      <PageHead title={t('plansTitle')} body={t('plansBody')} />
+      <div className="split plans-split">
+        <form className="form-panel" onSubmit={create}>
+          <h2 className="section-h">{t('newPlan')}</h2>
+          <Field label={t('planTitleLabel')} htmlFor="plan-title">
+            <input id="plan-title" className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t('planTitlePlaceholder')} required minLength={2} maxLength={160} />
           </Field>
-          <Field label={t('age')} htmlFor="pf-age">
-            <input id="pf-age" className="input" inputMode="numeric" value={form.age} onChange={(e) => setForm({ ...form, age: e.target.value.replace(/[^\d]/g, '') })} disabled={!consent} />
+          <div className="form-row">
+            <Field label={t('relationLabel')} htmlFor="plan-relation">
+              <select id="plan-relation" className="select" value={relation} onChange={(e) => setRelation(e.target.value)}>
+                {['Self', 'Father', 'Mother', 'Spouse', 'Child', 'Other family'].map((value, index) => (
+                  <option key={value} value={value}>{t(['relationSelf', 'relationFather', 'relationMother', 'relationSpouse', 'relationChild', 'relationOther'][index])}</option>
+                ))}
+              </select>
+            </Field>
+            <Field label={t('treatment')} htmlFor="plan-treatment">
+              <select id="plan-treatment" className="select" value={treatmentId} onChange={(e) => setTreatmentId(e.target.value)}>
+                {treatments.map((item) => (
+                  <option key={item.id} value={item.id}>{pick(item.name, item.name_hi)}</option>
+                ))}
+              </select>
+            </Field>
+          </div>
+          <div className="form-row">
+            <Field label={t('city')} htmlFor="plan-city">
+              <select id="plan-city" className="select" value={city} onChange={(e) => { setCity(e.target.value); setFacilityId(''); }}>
+                <option value="indore">Indore</option>
+                <option value="bhopal">Bhopal</option>
+              </select>
+            </Field>
+            <Field label={t('facilityOptional')} htmlFor="plan-facility">
+              <select id="plan-facility" className="select" value={facilityId} onChange={(e) => setFacilityId(e.target.value)}>
+                <option value="">{t('noFacility')}</option>
+                {facilities.filter((f) => f.city.toLowerCase() === city).map((f) => (
+                  <option key={f.id} value={f.id}>{f.name}</option>
+                ))}
+              </select>
+            </Field>
+          </div>
+          <div className="form-row">
+            <Field label={t('targetDate')} htmlFor="plan-date">
+              <input id="plan-date" type="date" className="input" value={targetDate} onChange={(e) => setTargetDate(e.target.value)} />
+            </Field>
+            <Field label={t('budgetOptional')} htmlFor="plan-budget">
+              <input id="plan-budget" className="input" inputMode="numeric" value={budget} onChange={(e) => setBudget(e.target.value.replace(/[^\d]/g, ''))} placeholder="Auto from estimate" />
+            </Field>
+          </div>
+          <Field label={t('notesLabel')} htmlFor="plan-notes">
+            <textarea id="plan-notes" className="textarea" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={1000} />
           </Field>
-        </div>
-        <div className="form-row">
-          <Field label={t('sex')} htmlFor="pf-sex">
-            <select id="pf-sex" className="select" value={form.sex} onChange={(e) => setForm({ ...form, sex: e.target.value })} disabled={!consent}>
-              <option value="">-</option>
-              <option value="female">{t('sexFemale')}</option>
-              <option value="male">{t('sexMale')}</option>
-              <option value="other">{t('sexOther')}</option>
-            </select>
-          </Field>
-          <Field label={t('bloodGroup')} htmlFor="pf-blood">
-            <select id="pf-blood" className="select" value={form.blood_group} onChange={(e) => setForm({ ...form, blood_group: e.target.value })} disabled={!consent}>
-              <option value="">-</option>
-              {['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map((group) => (
-                <option key={group} value={group}>{group}</option>
-              ))}
-            </select>
-          </Field>
-        </div>
-        <Field label={t('allergies')} htmlFor="pf-allergies">
-          <input id="pf-allergies" className="input" value={form.allergies} onChange={(e) => setForm({ ...form, allergies: e.target.value })} disabled={!consent} maxLength={300} />
-        </Field>
-        <Field label={t('conditions')} htmlFor="pf-conditions">
-          <input id="pf-conditions" className="input" value={form.conditions} onChange={(e) => setForm({ ...form, conditions: e.target.value })} disabled={!consent} maxLength={300} />
-        </Field>
-        <Field label={t('emergencyContact')} htmlFor="pf-contact">
-          <input id="pf-contact" className="input" value={form.emergency_contact} onChange={(e) => setForm({ ...form, emergency_contact: e.target.value })} disabled={!consent} maxLength={120} />
-        </Field>
-
-        {!consent ? <p className="notice">{t('consentOffNote')}</p> : null}
-        <ErrorNote message={error} />
-        {message ? <p className="ok-note" role="status">{message}</p> : null}
-
-        <div className="profile-actions">
-          <button type="submit" className="btn btn-primary btn-big" disabled={busy}>
-            {busy ? t('loading') : t('saveProfile')}
+          <ErrorNote message={error} />
+          <button type="submit" className="btn btn-primary btn-big btn-block" disabled={busy}>
+            {busy ? t('creating') : t('createPlan')}
           </button>
-        </div>
-      </form>
+          <p className="hint">{t('planDisclaimer')}</p>
+        </form>
 
-      <section className="danger-zone">
-        <h2 className="section-h">{t('deleteProfile')}</h2>
-        <p className="hint">{t('deleteProfileHelp')}</p>
-        <button type="button" className="btn btn-ghost btn-danger-ghost" onClick={erase} disabled={busy}>
-          {t('deleteProfile')}
-        </button>
-        <p className="hint">{t('privacyNote')}</p>
-      </section>
+        <div className="plans-list">
+          {loading ? <Loading label={t('loading')} /> : null}
+          {!loading && !plans.length ? <p className="empty-note">{t('plansEmpty')}</p> : null}
+          {plans.map((plan) => (
+            <article className="plan-card" key={plan.id}>
+              <div className="plan-card-top">
+                <div>
+                  <h3><Link to={`/plans/${plan.id}`}>{plan.title}</Link></h3>
+                  <p className="hospital-meta">
+                    {plan.patient_relation}, {pick(plan.treatment_name, plan.treatment_name_hi)}
+                    {plan.facility_name ? `, ${plan.facility_name}` : ''}
+                  </p>
+                </div>
+                <span className="badge">{plan.totals.items_done}/{plan.totals.items_total} {t('doneLabel')}</span>
+              </div>
+              <dl className="plan-facts">
+                <div><dt>{t('planBudget')}</dt><dd>{formatINR(plan.totals.budget)}</dd></div>
+                <div><dt>{t('planSpent')}</dt><dd>{formatINR(plan.totals.spent)}</dd></div>
+                <div><dt>{t('planRemaining')}</dt><dd>{formatINR(plan.totals.remaining)}</dd></div>
+              </dl>
+              <div className="progress" aria-hidden="true"><i style={{ width: `${clampPercent(plan.totals.spent_percent)}%` }} /></div>
+              <div className="plan-card-foot">
+                <span className="hint">{plan.target_date ? `${t('targetDate')}: ${plan.target_date}` : ''}</span>
+                <Link to={`/plans/${plan.id}`} className="btn btn-primary btn-small">{t('openPlan')}</Link>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
