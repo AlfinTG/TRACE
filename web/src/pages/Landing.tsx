@@ -23,12 +23,12 @@ export default function Landing() {
     let cancelled = false;
     api<Estimate>('/estimate', {
       method: 'POST',
-      body: JSON.stringify({
+      body: {
         treatment_id: 'knee_replacement',
         city: 'indore',
         hospital_type: 'private',
         room_class: 'semi_private',
-      }),
+      },
     })
       .then((data) => {
         if (!cancelled) setEstimate(data);
