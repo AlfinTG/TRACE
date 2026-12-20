@@ -3,7 +3,7 @@ services:
     name: trace
     runtime: python
     plan: free
-    buildCommand: pip install -r server/requirements.txt && python scripts/train_models.py && cd web && npm ci && npm run build
+    buildCommand: pip install -r server/requirements.txt && python scripts/train_models.py && python scripts/fetch_large.py && cd web && npm ci && npm run build
     startCommand: cd server && uvicorn app.main:app --host 0.0.0.0 --port $PORT
     envVars:
       - key: TRACE_SEED_ON_START
