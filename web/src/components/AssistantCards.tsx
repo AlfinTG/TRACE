@@ -122,6 +122,14 @@ export function TriageResultCard({
         <h2 className="emergency-title">{lang === 'hi' ? reply.red_flag?.title_hi || reply.red_flag?.title : reply.red_flag?.title}</h2>
         <p className="emergency-text">{pick(reply.emergency_message, reply.emergency_message_hi)}</p>
         <p className="emergency-note">{t('emergencyCallNote')}</p>
+        {reply.red_flags && reply.red_flags.length > 0 ? (
+          <ul className="red-flag-list">
+            {reply.red_flags.map((flag) => (
+              <li key={flag.id}>{lang === 'hi' ? flag.title_hi || flag.title : flag.title}</li>
+            ))}
+          </ul>
+        ) : null}
+        <p className="sources-line">{pick('Sources:', 'स्रोत:')} {(reply.sources && reply.sources.length ? reply.sources.join(', ') : pick('none named', 'कोई नामित नहीं'))}</p>
         <div className="emergency-actions">
           <a className="btn btn-primary" href="tel:108">
             {t('call108')}
@@ -211,6 +219,7 @@ export function TriageResultCard({
           </Link>
         )}
       </div>
+      <p className="sources-line">{pick('Sources:', 'स्रोत:')} {(reply.sources && reply.sources.length ? reply.sources.join(', ') : pick('none named', 'कोई नामित नहीं'))}</p>
       <p className="disclaimer-line">{pick(reply.disclaimer, reply.disclaimer_hi)}</p>
     </div>
   );
