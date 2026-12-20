@@ -56,6 +56,10 @@ export default function Compare() {
   const [selected, setSelected] = useState<number[]>([]);
   const [result, setResult] = useState<CompareResult | null>(null);
   const [busy, setBusy] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [shortlist, setShortlist] = useState<string[]>(() => {
+    try { return JSON.parse(localStorage.getItem('trace_shortlist') || '[]'); } catch { return []; }
+  });
   const [loadingFacilities, setLoadingFacilities] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -300,6 +304,19 @@ export default function Compare() {
               </article>
             ))}
           </div>
+          <div className="compare-actions">
+            <button type="button" className="btn btn-ghost btn-small" onClick={() => {
+              const key = `${result.treatment.id}|${result.city}|${result.results.map((r) => r.facility.id).join(',')}`;
+              setShortlist((prev) => (prev.includes(key) ? prev : [...prev, key]));
+              try { localStorage.setItem('trace_shortlist', JSON.stringify(shortlist.includes(key) ? shortlist : [...shortlist, key])); } catch { /* ignore */ }
+            }}>{t('saveToShortlist') || 'Save to shortlist'}</button>
+            <button type="button" className="btn btn-ghost btn-small" onClick={() => {
+              try { navigator.clipboard.writeText(window.location.href); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* ignore */ }
+            }}>{copied ? 'Copied' : (t('shareLink') || 'Share link')}</button>
+          </div>
+          {shortlist.length ? (
+            <p className="hint">Shortlist: {shortlist.length} saved</p>
+          ) : null}
           <p className="disclaimer-line">{result.estimate_disclaimer} {t('indicative')}</p>
         </section>
       ) : null}
