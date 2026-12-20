@@ -52,6 +52,7 @@ export default function BillCheck() {
   const [hospitalType, setHospitalType] = useState(params.get('type') || 'private');
   const [quoted, setQuoted] = useState('');
   const [lines, setLines] = useState<{ label: string; amount: string }[]>([]);
+  const [pasteText, setPasteText] = useState('');
   const [result, setResult] = useState<BillResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [exampleBusy, setExampleBusy] = useState(false);
@@ -67,6 +68,15 @@ export default function BillCheck() {
 
   function updateLine(index: number, patch: Partial<{ label: string; amount: string }>) {
     setLines((prev) => prev.map((line, i) => (i === index ? { ...line, ...patch } : line)));
+  }
+
+  function applyPaste() {
+    const parsed = pasteText.split('\n').map((row) => {
+      const m = row.trim().match(/^(.*?)[\s:,-]+(\d[\d,]*(?:\.\d+)?)\s*$/);
+      if (!m) return null;
+      return { label: m[1].trim(), amount: m[2] };
+    }).filter(Boolean) as { label: string; amount: string }[];
+    if (parsed.length) setLines(parsed);
   }
 
   async function fillExample() {
@@ -147,6 +157,11 @@ export default function BillCheck() {
               {exampleBusy ? t('loading') : t('fillExample')}
             </button>
           </div>
+          <Field label={lang === 'hi' ? 'बिल लाइन पेस्ट करें' : 'Paste bill lines'} htmlFor="paste-box">
+            <textarea id="paste-box" className="textarea" value={pasteText} onChange={(e) => setPasteText(e.target.value)} placeholder={lang === 'hi' ? 'हर लाइन: विवरण राशि' : 'One line per item: description amount'} />
+          </Field>
+          <button type="button" className="btn btn-ghost btn-small" onClick={applyPaste}>{lang === 'hi' ? 'लाइन जोड़ें' : 'Add lines'}</button>
+
           {lines.map((line, index) => (
             <div className="line-edit" key={index}>
               <label className="sr-only" htmlFor={`line-label-${index}`}>{t('lineLabel')}</label>
