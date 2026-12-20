@@ -33,9 +33,32 @@ const SPECIALTIES = ['general_medicine', 'cardiology', 'orthopedics', 'dermatolo
 const SERVICES = ['emergency', 'icu', 'ambulance', 'blood_bank', 'dialysis', 'imaging', 'pharmacy', 'lab', 'day_care', 'maternity', 'nicu', 'physiotherapy', 'cath_lab', 'vaccination', 'home_collection'];
 const DISTANCES = [3, 5, 10, 20];
 
-export function FacilityCardView({ item, t, lang, pick, treatmentLabel }: { item: FacilityCard; t: (k: string) => string; lang: string; pick: (a?: string | null, b?: string | null) => string; treatmentLabel?: string }) {
+export function FacilityCardView({
+  item,
+  t,
+  lang,
+  pick,
+  treatmentLabel,
+  selected,
+  onSelect,
+}: {
+  item: FacilityCard;
+  t: (k: string) => string;
+  lang: string;
+  pick: (a?: string | null, b?: string | null) => string;
+  treatmentLabel?: string;
+  selected?: boolean;
+  onSelect?: (id: number) => void;
+}) {
   return (
-    <article className="hospital-card">
+    <article
+      className="hospital-card"
+      style={selected ? { borderColor: 'var(--lime)', boxShadow: '0 0 0 1px var(--lime)' } : undefined}
+      onClick={(e) => {
+        if ((e.target as HTMLElement).closest('a, button')) return;
+        onSelect?.(item.id);
+      }}
+    >
       <div className="hospital-top">
         <div>
           <h3 className="hospital-name">
@@ -92,8 +115,11 @@ export default function Hospitals() {
   const [areas, setAreas] = useState<Area[]>([]);
   const [treatments, setTreatments] = useState<Treatment[]>([]);
   const [items, setItems] = useState<FacilityCard[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [retryTick, setRetryTick] = useState(0);
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [userFiltered, setUserFiltered] = useState(() => Boolean(params.get('specialty') || params.get('city')));
 
   useEffect(() => {
     api<{ areas: Area[] }>('/areas')
@@ -117,7 +143,16 @@ export default function Hospitals() {
 
   const cityAreas = useMemo(() => areas.filter((a) => city === 'all' || a.city === city), [areas, city]);
 
+  const hasActiveFilters = Boolean(specialty || maxDistance || band || service || emergency || treatmentId);
+  const shouldShowResults = userFiltered || hasActiveFilters;
+
   useEffect(() => {
+    if (!shouldShowResults) {
+      setItems([]);
+      setLoading(false);
+      setError(null);
+      return;
+    }
     let alive = true;
     setLoading(true);
     setError(null);
@@ -145,9 +180,27 @@ export default function Hospitals() {
     return () => {
       alive = false;
     };
-  }, [city, specialty, area, maxDistance, band, service, emergency, treatmentId]);
+  }, [shouldShowResults, city, specialty, area, maxDistance, band, service, emergency, treatmentId, retryTick]);
+
+  function clearFilters() {
+    setSpecialty('');
+    setMaxDistance('');
+    setBand('');
+    setService('');
+    setEmergency(false);
+    setTreatmentId('');
+    setSelectedId(null);
+    setUserFiltered(false);
+    if (params.has('specialty') || params.has('city')) {
+      const url = new URLSearchParams(params);
+      url.delete('specialty');
+      url.delete('city');
+      setParams(url, { replace: true });
+    }
+  }
 
   function changeCity(next: string) {
+    setUserFiltered(true);
     setCity(next);
     const first = areas.find((a) => next === 'all' || a.city === next);
     setArea(first && next !== 'all' ? first.id : '');
@@ -193,7 +246,7 @@ export default function Hospitals() {
           </div>
           <div className="field">
             <label className="label" htmlFor="h-area">{t('areaLabel')}</label>
-            <select id="h-area" className="select" value={area} onChange={(e) => setArea(e.target.value)} disabled={city === 'all'}>
+            <select id="h-area" className="select" value={area} onChange={(e) => { setUserFiltered(true); setArea(e.target.value); }} disabled={city === 'all'}>
               <option value="">{t('allAreas')}</option>
               {cityAreas.map((a) => (
                 <option key={a.id} value={a.id}>{pick(a.name, a.name_hi)}</option>
@@ -244,20 +297,34 @@ export default function Hospitals() {
             <Link to={`/emergency${city !== 'all' ? `?city=${city}` : ''}`} className="text-link emergency-link">
               {t('emergencyTitle')}
             </Link>
+            {hasActiveFilters ? (
+              <button type="button" className="btn btn-ghost btn-small" onClick={clearFilters}>
+                Clear filters
+              </button>
+            ) : null}
           </div>
         </div>
       </div>
 
-      <ErrorNote message={error} />
+      {error ? (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+          <ErrorNote message={error} />
+          <button type="button" className="btn btn-ghost btn-small" onClick={() => setRetryTick((n) => n + 1)}>
+            Retry
+          </button>
+        </div>
+      ) : null}
 
       <div className="discover-grid">
         <div className="map-col">
           <MapView
             items={mapItems}
-            emptyLabel={t('noHospitals')}
+            emptyLabel={shouldShowResults ? t('noHospitals') : 'Select a filter above to view matching facilities.'}
             failLabel={t('mapTilesFail')}
             noteLabel={t('mapNote')}
             height={city === 'all' ? 360 : 430}
+            selectedId={selectedId}
+            onSelect={setSelectedId}
           />
         </div>
         <div className="list-col">
@@ -265,10 +332,30 @@ export default function Hospitals() {
             <strong>{items.length}</strong> {t('hospitalsCount')}
             {loading ? <Loading label={t('loading')} /> : null}
           </div>
-          {!loading && !items.length ? <p className="empty-note">{t('noHospitals')}</p> : null}
+          {!shouldShowResults ? (
+            <p className="empty-note">Select a filter above to view matching facilities.</p>
+          ) : !loading && !items.length ? (
+            <div className="empty-note">
+              <span>{t('noHospitals')}</span>
+              {hasActiveFilters ? (
+                <button type="button" className="btn btn-ghost btn-small" style={{ marginLeft: 12 }} onClick={clearFilters}>
+                  Clear filters
+                </button>
+              ) : null}
+            </div>
+          ) : null}
           <div className="hospital-list">
             {items.map((item) => (
-              <FacilityCardView key={item.id} item={item} t={t} lang={lang} pick={pick} treatmentLabel={treatmentLabel} />
+              <FacilityCardView
+                key={item.id}
+                item={item}
+                t={t}
+                lang={lang}
+                pick={pick}
+                treatmentLabel={treatmentLabel}
+                selected={selectedId === item.id}
+                onSelect={setSelectedId}
+              />
             ))}
           </div>
         </div>

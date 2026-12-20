@@ -1,7 +1,44 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import Footer from './Footer';
 import { useI18n } from '../i18n';
-import { useAuth } from '../state';
+import { useAuth, useTheme } from '../state';
+
+export function ThemeToggle() {
+  const { lang } = useI18n();
+  const { theme, toggleTheme } = useTheme();
+  const isDark = theme === 'dark';
+  const label =
+    lang === 'hi'
+      ? isDark
+        ? 'लाइट मोड पर स्विच करें'
+        : 'डार्क मोड पर स्विच करें'
+      : isDark
+        ? 'Switch to light mode'
+        : 'Switch to dark mode';
+
+  return (
+    <button
+      type="button"
+      className="theme-toggle"
+      onClick={toggleTheme}
+      aria-label={label}
+      aria-pressed={isDark}
+      title={label}
+    >
+      {isDark ? (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+      ) : (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+        </svg>
+      )}
+    </button>
+  );
+}
 
 export function LangToggle() {
   const { lang, setLang } = useI18n();
@@ -18,11 +55,36 @@ export function LangToggle() {
   );
 }
 
+export function TraceLogo({ size = 32 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 36 36" fill="none" aria-hidden="true">
+      <path
+        d="M3 16C3 8.8203 8.8203 3 16 3H20C27.1797 3 33 8.8203 33 16V20C33 27.1797 27.1797 33 20 33H6.5C4.567 33 3 31.433 3 29.5V16Z"
+        fill="#D6E8D0"
+      />
+      <path
+        d="M18 25.5C18 25.5 10 20.6 10 15.1C10 12.6 12 10.7 14.3 10.7C15.9 10.7 17.2 11.6 18 12.8C18.8 11.6 20.1 10.7 21.7 10.7C24 10.7 26 12.6 26 15.1C26 20.6 18 25.5 18 25.5Z"
+        stroke="#0D3045"
+        strokeWidth="2.3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M10.8 16.4H14.2L15.7 13.8L17.6 19.2L19.4 15.2L20.6 16.4H25.2"
+        stroke="#0D3045"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function Brand() {
   return (
     <Link to="/" className="brand" aria-label="TRACE home">
-      <span className="brand-mark" aria-hidden="true">
-        T
+      <span className="brand-mark" style={{ background: 'transparent', boxShadow: 'none', paddingTop: 0, width: 36, height: 36 }} aria-hidden="true">
+        <TraceLogo size={34} />
       </span>
       <span className="brand-text">
         <strong>TRACE</strong>
@@ -120,6 +182,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
         <div className="top-actions">
           <LangToggle />
+          <ThemeToggle />
           {user ? (
             <>
               {user.role === 'admin' ? (
@@ -151,20 +214,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <main className="app-main">{children}</main>
 
-      <footer className="footer">
-        <div>
-          <strong>TRACE</strong>
-          <p>{t('footerNote')}</p>
-        </div>
-        <div className="footer-links">
-          <Link to="/sources">{t('navSources')}</Link>
-          <Link to="/model-card">{t('navModelCard')}</Link>
-          <Link to="/emergency">{t('navEmergency')}</Link>
-        </div>
-        <p className="footer-spec">
-          {t('locationSpec')}. {t('dataSpec')}. {t('updated')}.
-        </p>
-      </footer>
+      <Footer />
 
       <nav className="dock" aria-label="Mobile main tabs">
         <NavLink to="/assistant" className={({ isActive }) => `dock-item ${isActive ? 'dock-active' : ''}`}>
