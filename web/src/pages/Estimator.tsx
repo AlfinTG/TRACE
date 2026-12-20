@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { PageHead } from '../components/Shell';
-import { CountUp, ErrorNote, Field } from '../components/ui';
+import { ErrorNote, Field } from '../components/ui';
 import { useI18n } from '../i18n';
 import { api, ApiError } from '../lib/api';
 import { allowedRoomClasses, formatINR, resolveRoomClass } from '../lib/logic';
