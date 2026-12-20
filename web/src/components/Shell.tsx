@@ -1,7 +1,44 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import Footer from './Footer';
 import { useI18n } from '../i18n';
-import { useAuth } from '../state';
+import { useAuth, useTheme } from '../state';
+
+export function ThemeToggle() {
+  const { lang } = useI18n();
+  const { theme, toggleTheme } = useTheme();
+  const isDark = theme === 'dark';
+  const label =
+    lang === 'hi'
+      ? isDark
+        ? 'लाइट मोड पर स्विच करें'
+        : 'डार्क मोड पर स्विच करें'
+      : isDark
+        ? 'Switch to light mode'
+        : 'Switch to dark mode';
+
+  return (
+    <button
+      type="button"
+      className="theme-toggle"
+      onClick={toggleTheme}
+      aria-label={label}
+      aria-pressed={isDark}
+      title={label}
+    >
+      {isDark ? (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+      ) : (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+        </svg>
+      )}
+    </button>
+  );
+}
 
 export function LangToggle() {
   const { lang, setLang } = useI18n();
@@ -18,11 +55,22 @@ export function LangToggle() {
   );
 }
 
+export function TraceLogo({ size = 26 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 26 26" fill="none" aria-hidden="true">
+      <path d="M4 13C4 8.02944 8.02944 4 13 4C16.2 4 19.0096 5.67081 20.6011 8.19127" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M22 13C22 17.9706 17.9706 22 13 22C9.79997 22 6.99036 20.3292 5.39889 17.8087" stroke="#8FA6B3" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M9.5 13H16.5" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" />
+      <circle cx="19.5" cy="13" r="2.25" fill="#B9F52B" />
+    </svg>
+  );
+}
+
 export function Brand() {
   return (
     <Link to="/" className="brand" aria-label="TRACE home">
-      <span className="brand-mark" aria-hidden="true">
-        T
+      <span className="brand-mark" style={{ background: '#0D3045', boxShadow: 'none', paddingTop: 0 }} aria-hidden="true">
+        <TraceLogo size={24} />
       </span>
       <span className="brand-text">
         <strong>TRACE</strong>
@@ -120,6 +168,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
         <div className="top-actions">
           <LangToggle />
+          <ThemeToggle />
           {user ? (
             <>
               {user.role === 'admin' ? (
@@ -151,20 +200,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <main className="app-main">{children}</main>
 
-      <footer className="footer">
-        <div>
-          <strong>TRACE</strong>
-          <p>{t('footerNote')}</p>
-        </div>
-        <div className="footer-links">
-          <Link to="/sources">{t('navSources')}</Link>
-          <Link to="/model-card">{t('navModelCard')}</Link>
-          <Link to="/emergency">{t('navEmergency')}</Link>
-        </div>
-        <p className="footer-spec">
-          {t('locationSpec')}. {t('dataSpec')}. {t('updated')}.
-        </p>
-      </footer>
+      <Footer />
 
       <nav className="dock" aria-label="Mobile main tabs">
         <NavLink to="/assistant" className={({ isActive }) => `dock-item ${isActive ? 'dock-active' : ''}`}>

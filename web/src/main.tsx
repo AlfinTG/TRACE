@@ -10,16 +10,18 @@ import 'leaflet/dist/leaflet.css';
 import './styles.css';
 import App from './App';
 import { LangProvider } from './i18n';
-import { AuthProvider } from './state';
+import { AuthProvider, ThemeProvider } from './state';
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>
     <BrowserRouter>
-      <LangProvider>
-        <AuthProvider>
-          <App />
-        </AuthProvider>
-      </LangProvider>
+      <ThemeProvider>
+        <LangProvider>
+          <AuthProvider>
+            <App />
+          </AuthProvider>
+        </LangProvider>
+      </ThemeProvider>
     </BrowserRouter>
   </React.StrictMode>
 );
