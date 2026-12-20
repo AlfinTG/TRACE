@@ -1,1 +1,244 @@
-__VITAL_CSS__
+/* TRACE Vital theme layer.
+   Palette: Deep Pine #123B33, Morning Mint #EAF2EC, Coral Pulse #FF6B57.
+   Loaded after styles.css and fixes.css. Tokens first, then small component polish. */
+
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --teal: #123b33;
+  --teal-deep: #0b2420;
+  --teal-panel: #123b33;
+  --pearl: #eaf2ec;
+  --pearl-dim: rgba(234, 242, 236, 0.78);
+  --pearl-mute: rgba(234, 242, 236, 0.6);
+  --line: rgba(234, 242, 236, 0.16);
+  --line-strong: rgba(234, 242, 236, 0.34);
+  --lime: #ff6b57;
+  --bg: #0b2420;
+  --surface: #123b33;
+  --surface-elevated: #163f37;
+  --text: var(--pearl);
+  --text-dim: var(--pearl-dim);
+  --text-mute: var(--pearl-mute);
+  --border: var(--line);
+  --border-strong: var(--line-strong);
+  --accent: #ff6b57;
+  --accent-soft: #ffe0d8;
+  --accent-deep: #e04f3c;
+  --accent-ink: #0b2420;
+  --mint: #eaf2ec;
+  --mint-tint: #d7e6df;
+  --radius: 18px;
+  --radius-sm: 12px;
+  --shadow-key: 0 14px 34px rgba(0, 0, 0, 0.28);
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --teal: #eaf2ec;
+  --teal-deep: #d7e6df;
+  --teal-panel: #ffffff;
+  --pearl: #123b33;
+  --pearl-dim: rgba(18, 59, 51, 0.78);
+  --pearl-mute: rgba(18, 59, 51, 0.6);
+  --line: rgba(18, 59, 51, 0.16);
+  --line-strong: rgba(18, 59, 51, 0.34);
+  --lime: #ff6b57;
+  --bg: #eaf2ec;
+  --surface: #ffffff;
+  --surface-elevated: #f4faf6;
+  --text: #123b33;
+  --text-dim: var(--pearl-dim);
+  --text-mute: var(--pearl-mute);
+  --border: var(--line);
+  --border-strong: var(--line-strong);
+  --accent: #ff6b57;
+  --accent-soft: #ffe0d8;
+  --accent-deep: #e04f3c;
+  --accent-ink: #ffffff;
+  --shadow-key: 0 14px 34px rgba(18, 59, 51, 0.14);
+}
+
+.landing-page {
+  --l-bg: #eaf2ec;
+  --l-fg: #123b33;
+  --l-fg-80: rgba(18, 59, 51, 0.8);
+  --l-fg-75: rgba(18, 59, 51, 0.75);
+  --l-border: rgba(18, 59, 51, 0.16);
+  --l-border-soft: rgba(18, 59, 51, 0.1);
+  --l-border-strong: rgba(18, 59, 51, 0.28);
+  --l-card-bg: #123b33;
+  --l-card-fg: #eaf2ec;
+  --l-card-fg-85: rgba(234, 242, 236, 0.85);
+  --l-card-fg-75: rgba(234, 242, 236, 0.75);
+  --l-card-border: rgba(234, 242, 236, 0.18);
+  --l-card-control-bg: #123b33;
+  --l-card-control-border: rgba(234, 242, 236, 0.28);
+  --l-card-shadow: 0 18px 40px -14px rgba(18, 59, 51, 0.24);
+  --l-accent: #ff6b57;
+  --l-on-accent: #ffffff;
+  --l-pill-active-bg: #123b33;
+  --l-pill-active-fg: #eaf2ec;
+  --l-btn-sec-bg: #ffffff;
+  --l-btn-sec-fg: #123b33;
+}
+
+[data-theme='dark'] .landing-page {
+  --l-bg: #0b2420;
+  --l-fg: #eaf2ec;
+  --l-fg-80: rgba(234, 242, 236, 0.8);
+  --l-fg-75: rgba(234, 242, 236, 0.75);
+  --l-border: rgba(234, 242, 236, 0.16);
+  --l-border-soft: rgba(234, 242, 236, 0.12);
+  --l-border-strong: rgba(234, 242, 236, 0.28);
+  --l-card-bg: #123b33;
+  --l-card-fg: #eaf2ec;
+  --l-card-fg-85: rgba(234, 242, 236, 0.85);
+  --l-card-fg-75: rgba(234, 242, 236, 0.72);
+  --l-card-border: rgba(234, 242, 236, 0.18);
+  --l-card-control-bg: #0b2420;
+  --l-card-control-border: rgba(234, 242, 236, 0.26);
+  --l-card-shadow: 0 22px 48px -16px rgba(0, 0, 0, 0.5);
+  --l-accent: #ff6b57;
+  --l-on-accent: #0b2420;
+  --l-pill-active-bg: #eaf2ec;
+  --l-pill-active-fg: #123b33;
+  --l-btn-sec-bg: #163f37;
+  --l-btn-sec-fg: #eaf2ec;
+}
+
+body {
+  font-family: var(--font);
+  letter-spacing: -0.005em;
+}
+
+h1,
+h2,
+h3,
+.landing-headline,
+.landing-h1 {
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.04;
+}
+
+.landing-headline,
+.landing-h1 {
+  font-size: clamp(2.6rem, 6.4vw, 5.4rem);
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: clamp(1.7rem, 2.6vw, 2.4rem);
+}
+
+.metric-value,
+.stat-value,
+.price-value,
+.num {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.landing-eyebrow,
+.eyebrow {
+  display: none !important;
+}
+
+.btn,
+button.btn,
+a.btn {
+  border-radius: 999px;
+  font-weight: 600;
+  transition: transform 140ms ease-out, background-color 140ms ease-out, border-color 140ms ease-out, color 140ms ease-out;
+}
+
+.btn-primary,
+.btn.primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 1px solid transparent;
+}
+
+.btn-primary:hover,
+.btn.primary:hover {
+  background: var(--accent-deep);
+  transform: translateY(-1px);
+}
+
+.btn-secondary,
+.btn.ghost {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+}
+
+.input,
+.select,
+.textarea {
+  background-color: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--text-mute);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.card,
+.panel {
+  border-radius: var(--radius);
+}
+
+.dock,
+.floating-dock,
+.landing-estimator-card {
+  box-shadow: var(--shadow-key);
+}
+
+@keyframes vitalIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+main {
+  animation: vitalIn 450ms cubic-bezier(0.2, 0, 0.1, 1) both;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #123b33 !important;
+  }
+
+  header,
+  footer,
+  nav,
+  .dock,
+  .floating-dock,
+  .no-print {
+    display: none !important;
+  }
+
+  main {
+    animation: none !important;
+  }
+}
