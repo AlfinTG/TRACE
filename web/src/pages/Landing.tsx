@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ThemeToggle, TraceLogo } from '../components/Shell';
+import { AppHeader } from '../components/Shell';
 import { api, ApiError } from '../lib/api';
 import { useI18n } from '../i18n';
 import { useAuth, type User } from '../state';
@@ -45,12 +45,8 @@ const ESTIMATES: Record<CityKey, Record<WardKey, EstimateRow>> = {
 const LANDING_COPY = {
   en: {
     tagline: 'Know the cost before you go.',
-    nav_estimator: 'Cost Estimator',
-    nav_hospitals: 'Hospital Comparison',
-    nav_billcheck: 'Bill Check',
     sign_in: 'Sign in',
     open_app: 'Open Assistant',
-    eyebrow: 'Treatment Rate And Cost Estimator',
     hero_headline: 'Healthcare costs should never be a surprise.',
     hero_body:
       'Understand treatment costs before visiting a hospital. Discover the right specialist, compare indicative hospital expenses and make informed healthcare decisions with TRACE.',
@@ -111,12 +107,8 @@ const LANDING_COPY = {
   },
   hi: {
     tagline: 'जाने से पहले खर्च जानें।',
-    nav_estimator: 'खर्च अनुमानक',
-    nav_hospitals: 'अस्पताल तुलना',
-    nav_billcheck: 'बिल जांच',
     sign_in: 'साइन इन',
     open_app: 'TRACE खोलें',
-    eyebrow: 'उपचार दर और लागत अनुमानक',
     hero_headline: 'इलाज का खर्च कभी अचानक चौंकाने वाला नहीं होना चाहिए।',
     hero_body:
       'अस्पताल जाने से पहले इलाज का खर्च समझें। सही विशेषज्ञ खोजें, सांकेतिक अस्पताल खर्च की तुलना करें और TRACE के साथ सोच-समझकर निर्णय लें।',
@@ -178,7 +170,7 @@ const LANDING_COPY = {
 } as const;
 
 export default function Landing() {
-  const { lang, setLang } = useI18n();
+  const { lang } = useI18n();
   const { user, setUser } = useAuth();
   const navigate = useNavigate();
   const [modalOpen, setModalOpen] = useState(false);
@@ -260,55 +252,13 @@ export default function Landing() {
       <div className="lp-page-bg" aria-hidden="true" />
       <div className="lp-page-grid" aria-hidden="true" />
 
+      <AppHeader />
+
       <div id="top" className="lp-shell">
-        <header className="lp-header">
-          <a href="#top" className="lp-brand" aria-label="TRACE home">
-            <TraceLogo size={32} />
-            <span className="lp-brand-name">TRACE</span>
-            <span className="lp-brand-tagline">{copy.tagline}</span>
-          </a>
-
-          <div className="lp-header-actions">
-            <nav aria-label="Primary" className="lp-header-nav">
-              <Link to="/estimator" className="lp-nav-link">
-                {copy.nav_estimator}
-              </Link>
-              <Link to="/compare" className="lp-nav-link">
-                {copy.nav_hospitals}
-              </Link>
-              <Link to="/bill-check" className="lp-nav-link">
-                {copy.nav_billcheck}
-              </Link>
-            </nav>
-
-            <div role="group" aria-label="Language" className="lp-lang">
-              <button
-                type="button"
-                aria-pressed={lang === 'en'}
-                className={lang === 'en' ? 'is-active' : ''}
-                onClick={() => setLang('en')}
-              >
-                English
-              </button>
-              <button
-                type="button"
-                aria-pressed={lang === 'hi'}
-                className={lang === 'hi' ? 'is-active' : ''}
-                onClick={() => setLang('hi')}
-              >
-                हिन्दी
-              </button>
-            </div>
-
-            <ThemeToggle />
-          </div>
-        </header>
-
         <main className="lp-main">
           <div className="lp-grid">
             <section className="lp-left">
               <div className="lp-titles">
-                <p className="lp-eyebrow">{copy.eyebrow}</p>
                 <h1 className="lp-h1 lp-rise lp-rise-1">
                   {copy.h1_prefix}{' '}
                   <span className="lp-underline-word">
@@ -469,9 +419,6 @@ export default function Landing() {
                       <h3 className="lp-step-title">{copy.step_1_title}</h3>
                       <p className="lp-step-desc">{copy.step_1_desc}</p>
                     </div>
-                    <span className="lp-step-num lp-step-num--primary" aria-hidden="true">
-                      01
-                    </span>
                   </article>
 
                   <article className="lp-step-card">
@@ -484,9 +431,6 @@ export default function Landing() {
                       <h3 className="lp-step-title">{copy.step_2_title}</h3>
                       <p className="lp-step-desc">{copy.step_2_desc}</p>
                     </div>
-                    <span className="lp-step-num" aria-hidden="true">
-                      02
-                    </span>
                   </article>
 
                   <article className="lp-step-card">
@@ -499,9 +443,6 @@ export default function Landing() {
                       <h3 className="lp-step-title">{copy.step_3_title}</h3>
                       <p className="lp-step-desc">{copy.step_3_desc}</p>
                     </div>
-                    <span className="lp-step-num" aria-hidden="true">
-                      03
-                    </span>
                   </article>
                 </div>
               </div>

@@ -148,12 +148,60 @@ const desktopLinks = [
   { to: '/reports', key: 'navReports' },
 ];
 
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppHeader() {
   const { t } = useI18n();
   const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  return (
+    <header className="topbar">
+      <Brand />
+      <nav className="topnav" aria-label="Main">
+        {desktopLinks.map((link) => (
+          <NavLink key={link.to} to={link.to} className={({ isActive }) => `navlink ${isActive ? 'navlink-active' : ''}`}>
+            {t(link.key)}
+          </NavLink>
+        ))}
+      </nav>
+      <div className="top-actions">
+        <LangToggle />
+        <ThemeToggle />
+        {user ? (
+          <>
+            {user.role === 'admin' ? (
+              <Link to="/admin" className="navlink navlink-admin">
+                {t('admin')}
+              </Link>
+            ) : null}
+            <span className="user-chip" title={user.email}>
+              {user.name}
+            </span>
+            <button
+              type="button"
+              className="btn btn-ghost btn-small"
+              onClick={async () => {
+                await logout();
+                navigate('/');
+              }}
+            >
+              {t('signOut')}
+            </button>
+          </>
+        ) : (
+          <Link to="/login" className="btn btn-primary btn-small">
+            {t('signIn')}
+          </Link>
+        )}
+      </div>
+    </header>
+  );
+}
+
+export function AppShell({ children }: { children: ReactNode }) {
+  const { t } = useI18n();
+  const { user } = useAuth();
   const [moreOpen, setMoreOpen] = useState(false);
   const location = useLocation();
-  const navigate = useNavigate();
 
   useEffect(() => {
     setMoreOpen(false);
@@ -171,46 +219,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="app-shell">
-      <header className="topbar">
-        <Brand />
-        <nav className="topnav" aria-label="Main">
-          {desktopLinks.map((link) => (
-            <NavLink key={link.to} to={link.to} className={({ isActive }) => `navlink ${isActive ? 'navlink-active' : ''}`}>
-              {t(link.key)}
-            </NavLink>
-          ))}
-        </nav>
-        <div className="top-actions">
-          <LangToggle />
-          <ThemeToggle />
-          {user ? (
-            <>
-              {user.role === 'admin' ? (
-                <Link to="/admin" className="navlink navlink-admin">
-                  {t('admin')}
-                </Link>
-              ) : null}
-              <span className="user-chip" title={user.email}>
-                {user.name}
-              </span>
-              <button
-                type="button"
-                className="btn btn-ghost btn-small"
-                onClick={async () => {
-                  await logout();
-                  navigate('/');
-                }}
-              >
-                {t('signOut')}
-              </button>
-            </>
-          ) : (
-            <Link to="/login" className="btn btn-primary btn-small">
-              {t('signIn')}
-            </Link>
-          )}
-        </div>
-      </header>
+      <AppHeader />
 
       <main className="app-main">{children}</main>
 
