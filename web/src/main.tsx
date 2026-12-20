@@ -11,6 +11,7 @@ import './styles.css';
 import './fixes.css';
 import './vital.css';
 import './estimator.css';
+import './landing.css';
 import App from './App';
 import { LangProvider } from './i18n';
 import { AuthProvider, ThemeProvider } from './state';
