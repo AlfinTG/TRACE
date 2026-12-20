@@ -49,7 +49,7 @@ const LANDING_COPY = {
     nav_hospitals: 'Hospital Comparison',
     nav_billcheck: 'Bill Check',
     sign_in: 'Sign in',
-    open_app: 'Open TRACE',
+    open_app: 'Open Assistant',
     eyebrow: 'Treatment Rate And Cost Estimator',
     hero_headline: 'Healthcare costs should never be a surprise.',
     hero_body:
@@ -229,7 +229,7 @@ export default function Landing() {
       });
       setUser(data.user);
       setModalOpen(false);
-      navigate(data.user.role === 'admin' ? '/admin' : '/plans');
+      navigate(data.user.role === 'admin' ? '/admin' : '/assistant');
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Sign in failed. Please check your credentials.');
     } finally {
@@ -247,7 +247,7 @@ export default function Landing() {
       });
       setUser(data.user);
       setModalOpen(false);
-      navigate('/plans');
+      navigate('/assistant');
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Demo sign-in failed.');
     } finally {
@@ -263,7 +263,7 @@ export default function Landing() {
       <div id="top" className="lp-shell">
         <header className="lp-header">
           <a href="#top" className="lp-brand" aria-label="TRACE home">
-            <TraceLogo size={26} />
+            <TraceLogo size={32} />
             <span className="lp-brand-name">TRACE</span>
             <span className="lp-brand-tagline">{copy.tagline}</span>
           </a>
@@ -325,7 +325,7 @@ export default function Landing() {
               <div className="lp-actions lp-rise lp-rise-4">
                 <div className="lp-action-row">
                   {user ? (
-                    <Link to="/plans" className="lp-cta-btn">
+                    <Link to="/assistant" className="lp-cta-btn">
                       <span>{copy.open_app}</span>
                     </Link>
                   ) : (

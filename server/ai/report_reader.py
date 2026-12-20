@@ -161,6 +161,42 @@ ANALYTES: list[dict] = [
             "ALT सामान्य रेंज में है।",
         ),
     },
+    {
+        "id": "hdl", "name": "HDL cholesterol", "name_hi": "एचडीएल कोलेस्ट्रॉल", "unit": "mg/dL", "low": 40, "high": 60,
+        "aliases": ["hdl cholesterol", "hdl-c", "hdl", "एचडीएल कोलेस्ट्रॉल", "एचडीएल"],
+        "explain": _ex(
+            "HDL is the 'good' cholesterol that helps clear excess fat. Low HDL can add to heart risk; regular exercise helps raise it.",
+            "Higher HDL is generally protective for heart health.",
+            "HDL cholesterol is in the usual range.",
+            "एचडीएल 'अच्छा' कोलेस्ट्रॉल है। कम एचडीएल से दिल का खतरा बढ़ सकता है; नियमित व्यायाम इसे बढ़ाने में मदद करता है।",
+            "ज़्यादा एचडीएल आम तौर पर दिल की सेहत के लिए सुरक्षात्मक माना जाता है।",
+            "एचडीएल कोलेस्ट्रॉल सामान्य रेंज में है।",
+        ),
+    },
+    {
+        "id": "vitamin_b12", "name": "Vitamin B12", "name_hi": "विटामिन बी12", "unit": "pg/mL", "low": 200, "high": 900,
+        "aliases": ["vitamin b12", "vit b12", "b12", "विटामिन बी12"],
+        "explain": _ex(
+            "Low vitamin B12 is very common and can cause fatigue, tingling in hands/feet or anaemia.",
+            "High vitamin B12 is usually from supplements. Ask your doctor before taking more.",
+            "Vitamin B12 is in the usual range.",
+            "विटामिन बी12 की कमी आम है और इससे थकान, हाथ-पैर में झुनझुनी या खून की कमी हो सकती है।",
+            "ज़्यादा विटामिन बी12 आम तौर पर सप्लीमेंट से होता है। और न लें, पहले डॉक्टर से पूछें।",
+            "विटामिन बी12 सामान्य रेंज में है।",
+        ),
+    },
+    {
+        "id": "uric_acid", "name": "Uric acid", "name_hi": "यूरिक एसिड", "unit": "mg/dL", "low": 3.5, "high": 7.2,
+        "aliases": ["serum uric acid", "uric acid", "यूरिक एसिड"],
+        "explain": _ex(
+            "Low uric acid is rarely a concern on its own.",
+            "High uric acid can lead to joint pain (gout) or kidney stones. Hydration and diet review with a doctor help.",
+            "Uric acid is in the usual range.",
+            "कम यूरिक एसिड अकेले में शायद ही चिंता की बात है।",
+            "ज़्यादा यूरिक एसिड से जोड़ों में दर्द (गाउट) या पथरी हो सकती है। पानी और खानपान के बारे में डॉक्टर से सलाह लें।",
+            "यूरिक एसिड सामान्य रेंज में है।",
+        ),
+    },
 ]
 
 
@@ -173,6 +209,23 @@ def _load_sample_reports() -> list[dict]:
 SAMPLE_REPORTS: list[dict] = _load_sample_reports()
 
 
+CRITICAL_THRESHOLDS: dict[str, tuple[float | None, float | None]] = {
+    "haemoglobin": (7.0, None),
+    "wbc": (None, 30000.0),
+    "platelets": (20000.0, None),
+    "fasting_glucose": (50.0, 400.0),
+    "creatinine": (None, 4.0),
+}
+
+
+def _fmt(value: float) -> str:
+    """Format numeric lab values cleanly without trailing .0."""
+    num = float(value)
+    if num.is_integer():
+        return f"{int(num):,}"
+    return f"{round(num, 2):g}"
+
+
 def _alias_pattern(alias: str) -> re.Pattern:
     escaped = re.escape(alias.lower())
     if re.search(r"[a-z]", alias):
@@ -182,6 +235,7 @@ def _alias_pattern(alias: str) -> re.Pattern:
 
 def _first_number(text: str) -> float | None:
     cleaned = re.sub(r"\([^)]*\)", " ", text)
+    cleaned = re.sub(r"\b25[\s-]*oh\b|\b25[\s-]*hydroxy\b", " ", cleaned)
     match = re.search(r"(?<![\d.,])(\d[\d,]*(?:\.\d+)?)", cleaned)
     if not match:
         return None
@@ -202,23 +256,23 @@ def summarize_report(text: str) -> dict:
         for analyte in ANALYTES:
             if analyte["id"] in found:
                 continue
-            if any(stop in line for stop in analyte.get("skip_if", [])):
-                continue
             for alias in analyte["aliases"]:
                 match = _alias_pattern(alias).search(line)
                 if not match:
                     continue
+                window = line[max(0, match.start() - 12):min(len(line), match.end() + 12)]
+                if any(_alias_pattern(stop).search(window) for stop in analyte.get("skip_if", [])):
+                    continue
                 value = _first_number(line[match.end():])
                 if value is not None:
                     found[analyte["id"]] = value
-                break
-            if analyte["id"] in found:
                 break
     if not found:
         raise ValueError("No lab values found. Paste a report that has test names and numbers, such as 'Hemoglobin 11.2 g/dL'.")
 
     values: list[dict] = []
     abnormal: list[dict] = []
+    critical_items: list[dict] = []
     for analyte in ANALYTES:
         if analyte["id"] not in found:
             continue
@@ -229,6 +283,8 @@ def summarize_report(text: str) -> dict:
             status = "high"
         else:
             status = "normal"
+        crit_low, crit_high = CRITICAL_THRESHOLDS.get(analyte["id"], (None, None))
+        is_critical = bool((crit_low is not None and value < crit_low) or (crit_high is not None and value > crit_high))
         explanation, explanation_hi = analyte["explain"][status]
         entry = {
             "id": analyte["id"],
@@ -238,6 +294,7 @@ def summarize_report(text: str) -> dict:
             "value_text": _fmt(value),
             "unit": analyte["unit"],
             "status": status,
+            "critical": is_critical,
             "reference_low": analyte["low"],
             "reference_high": analyte["high"],
             "reference_text": f"{_fmt(analyte['low'])} to {_fmt(analyte['high'])} {analyte['unit']}",
@@ -248,9 +305,12 @@ def summarize_report(text: str) -> dict:
         values.append(entry)
         if status != "normal":
             abnormal.append(entry)
+        if is_critical:
+            critical_items.append(entry)
 
     total = len(values)
     count = len(abnormal)
+    crit_count = len(critical_items)
     if count:
         names_en = ", ".join(v["name"].split(" (")[0] for v in abnormal)
         names_hi = ", ".join(v["name_hi"].split(" (")[0] for v in abnormal)
@@ -259,12 +319,18 @@ def summarize_report(text: str) -> dict:
     else:
         summary = f"Found {total} key values in the sample chart. All are inside the usual adult ranges. Keep the report for your next doctor visit."
         summary_hi = f"नमूना चार्ट में {total} मुख्य मान मिले। सभी सामान्य वयस्क रेंज के अंदर हैं। अगली डॉक्टर मुलाकात के लिए रिपोर्ट संभालकर रखें।"
+    if crit_count:
+        crit_en = ", ".join(v["name"].split(" (")[0] for v in critical_items)
+        crit_hi = ", ".join(v["name_hi"].split(" (")[0] for v in critical_items)
+        summary = f"Urgent: {crit_en} {'is' if crit_count == 1 else 'are'} in a very high or very low range—please seek prompt medical attention. " + summary
+        summary_hi = f"तुरंत ध्यान दें: {crit_hi} का स्तर बहुत कम या बहुत ज़्यादा है—कृपया जल्द से जल्द डॉक्टर से मिलें। " + summary_hi
     summary += " Reference ranges differ by lab, age and sex."
     summary_hi += " संदर्भ रेंज लैब, उम्र और लिंग के अनुसार बदल सकती हैं।"
 
     return {
         "values": values,
         "abnormal_count": count,
+        "critical_count": crit_count,
         "total_count": total,
         "summary": summary,
         "summary_hi": summary_hi,

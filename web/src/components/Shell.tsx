@@ -55,13 +55,27 @@ export function LangToggle() {
   );
 }
 
-export function TraceLogo({ size = 26 }: { size?: number }) {
+export function TraceLogo({ size = 32 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 26 26" fill="none" aria-hidden="true">
-      <path d="M4 13C4 8.02944 8.02944 4 13 4C16.2 4 19.0096 5.67081 20.6011 8.19127" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" />
-      <path d="M22 13C22 17.9706 17.9706 22 13 22C9.79997 22 6.99036 20.3292 5.39889 17.8087" stroke="#8FA6B3" strokeWidth="2.2" strokeLinecap="round" />
-      <path d="M9.5 13H16.5" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" />
-      <circle cx="19.5" cy="13" r="2.25" fill="#B9F52B" />
+    <svg width={size} height={size} viewBox="0 0 36 36" fill="none" aria-hidden="true">
+      <path
+        d="M3 16C3 8.8203 8.8203 3 16 3H20C27.1797 3 33 8.8203 33 16V20C33 27.1797 27.1797 33 20 33H6.5C4.567 33 3 31.433 3 29.5V16Z"
+        fill="#D6E8D0"
+      />
+      <path
+        d="M18 25.5C18 25.5 10 20.6 10 15.1C10 12.6 12 10.7 14.3 10.7C15.9 10.7 17.2 11.6 18 12.8C18.8 11.6 20.1 10.7 21.7 10.7C24 10.7 26 12.6 26 15.1C26 20.6 18 25.5 18 25.5Z"
+        stroke="#0D3045"
+        strokeWidth="2.3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M10.8 16.4H14.2L15.7 13.8L17.6 19.2L19.4 15.2L20.6 16.4H25.2"
+        stroke="#0D3045"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
@@ -69,8 +83,8 @@ export function TraceLogo({ size = 26 }: { size?: number }) {
 export function Brand() {
   return (
     <Link to="/" className="brand" aria-label="TRACE home">
-      <span className="brand-mark" style={{ background: '#0D3045', boxShadow: 'none', paddingTop: 0 }} aria-hidden="true">
-        <TraceLogo size={24} />
+      <span className="brand-mark" style={{ background: 'transparent', boxShadow: 'none', paddingTop: 0, width: 36, height: 36 }} aria-hidden="true">
+        <TraceLogo size={34} />
       </span>
       <span className="brand-text">
         <strong>TRACE</strong>
