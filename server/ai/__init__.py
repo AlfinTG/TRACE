@@ -10,6 +10,7 @@ Public interface (called by the backend):
 """
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -95,6 +96,11 @@ def model_card() -> dict:
             "rmse": cmet["rmse"],
             "r2": cmet["r2"],
             "mape_percent": cmet["mape_percent"],
+            "group_cv_mae": cmet.get("group_cv_mae"),
+            "group_cv_rmse": cmet.get("group_cv_rmse"),
+            "group_cv_r2": cmet.get("group_cv_r2"),
+            "group_cv_mape_percent": cmet.get("group_cv_mape_percent"),
+            "held_out": cmet.get("held_out"),
             "features": cmet["features"],
             "range_low_q": cmet["range_low_q"],
             "range_high_q": cmet["range_high_q"],
@@ -105,6 +111,7 @@ def model_card() -> dict:
         },
         "data": {
             "note": "All prices and reports are synthetic sample data anchored to public Indian rate schemes. Estimates are indicative, not hospital quotes.",
+            "dataset_hash": hashlib.sha256((DATA_DIR / "treatments.json").read_bytes()).hexdigest(),
             "disclosure": sources["synthetic_data_disclosure"],
             "anchors": anchors,
             "city_factors": sources["city_factors"],
