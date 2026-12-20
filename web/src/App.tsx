@@ -35,7 +35,7 @@ export default function App() {
       <Route path="/login" element={<AuthPage mode="login" />} />
       <Route path="/signup" element={<AuthPage mode="signup" />} />
       <Route path="/admin" element={<Admin />} />
-      <Route path="/assistant" element={<Shell><Assistant /></Shell>} />
+      <Route path="/assistant" element={<Assistant />} />
       <Route path="/estimator" element={<Shell><Estimator /></Shell>} />
       <Route path="/hospitals" element={<Shell><Hospitals /></Shell>} />
       <Route path="/hospitals/:id" element={<Shell><HospitalDetail /></Shell>} />

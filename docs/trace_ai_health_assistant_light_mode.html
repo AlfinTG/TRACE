@@ -1,0 +1,728 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TRACE · AI Health Assistant</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('trace-theme-light-preview');
+        if (saved === 'dark') {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'midnight-navy': '#10243A',
+        'ivory': '#F5F3ED',
+        'electric-blue': '#4D8DFF',
+        'primary': '#10243A',
+        'on-primary': '#F5F3ED',
+        'secondary': '#4D8DFF',
+        'on-secondary': '#10243A',
+        'surface': '#F5F3ED',
+        'on-surface': '#10243A',
+        'surface-inverse': '#10243A',
+        'on-surface-inverse': '#F5F3ED',
+        'surface-dark-elevated': '#18324D',
+        'accent': '#4D8DFF',
+        'on-accent': '#10243A',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '14px',
+        'lg': '18px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'gutter-2xl': '48px',
+        'section': '80px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Manrope"', 'sans-serif'],
+        'headline': ['"Manrope"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['64px', { lineHeight: '68px', letterSpacing: '-2px', fontWeight: '800' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-1px', fontWeight: '800' }],
+        'display-lg': ['48px', { lineHeight: '52px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '28px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '27px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-lg': ['28px', { lineHeight: '32px', letterSpacing: '-0.6px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    [hidden] { display: none !important; }
+    html[lang="hi"] body {
+      font-family: "Noto Sans Devanagari", "Inter", sans-serif;
+    }
+    @keyframes trace-dot-pulse {
+      0%, 80%, 100% { opacity: 0.3; }
+      40% { opacity: 1; }
+    }
+    .typing-dot-1 { animation: trace-dot-pulse 1.2s infinite ease-in-out 0s; }
+    .typing-dot-2 { animation: trace-dot-pulse 1.2s infinite ease-in-out 0.2s; }
+    .typing-dot-3 { animation: trace-dot-pulse 1.2s infinite ease-in-out 0.4s; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface dark:bg-midnight-navy dark:text-ivory font-body antialiased selection:bg-accent selection:text-on-accent transition-colors duration-surface-enter ease-surface-enter">
+
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- HEADER -->
+    <header class="sticky top-0 z-30 w-full border-b border-primary/10 dark:border-ivory/15 bg-surface dark:bg-midnight-navy transition-colors duration-surface-enter ease-surface-enter">
+      <div class="max-w-[1440px] mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-2xl py-gutter-sm sm:py-gutter-md flex items-center justify-between gap-gutter-md">
+
+        <!-- Left: TRACE Logo + AI Assistant Page Indicator -->
+        <div class="flex items-center gap-gutter-sm sm:gap-gutter-md">
+          <a href="../trace-landing/TraceLanding.html" class="flex items-center gap-gutter-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary dark:focus-visible:outline-accent rounded-sm">
+            <svg class="w-7 h-7 text-on-surface dark:text-ivory shrink-0" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+              <rect x="2" y="2" width="24" height="24" rx="6" stroke="currentColor" stroke-width="2"></rect>
+              <path d="M8 10H20M14 10V20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path>
+              <circle cx="19" cy="18" r="2.2" fill="#4D8DFF"></circle>
+            </svg>
+            <div class="flex flex-col">
+              <span class="font-display text-headline-md leading-none tracking-tight text-on-surface dark:text-ivory">TRACE</span>
+              <span class="hidden sm:inline font-body text-body-sm text-on-surface/70 dark:text-ivory/70 leading-tight" data-i18n="tagline">Know the cost before you go.</span>
+            </div>
+          </a>
+
+          <span class="h-5 w-px bg-primary/15 dark:bg-ivory/20 hidden sm:inline-block" aria-hidden="true"></span>
+          <span class="font-label text-label-sm sm:text-label-lg text-on-surface/85 dark:text-accent" data-i18n="page_indicator">AI Assistant</span>
+        </div>
+
+        <!-- Centre: Desktop Navigation -->
+        <nav aria-label="Primary" class="hidden lg:flex items-center gap-gutter-xl">
+          <a href="../trace-landing/TraceLanding.html" class="font-label text-label-lg text-on-surface/75 hover:text-on-surface dark:text-ivory/75 dark:hover:text-ivory focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary dark:focus-visible:outline-accent rounded-sm transition-colors duration-state-change" data-i18n="nav_home">Home</a>
+          <a href="#" aria-current="page" class="font-label text-label-lg text-on-surface dark:text-ivory border-b-2 border-accent pb-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary dark:focus-visible:outline-accent rounded-sm" data-i18n="nav_assistant">Assistant</a>
+          <a href="../trace-landing/TraceLanding.html#estimator" class="font-label text-label-lg text-on-surface/75 hover:text-on-surface dark:text-ivory/75 dark:hover:text-ivory focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary dark:focus-visible:outline-accent rounded-sm transition-colors duration-state-change" data-i18n="nav_estimator">Estimator</a>
+          <a href="../trace-landing/TraceLanding.html#capabilities" class="font-label text-label-lg text-on-surface/75 hover:text-on-surface dark:text-ivory/75 dark:hover:text-ivory focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary dark:focus-visible:outline-accent rounded-sm transition-colors duration-state-change" data-i18n="nav_hospitals">Hospitals</a>
+          <a href="../trace-auth/TraceAuth.html" class="font-label text-label-lg text-on-surface/75 hover:text-on-surface dark:text-ivory/75 dark:hover:text-ivory focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary dark:focus-visible:outline-accent rounded-sm transition-colors duration-state-change" data-i18n="nav_profile">Profile</a>
+        </nav>
+
+        <!-- Right: Language Toggle + Theme Toggle -->
+        <div class="flex items-center gap-gutter-sm">
+          <div role="group" aria-label="Language" class="inline-flex items-center rounded-DEFAULT border border-primary/20 bg-white/60 dark:border-ivory/20 dark:bg-surface-dark-elevated p-1 transition-colors duration-state-change ease-state-change">
+            <button type="button" id="lang-en" data-lang="en" aria-pressed="true" class="rounded-sm px-gutter-sm py-1 font-label text-label-sm bg-primary text-on-primary dark:bg-ivory dark:text-midnight-navy transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-accent">EN</button>
+            <button type="button" id="lang-hi" data-lang="hi" aria-pressed="false" class="rounded-sm px-gutter-sm py-1 font-label text-label-sm text-on-surface/75 hover:text-on-surface dark:text-ivory/75 dark:hover:text-ivory transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-accent">हिंदी</button>
+          </div>
+
+          <button type="button" id="theme-toggle" aria-label="Switch to dark mode" aria-pressed="false" class="inline-flex items-center justify-center rounded-DEFAULT border border-primary/20 bg-white/60 text-on-surface hover:border-primary dark:border-ivory/20 dark:bg-surface-dark-elevated dark:text-ivory dark:hover:border-ivory/50 w-9 h-9 shrink-0 transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-accent">
+            <svg class="w-4 h-4 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+            <svg class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2"></path>
+              <path d="M12 20v2"></path>
+              <path d="m4.93 4.93 1.41 1.41"></path>
+              <path d="m17.66 17.66 1.41 1.41"></path>
+              <path d="M2 12h2"></path>
+              <path d="M20 12h2"></path>
+              <path d="m6.34 17.66-1.41 1.41"></path>
+              <path d="m19.07 4.93-1.41 1.41"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 w-full max-w-[920px] mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl pt-gutter-lg sm:pt-gutter-xl pb-44 lg:pb-gutter-2xl flex flex-col gap-gutter-lg">
+
+      <!-- WELCOME SECTION (Compact) -->
+      <section class="flex flex-col gap-gutter-sm">
+        <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg" data-i18n="welcome_heading" class="font-display text-headline-lg-mobile sm:text-display-lg-mobile md:text-headline-lg text-on-surface dark:text-ivory text-balance">Your health questions, answered with clarity.</h1>
+        <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-md" data-i18n="welcome_body" class="font-body text-body-md text-on-surface/80 dark:text-ivory/80 max-w-2xl text-pretty">Describe what you&#39;re experiencing. TRACE can help you understand possible next steps, find the right specialist and explore treatment costs.</p>
+      </section>
+
+      <!-- QUICK SYMPTOM SUGGESTIONS -->
+      <section aria-labelledby="suggestions-heading" class="flex flex-col gap-gutter-sm">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+          <h2 id="suggestions-heading" class="font-label text-label-sm text-on-surface/75 dark:text-ivory/75" data-i18n="suggestions_title">
+            Not sure where to start?
+          </h2>
+          <button type="button" id="demo-emergency-btn" class="font-label text-label-sm text-on-surface dark:text-accent underline underline-offset-4 hover:text-accent dark:hover:text-ivory focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent rounded-sm transition-colors duration-state-change" data-i18n="preview_emergency_btn">Preview emergency alert</button>
+        </div>
+        <div class="flex flex-wrap gap-gutter-sm" role="group" aria-label="Sample symptoms">
+          <button type="button" data-symptom="knee" class="symptom-chip min-h-[40px] rounded-DEFAULT border border-primary bg-primary text-on-primary dark:border-ivory dark:bg-ivory dark:text-midnight-navy px-gutter-md py-gutter-xs font-label text-label-sm transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent" data-i18n="chip_knee">Knee pain</button>
+          <button type="button" data-symptom="chest" class="symptom-chip min-h-[40px] rounded-DEFAULT border border-primary/20 bg-white/75 text-on-surface hover:border-primary dark:border-ivory/25 dark:bg-surface-dark-elevated dark:text-ivory dark:hover:border-ivory/60 px-gutter-md py-gutter-xs font-label text-label-sm transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent" data-i18n="chip_chest">Chest pain</button>
+          <button type="button" data-symptom="fever" class="symptom-chip min-h-[40px] rounded-DEFAULT border border-primary/20 bg-white/75 text-on-surface hover:border-primary dark:border-ivory/25 dark:bg-surface-dark-elevated dark:text-ivory dark:hover:border-ivory/60 px-gutter-md py-gutter-xs font-label text-label-sm transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent" data-i18n="chip_fever">Fever</button>
+          <button type="button" data-symptom="back" class="symptom-chip min-h-[40px] rounded-DEFAULT border border-primary/20 bg-white/75 text-on-surface hover:border-primary dark:border-ivory/25 dark:bg-surface-dark-elevated dark:text-ivory dark:hover:border-ivory/60 px-gutter-md py-gutter-xs font-label text-label-sm transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent" data-i18n="chip_back">Back pain</button>
+          <button type="button" data-symptom="headache" class="symptom-chip min-h-[40px] rounded-DEFAULT border border-primary/20 bg-white/75 text-on-surface hover:border-primary dark:border-ivory/25 dark:bg-surface-dark-elevated dark:text-ivory dark:hover:border-ivory/60 px-gutter-md py-gutter-xs font-label text-label-sm transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" data-i18n="chip_headache">Headache</button>
+          <button type="button" data-symptom="joint" class="symptom-chip min-h-[40px] rounded-DEFAULT border border-primary/20 bg-white/75 text-on-surface hover:border-primary dark:border-ivory/25 dark:bg-surface-dark-elevated dark:text-ivory dark:hover:border-ivory/60 px-gutter-md py-gutter-xs font-label text-label-sm transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent" data-i18n="chip_joint">Joint pain</button>
+        </div>
+      </section>
+
+      <!-- CRITICAL EMERGENCY STATE (High-contrast dominant warning, shown when red-flag symptom is triggered) -->
+      <section id="emergency-banner" role="alert" aria-live="assertive" hidden class="rounded-md border-2 border-accent bg-surface-inverse text-on-surface-inverse dark:bg-ivory dark:text-midnight-navy p-gutter-lg sm:p-gutter-xl shadow-[0_16px_40px_-10px_rgba(16,36,58,0.28)] flex flex-col gap-gutter-md">
+        <div class="flex items-start justify-between gap-gutter-md">
+          <div class="flex items-start gap-gutter-sm sm:gap-gutter-md">
+            <svg class="w-6 h-6 text-accent shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 9v4"></path>
+              <path d="M12 17h.01"></path>
+              <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"></path>
+            </svg>
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm uppercase tracking-wider text-accent dark:text-midnight-navy/80" data-i18n="emergency_kicker">Urgent medical attention</span>
+              <h2 class="font-display text-headline-md sm:text-headline-lg text-on-surface-inverse dark:text-midnight-navy" data-i18n="emergency_title">
+                Seek emergency medical help now.
+              </h2>
+            </div>
+          </div>
+          <button type="button" id="close-emergency-btn" aria-label="Close emergency alert" class="rounded-sm p-1.5 text-on-surface-inverse/75 hover:text-on-surface-inverse dark:text-midnight-navy/75 dark:hover:text-midnight-navy focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18"></path>
+              <path d="m6 6 12 12"></path>
+            </svg>
+          </button>
+        </div>
+
+        <p class="font-body text-body-md sm:text-body-lg text-on-surface-inverse/90 dark:text-midnight-navy/90 text-pretty" data-i18n="emergency_body">
+          If you are experiencing chest pain, severe breathing difficulty or other serious symptoms, call 108 or go to the nearest emergency room.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-gutter-sm sm:gap-gutter-md pt-gutter-xs">
+          <a href="tel:108" class="min-h-[48px] inline-flex items-center justify-center gap-gutter-sm rounded-DEFAULT bg-accent text-midnight-navy hover:bg-accent/90 px-gutter-lg py-gutter-sm font-label text-label-lg transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ivory dark:focus-visible:outline-midnight-navy">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92Z"></path>
+            </svg>
+            <span data-i18n="emergency_cta_call">Call 108</span>
+          </a>
+          <a href="../trace-landing/TraceLanding.html#capabilities" class="min-h-[48px] inline-flex items-center justify-center rounded-DEFAULT border border-ivory/35 text-ivory hover:border-ivory dark:border-midnight-navy/35 dark:text-midnight-navy dark:hover:border-midnight-navy px-gutter-lg py-gutter-sm font-label text-label-lg transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" data-i18n="emergency_cta_er">Find Nearest Emergency Room</a>
+        </div>
+      </section>
+
+      <!-- CONVERSATIONAL CHAT INTERFACE -->
+      <section aria-label="Health Assistant Conversation" class="flex flex-col rounded-md border border-primary/15 dark:border-ivory/15 bg-white/70 dark:bg-surface-dark-elevated overflow-hidden transition-colors duration-surface-enter">
+
+        <!-- Chat Thread -->
+        <div id="chat-thread" class="p-gutter-md sm:p-gutter-lg flex flex-col gap-gutter-lg">
+
+          <!-- Empty State (hidden when messages exist) -->
+          <div id="chat-empty" hidden class="py-gutter-xl text-center flex flex-col items-center gap-gutter-xs">
+            <p class="font-title text-title-md text-on-surface dark:text-ivory" data-i18n="empty_title">Start a conversation</p>
+            <p class="font-body text-body-sm text-on-surface/70 dark:text-ivory/70 max-w-md" data-i18n="empty_body">
+              Select a symptom above or describe how you feel to see specialist guidance and indicative treatment costs.
+            </p>
+          </div>
+
+          <!-- User Message Bubble -->
+          <div class="flex flex-col items-end gap-gutter-xs">
+            <div class="max-w-[85%] sm:max-w-[75%] rounded-DEFAULT rounded-br-sm bg-primary text-on-primary dark:bg-ivory dark:text-midnight-navy px-gutter-md py-gutter-sm sm:py-gutter-md">
+              <p id="user-msg-text" class="font-body text-body-md" data-i18n="sample_user_msg">
+                I have had persistent knee pain when climbing stairs for the past three weeks. What specialist should I see and what could treatment cost?
+              </p>
+            </div>
+            <span class="font-mono text-[12px] text-on-surface/70 dark:text-ivory/70 tabular-nums">10:42 AM</span>
+          </div>
+
+          <!-- Assistant Message + Health Guidance Result -->
+          <div id="assistant-guidance-msg" class="flex flex-col items-start gap-gutter-xs">
+            <div class="w-full sm:max-w-[88%] rounded-DEFAULT rounded-bl-sm border border-primary/15 dark:border-ivory/15 bg-surface dark:bg-midnight-navy p-gutter-md sm:p-gutter-lg flex flex-col gap-gutter-md">
+
+              <!-- Assistant Header -->
+              <div class="flex items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-primary/10 dark:border-ivory/15">
+                <span class="font-label text-label-sm text-on-surface dark:text-ivory" data-i18n="assistant_label">TRACE Health Assistant</span>
+                <span class="font-label text-label-sm text-on-surface/65 dark:text-ivory/65" data-i18n="guidance_disclaimer_short">Informational guidance, not a diagnosis</span>
+              </div>
+
+              <!-- Short Understandable Explanation -->
+              <p id="guidance-explanation" class="font-body text-body-md text-on-surface dark:text-ivory text-pretty" data-i18n="guidance_explanation">
+                Pain while climbing stairs is commonly linked to joint stress, cartilage wear, or ligament strain around the kneecap. An in-person physical exam helps determine whether physiotherapy, medication, or imaging is needed.
+              </p>
+
+              <!-- Structured Guidance Details: Suggested Specialty & Next Step -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md pt-gutter-xs pb-gutter-xs border-y border-primary/10 dark:border-ivory/15 py-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-sm text-on-surface/70 dark:text-ivory/70" data-i18n="label_specialty">Suggested specialty</span>
+                  <span id="guidance-specialty" class="font-title text-title-md text-on-surface dark:text-ivory" data-i18n="value_specialty">Orthopaedics</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-sm text-on-surface/70 dark:text-ivory/70" data-i18n="label_next_step">Suggested next step</span>
+                  <span id="guidance-next-step" class="font-body text-body-sm text-on-surface dark:text-ivory text-pretty" data-i18n="value_next_step">Book an orthopaedic consultation and carry any prior knee X-rays.</span>
+                </div>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="flex flex-wrap items-center gap-gutter-sm sm:gap-gutter-md">
+                <a href="../trace-landing/TraceLanding.html#estimator" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-[44px] inline-flex items-center justify-center rounded-DEFAULT bg-secondary text-on-secondary hover:bg-secondary/90 dark:bg-accent dark:text-midnight-navy dark:hover:bg-accent/90 px-gutter-lg py-gutter-sm font-label text-label-lg transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-accent" data-i18n="btn_explore_costs">Explore Treatment Costs</a>
+                <a href="../trace-landing/TraceLanding.html#capabilities" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="min-h-[44px] inline-flex items-center justify-center rounded-DEFAULT border border-primary/25 bg-white text-on-surface hover:border-primary dark:border-ivory/25 dark:bg-surface-dark-elevated dark:text-ivory dark:hover:border-ivory/55 px-gutter-lg py-gutter-sm font-label text-label-lg transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-accent" data-i18n="btn_find_hospitals">Find Nearby Hospitals</a>
+              </div>
+            </div>
+            <span class="font-mono text-[12px] text-on-surface/70 dark:text-ivory/70 tabular-nums">10:42 AM</span>
+          </div>
+
+          <!-- Typing / Loading Indicator (shown when generating response) -->
+          <div id="typing-indicator" hidden class="flex items-center gap-gutter-sm self-start rounded-DEFAULT border border-primary/15 dark:border-ivory/15 bg-surface dark:bg-midnight-navy px-gutter-md py-gutter-sm">
+            <span class="inline-flex items-center gap-1" aria-hidden="true">
+              <span class="w-1.5 h-1.5 rounded-full bg-accent typing-dot-1"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-accent typing-dot-2"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-accent typing-dot-3"></span>
+            </span>
+            <span class="font-body text-body-sm text-on-surface/75 dark:text-ivory/75" data-i18n="typing_label">TRACE Assistant is reviewing your symptoms...</span>
+          </div>
+
+        </div>
+
+        <!-- DESKTOP INPUT AREA (Hidden on mobile where fixed composer is used) -->
+        <div class="hidden lg:block border-t border-primary/15 dark:border-ivory/15 bg-surface/60 dark:bg-midnight-navy/60 p-gutter-md">
+          <form id="chat-form-desktop" class="flex items-center gap-gutter-sm">
+            <button type="button" aria-label="Attach medical report" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-DEFAULT border border-primary/20 bg-white text-on-surface/75 hover:text-on-surface hover:border-primary dark:border-ivory/20 dark:bg-surface-dark-elevated dark:text-ivory/75 dark:hover:text-ivory dark:hover:border-ivory/50 transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+              </svg>
+            </button>
+            <input id="chat-input-desktop" type="text" placeholder="Describe your symptoms or ask a health question..." data-i18n-placeholder="input_placeholder" class="flex-1 min-h-[44px] rounded-DEFAULT border border-primary/20 bg-white text-on-surface placeholder:text-on-surface/50 dark:border-ivory/20 dark:bg-surface-dark-elevated dark:text-ivory dark:placeholder:text-ivory/50 px-gutter-md py-gutter-sm font-body text-body-md focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30 transition-colors duration-state-change">
+            <button type="submit" class="min-h-[44px] inline-flex items-center justify-center gap-gutter-xs rounded-DEFAULT bg-secondary text-on-secondary hover:bg-secondary/90 dark:bg-accent dark:text-midnight-navy dark:hover:bg-accent/90 px-gutter-lg py-gutter-sm font-label text-label-lg transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-accent">
+              <span data-i18n="btn_send">Send</span>
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m22 2-7 20-4-9-9-4Z"></path>
+                <path d="M22 2 11 13"></path>
+              </svg>
+            </button>
+          </form>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- MOBILE FIXED INPUT BAR (Above Mobile Bottom Navigation Dock) -->
+    <div class="lg:hidden fixed bottom-[68px] inset-x-0 z-30 border-t border-primary/15 dark:border-ivory/15 bg-surface dark:bg-midnight-navy px-gutter-md py-gutter-sm">
+      <form id="chat-form-mobile" class="flex items-center gap-gutter-sm">
+        <button type="button" aria-label="Attach medical report" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-DEFAULT border border-primary/20 bg-white text-on-surface/75 hover:text-on-surface dark:border-ivory/20 dark:bg-surface-dark-elevated dark:text-ivory/75 dark:hover:text-ivory shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+          </svg>
+        </button>
+        <input id="chat-input-mobile" type="text" placeholder="Describe your symptoms or ask a health question..." data-i18n-placeholder="input_placeholder" class="flex-1 min-w-0 min-h-[44px] rounded-DEFAULT border border-primary/20 bg-white text-on-surface placeholder:text-on-surface/50 dark:border-ivory/20 dark:bg-surface-dark-elevated dark:text-ivory dark:placeholder:text-ivory/50 px-gutter-md py-gutter-sm font-body text-body-md focus:border-accent focus:outline-none focus:ring-2 focus-visible:outline-accent">
+        <button type="submit" aria-label="Send message" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-DEFAULT bg-secondary text-on-secondary hover:bg-secondary/90 dark:bg-accent dark:text-midnight-navy dark:hover:bg-accent/90 px-gutter-md font-label text-label-sm shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m22 2-7 20-4-9-9-4Z"></path>
+            <path d="M22 2 11 13"></path>
+          </svg>
+        </button>
+      </form>
+    </div>
+
+    <!-- MOBILE BOTTOM NAVIGATION DOCK -->
+    <nav aria-label="Mobile Navigation" class="lg:hidden fixed bottom-0 inset-x-0 z-40 h-[68px] border-t border-primary/15 dark:border-ivory/15 bg-surface/95 dark:bg-midnight-navy/95 shadow-[0_-6px_20px_rgba(16,36,58,0.08)]">
+      <div class="grid grid-cols-5 h-full max-w-md mx-auto">
+        <a href="../trace-landing/TraceLanding.html" class="flex flex-col items-center justify-center gap-0.5 text-on-surface/70 hover:text-on-surface dark:text-ivory/70 dark:hover:text-ivory min-h-[48px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+          </svg>
+          <span class="font-label text-[11px]" data-i18n="nav_home">Home</span>
+        </a>
+
+        <a href="#" aria-current="page" class="flex flex-col items-center justify-center gap-0.5 text-on-surface dark:text-ivory min-h-[48px] relative focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
+          <span class="w-8 h-0.5 bg-accent rounded-full absolute top-0" aria-hidden="true"></span>
+          <svg class="w-5 h-5 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <span class="font-label text-[11px] font-semibold" data-i18n="nav_assistant">Assistant</span>
+        </a>
+
+        <a href="../trace-landing/TraceLanding.html#estimator" class="flex flex-col items-center justify-center gap-0.5 text-on-surface/70 hover:text-on-surface dark:text-ivory/70 dark:hover:text-ivory min-h-[48px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+            <line x1="8" y1="6" x2="16" y2="6"></line>
+            <line x1="8" y1="10" x2="16" y2="10"></line>
+            <line x1="8" y1="14" x2="12" y2="14"></line>
+          </svg>
+          <span class="font-label text-[11px]" data-i18n="nav_estimator">Estimator</span>
+        </a>
+
+        <a href="../trace-landing/TraceLanding.html#capabilities" class="flex flex-col items-center justify-center gap-0.5 text-on-surface/70 hover:text-on-surface dark:text-ivory/70 dark:hover:text-ivory min-h-[48px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 6v4"></path>
+            <path d="M14 14h-4"></path>
+            <path d="M14 18h-4"></path>
+            <path d="M14 8h-4"></path>
+            <path d="M18 12h2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h2"></path>
+            <path d="M18 22V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v18"></path>
+          </svg>
+          <span class="font-label text-[11px]" data-i18n="nav_hospitals">Hospitals</span>
+        </a>
+
+        <a href="../trace-auth/TraceAuth.html" class="flex flex-col items-center justify-center gap-0.5 text-on-surface/70 hover:text-on-surface dark:text-ivory/70 dark:hover:text-ivory min-h-[48px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span class="font-label text-[11px]" data-i18n="nav_profile">Profile</span>
+        </a>
+      </div>
+    </nav>
+
+  </div>
+
+  <script>
+    (function () {
+      var themeToggle = document.getElementById('theme-toggle');
+      var langEn = document.getElementById('lang-en');
+      var langHi = document.getElementById('lang-hi');
+      var emergencyBanner = document.getElementById('emergency-banner');
+      var demoEmergencyBtn = document.getElementById('demo-emergency-btn');
+      var closeEmergencyBtn = document.getElementById('close-emergency-btn');
+      var typingIndicator = document.getElementById('typing-indicator');
+      var userMsgText = document.getElementById('user-msg-text');
+      var guidanceExplanation = document.getElementById('guidance-explanation');
+      var guidanceSpecialty = document.getElementById('guidance-specialty');
+      var guidanceNextStep = document.getElementById('guidance-next-step');
+
+      var translations = {
+        en: {
+          tagline: 'Know the cost before you go.',
+          page_indicator: 'AI Assistant',
+          nav_home: 'Home',
+          nav_assistant: 'Assistant',
+          nav_estimator: 'Estimator',
+          nav_hospitals: 'Hospitals',
+          nav_profile: 'Profile',
+          welcome_heading: 'Your health questions, answered with clarity.',
+          welcome_body: "Describe what you're experiencing. TRACE can help you understand possible next steps, find the right specialist and explore treatment costs.",
+          suggestions_title: 'Not sure where to start?',
+          preview_emergency_btn: 'Preview emergency alert',
+          chip_knee: 'Knee pain',
+          chip_chest: 'Chest pain',
+          chip_fever: 'Fever',
+          chip_back: 'Back pain',
+          chip_headache: 'Headache',
+          chip_joint: 'Joint pain',
+          emergency_kicker: 'Urgent medical attention',
+          emergency_title: 'Seek emergency medical help now.',
+          emergency_body: 'If you are experiencing chest pain, severe breathing difficulty or other serious symptoms, call 108 or go to the nearest emergency room.',
+          emergency_cta_call: 'Call 108',
+          emergency_cta_er: 'Find Nearest Emergency Room',
+          empty_title: 'Start a conversation',
+          empty_body: 'Select a symptom above or describe how you feel to see specialist guidance and indicative treatment costs.',
+          sample_user_msg: 'I have had persistent knee pain when climbing stairs for the past three weeks. What specialist should I see and what could treatment cost?',
+          assistant_label: 'TRACE Health Assistant',
+          guidance_disclaimer_short: 'Informational guidance, not a diagnosis',
+          guidance_explanation: 'Pain while climbing stairs is commonly linked to joint stress, cartilage wear, or ligament strain around the kneecap. An in-person physical exam helps determine whether physiotherapy, medication, or imaging is needed.',
+          label_specialty: 'Suggested specialty',
+          value_specialty: 'Orthopaedics',
+          label_next_step: 'Suggested next step',
+          value_next_step: 'Book an orthopaedic consultation and carry any prior knee X-rays.',
+          btn_explore_costs: 'Explore Treatment Costs',
+          btn_find_hospitals: 'Find Nearby Hospitals',
+          typing_label: 'TRACE Assistant is reviewing your symptoms...',
+          input_placeholder: 'Describe your symptoms or ask a health question...',
+          btn_send: 'Send'
+        },
+        hi: {
+          tagline: 'जाने से पहले खर्च जानें।',
+          page_indicator: 'एआई सहायक',
+          nav_home: 'होम',
+          nav_assistant: 'सहायक',
+          nav_estimator: 'अनुमानक',
+          nav_hospitals: 'अस्पताल',
+          nav_profile: 'प्रोफ़ाइल',
+          welcome_heading: 'आपके स्वास्थ्य से जुड़े सवाल, स्पष्ट जवाबों के साथ।',
+          welcome_body: 'बताएं कि आप क्या महसूस कर रहे हैं। TRACE आपको अगले सही कदम समझने, सही विशेषज्ञ खोजने और इलाज के खर्च जानने में मदद कर सकता है।',
+          suggestions_title: 'समझ नहीं आ रहा कहाँ से शुरू करें?',
+          preview_emergency_btn: 'आपातकालीन चेतावनी देखें',
+          chip_knee: 'घुटने में दर्द',
+          chip_chest: 'सीने में दर्द',
+          chip_fever: 'बुखार',
+          chip_back: 'कमर दर्द',
+          chip_headache: 'सिरदर्द',
+          chip_joint: 'जोड़ों में दर्द',
+          emergency_kicker: 'तत्काल चिकित्सा सहायता',
+          emergency_title: 'अभी आपातकालीन चिकित्सा सहायता लें।',
+          emergency_body: 'यदि आपको सीने में दर्द, सांस लेने में गंभीर कठिनाई या अन्य गंभीर लक्षण हो रहे हैं, तो 108 पर कॉल करें या निकटतम आपातकालीन कक्ष में जाएं।',
+          emergency_cta_call: '108 पर कॉल करें',
+          emergency_cta_er: 'निकटतम आपातकालीन कक्ष खोजें',
+          empty_title: 'बातचीत शुरू करें',
+          empty_body: 'विशेषज्ञ मार्गदर्शन और सांकेतिक इलाज खर्च देखने के लिए ऊपर कोई लक्षण चुनें या अपनी समस्या लिखें।',
+          sample_user_msg: 'पिछले तीन सप्ताह से सीढ़ियां चढ़ते समय मेरे घुटने में लगातार दर्द हो रहा है। मुझे किस विशेषज्ञ को दिखाना चाहिए और इलाज का खर्च कितना हो सकता है?',
+          assistant_label: 'TRACE स्वास्थ्य सहायक',
+          guidance_disclaimer_short: 'सामान्य मार्गदर्शन, चिकित्सीय निदान नहीं',
+          guidance_explanation: 'सीढ़ियां चढ़ते समय घुटने में दर्द आमतौर पर जोड़ पर दबाव, कार्टिलेज घिसने या लिगामेंट खिंचाव से जुड़ा होता है। डॉक्टर की प्रत्यक्ष जांच से तय होता है कि फिजियोथेरेपी, दवा या एक्स-रे की आवश्यकता है या नहीं।',
+          label_specialty: 'सुझावित विशेषज्ञ',
+          value_specialty: 'आर्थोपेडिक्स',
+          label_next_step: 'सुझाया गया अगला कदम',
+          value_next_step: 'आर्थोपेडिक परामर्श बुक करें और पुराने घुटने के एक्स-रे साथ रखें।',
+          btn_explore_costs: 'इलाज का खर्च देखें',
+          btn_find_hospitals: 'नज़दीकी अस्पताल खोजें',
+          typing_label: 'TRACE सहायक आपके लक्षणों की समीक्षा कर रहा है...',
+          input_placeholder: 'अपने लक्षण बताएं या स्वास्थ्य से जुड़ा प्रश्न पूछें...',
+          btn_send: 'भेजें'
+        }
+      };
+
+      var symptomData = {
+        knee: {
+          en: {
+            msg: 'I have had persistent knee pain when climbing stairs for the past three weeks. What specialist should I see and what could treatment cost?',
+            exp: 'Pain while climbing stairs is commonly linked to joint stress, cartilage wear, or ligament strain around the kneecap. An in-person physical exam helps determine whether physiotherapy, medication, or imaging is needed.',
+            spec: 'Orthopaedics',
+            next: 'Book an orthopaedic consultation and carry any prior knee X-rays.'
+          },
+          hi: {
+            msg: 'पिछले तीन सप्ताह से सीढ़ियां चढ़ते समय मेरे घुटने में लगातार दर्द हो रहा है। मुझे किस विशेषज्ञ को दिखाना चाहिए और इलाज का खर्च कितना हो सकता है?',
+            exp: 'सीढ़ियां चढ़ते समय घुटने में दर्द आमतौर पर जोड़ पर दबाव, कार्टिलेज घिसने या लिगामेंट खिंचाव से जुड़ा होता है। डॉक्टर की प्रत्यक्ष जांच से तय होता है कि फिजियोथेरेपी, दवा या एक्स-रे की आवश्यकता है या नहीं।',
+            spec: 'आर्थोपेडिक्स',
+            next: 'आर्थोपेडिक परामर्श बुक करें और पुराने घुटने के एक्स-रे साथ रखें।'
+          }
+        },
+        fever: {
+          en: {
+            msg: 'I have had a moderate fever and body ache since yesterday.',
+            exp: 'Short-duration fever with body ache often accompanies viral or seasonal infections. Stay hydrated, monitor your temperature, and consult a physician if fever persists beyond 48 hours.',
+            spec: 'General Medicine',
+            next: 'Schedule an outpatient physician visit and note your temperature readings.'
+          },
+          hi: {
+            msg: 'मुझे कल से हल्का बुखार और बदन दर्द है।',
+            exp: 'हल्का बुखार और बदन दर्द अक्सर वायरल या मौसमी संक्रमण के साथ होता है। पर्याप्त पानी पिएं, तापमान जांचते रहें और 48 घंटे से अधिक रहने पर डॉक्टर से मिलें।',
+            spec: 'जनरल मेडिसिन',
+            next: 'जनरल फिजिशियन से परामर्श लें और तापमान का रिकॉर्ड साथ रखें।'
+          }
+        },
+        back: {
+          en: {
+            msg: 'I have lower back stiffness after long hours at a desk.',
+            exp: 'Lower back stiffness is frequently related to posture strain or muscle fatigue. A clinician can evaluate whether targeted physiotherapy or imaging is appropriate.',
+            spec: 'Orthopaedics or Physiotherapy',
+            next: 'Consult an orthopaedic specialist or physiotherapist for a posture and spine check.'
+          },
+          hi: {
+            msg: 'लंबे समय तक डेस्क पर बैठने के बाद मेरी कमर के निचले हिस्से में अकड़न रहती है।',
+            exp: 'कमर के निचले हिस्से में अकड़न अक्सर बैठने की मुद्रा के तनाव या मांसपेशियों की थकान से होती है। डॉक्टर जांच के बाद उचित फिजियोथेरेपी या जांच की सलाह दे सकते हैं।',
+            spec: 'आर्थोपेडिक्स या फिजियोथेरेपी',
+            next: 'रीढ़ और मुद्रा की जांच के लिए आर्थोपेडिक विशेषज्ञ या फिजियोथेरेपिस्ट से मिलें।'
+          }
+        },
+        headache: {
+          en: {
+            msg: 'I have been getting recurring headaches in the afternoon.',
+            exp: 'Recurring afternoon headaches may be linked to dehydration, eye strain, or tension. Tracking triggers and consulting a doctor helps identify the right evaluation.',
+            spec: 'General Medicine or Neurology',
+            next: 'Book a consultation and share how often the headaches occur.'
+          },
+          hi: {
+            msg: 'मुझे दोपहर के समय बार-बार सिरदर्द हो रहा है।',
+            exp: 'दोपहर में बार-बार सिरदर्द पानी की कमी, आंखों के तनाव या थकान से जुड़ा हो सकता है। लक्षणों का समय नोट करें और डॉक्टर से सलाह लें।',
+            spec: 'जनरल मेडिसिन या न्यूरोलॉजी',
+            next: 'परामर्श बुक करें और सिरदर्द की आवृत्ति डॉक्टर को बताएं।'
+          }
+        },
+        joint: {
+          en: {
+            msg: 'Multiple finger and wrist joints feel stiff in the morning.',
+            exp: 'Morning joint stiffness lasting more than 30 minutes should be evaluated to check for inflammatory or degenerative joint conditions.',
+            spec: 'Rheumatology or Orthopaedics',
+            next: 'Consult a specialist to review whether blood tests or joint imaging are needed.'
+          },
+          hi: {
+            msg: 'सुबह के समय मेरी उंगलियों और कलाई के जोड़ों में अकड़न महसूस होती है।',
+            exp: 'सुबह 30 मिनट से अधिक रहने वाली जोड़ों की अकड़न की जांच कराना आवश्यक है ताकि जोड़ों की स्थिति का सही आकलन हो सके।',
+            spec: 'रुमेटोलॉजी या आर्थोपेडिक्स',
+            next: 'रक्त जांच या इमेजिंग की आवश्यकता जानने के लिए विशेषज्ञ से परामर्श लें।'
+          }
+        }
+      };
+
+      function updateThemeButton() {
+        if (!themeToggle) return;
+        var isDark = document.documentElement.classList.contains('dark');
+        var lang = document.documentElement.lang === 'hi' ? 'hi' : 'en';
+        themeToggle.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+        if (lang === 'hi') {
+          themeToggle.setAttribute('aria-label', isDark ? 'लाइट मोड पर स्विच करें' : 'डार्क मोड पर स्विच करें');
+        } else {
+          themeToggle.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+        }
+      }
+
+      if (themeToggle) {
+        updateThemeButton();
+        themeToggle.addEventListener('click', function () {
+          var isDark = document.documentElement.classList.toggle('dark');
+          try {
+            localStorage.setItem('trace-theme', isDark ? 'dark' : 'light');
+            localStorage.setItem('trace-theme-light-preview', isDark ? 'dark' : 'light');
+          } catch (e) {}
+          updateThemeButton();
+        });
+      }
+
+      function setLang(lang) {
+        var dict = translations[lang];
+        document.documentElement.lang = lang;
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+          var key = el.getAttribute('data-i18n');
+          if (dict[key]) {
+            el.textContent = dict[key];
+          }
+        });
+        document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
+          var key = el.getAttribute('data-i18n-placeholder');
+          if (dict[key]) {
+            el.setAttribute('placeholder', dict[key]);
+          }
+        });
+        [langEn, langHi].forEach(function (btn) {
+          var isSelected = btn.getAttribute('data-lang') === lang;
+          btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+          if (isSelected) {
+            btn.classList.add('bg-primary', 'text-on-primary', 'dark:bg-ivory', 'dark:text-midnight-navy');
+            btn.classList.remove('text-on-surface/75', 'dark:text-ivory/75');
+          } else {
+            btn.classList.remove('bg-primary', 'text-on-primary', 'dark:bg-ivory', 'dark:text-midnight-navy');
+            btn.classList.add('text-on-surface/75', 'dark:text-ivory/75');
+          }
+        });
+        updateThemeButton();
+      }
+
+      if (langEn && langHi) {
+        langEn.addEventListener('click', function () { setLang('en'); });
+        langHi.addEventListener('click', function () { setLang('hi'); });
+      }
+
+      function showEmergency() {
+        if (emergencyBanner) {
+          emergencyBanner.hidden = false;
+          emergencyBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
+
+      function hideEmergency() {
+        if (emergencyBanner) {
+          emergencyBanner.hidden = true;
+        }
+      }
+
+      if (demoEmergencyBtn) {
+        demoEmergencyBtn.addEventListener('click', showEmergency);
+      }
+      if (closeEmergencyBtn) {
+        closeEmergencyBtn.addEventListener('click', hideEmergency);
+      }
+
+      document.querySelectorAll('.symptom-chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          var key = chip.getAttribute('data-symptom');
+          document.querySelectorAll('.symptom-chip').forEach(function (c) {
+            c.classList.remove('border-primary', 'bg-primary', 'text-on-primary', 'dark:border-ivory', 'dark:bg-ivory', 'dark:text-midnight-navy');
+            c.classList.add('border-primary/20', 'bg-white/75', 'text-on-surface', 'dark:border-ivory/25', 'dark:bg-surface-dark-elevated', 'dark:text-ivory');
+          });
+          chip.classList.remove('border-primary/20', 'bg-white/75', 'text-on-surface', 'dark:border-ivory/25', 'dark:bg-surface-dark-elevated', 'dark:text-ivory');
+          chip.classList.add('border-primary', 'bg-primary', 'text-on-primary', 'dark:border-ivory', 'dark:bg-ivory', 'dark:text-midnight-navy');
+
+          if (key === 'chest') {
+            showEmergency();
+            return;
+          }
+          hideEmergency();
+          var lang = document.documentElement.lang === 'hi' ? 'hi' : 'en';
+          var entry = symptomData[key] && symptomData[key][lang];
+          if (entry && userMsgText && guidanceExplanation && guidanceSpecialty && guidanceNextStep) {
+            userMsgText.textContent = entry.msg;
+            guidanceExplanation.textContent = entry.exp;
+            guidanceSpecialty.textContent = entry.spec;
+            guidanceNextStep.textContent = entry.next;
+          }
+        });
+      });
+
+      function handleChatSubmit(inputEl) {
+        if (!inputEl) return;
+        var val = inputEl.value.trim();
+        if (!val) return;
+        var lower = val.toLowerCase();
+        if (lower.indexOf('chest') !== -1 || lower.indexOf('breath') !== -1 || val.indexOf('सीने') !== -1 || val.indexOf('सांस') !== -1) {
+          showEmergency();
+          inputEl.value = '';
+          return;
+        }
+        hideEmergency();
+        if (userMsgText) {
+          userMsgText.textContent = val;
+        }
+        if (typingIndicator) {
+          typingIndicator.hidden = false;
+          setTimeout(function () {
+            typingIndicator.hidden = true;
+          }, 900);
+        }
+        inputEl.value = '';
+      }
+
+      var desktopForm = document.getElementById('chat-form-desktop');
+      var desktopInput = document.getElementById('chat-input-desktop');
+      if (desktopForm) {
+        desktopForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          handleChatSubmit(desktopInput);
+        });
+      }
+
+      var mobileForm = document.getElementById('chat-form-mobile');
+      var mobileInput = document.getElementById('chat-input-mobile');
+      if (mobileForm) {
+        mobileForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          handleChatSubmit(mobileInput);
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

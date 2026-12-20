@@ -1,0 +1,701 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TRACE — Sign In &amp; Create Account (Dark Mode)</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('trace-theme-dark-preview');
+        if (saved === 'light') {
+          document.documentElement.classList.remove('dark');
+        } else {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'midnight-navy': '#10243A',
+        'ivory': '#F5F3ED',
+        'electric-blue': '#4D8DFF',
+        'primary': '#10243A',
+        'on-primary': '#F5F3ED',
+        'secondary': '#4D8DFF',
+        'on-secondary': '#10243A',
+        'surface': '#F5F3ED',
+        'on-surface': '#10243A',
+        'surface-inverse': '#10243A',
+        'on-surface-inverse': '#F5F3ED',
+        'surface-dark-elevated': '#18324D',
+        'accent': '#4D8DFF',
+        'on-accent': '#10243A',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '14px',
+        'lg': '18px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'gutter-2xl': '48px',
+        'section': '80px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Manrope"', 'sans-serif'],
+        'headline': ['"Manrope"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['64px', { lineHeight: '68px', letterSpacing: '-2px', fontWeight: '800' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-1px', fontWeight: '800' }],
+        'display-lg': ['48px', { lineHeight: '52px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '28px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '27px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-lg': ['28px', { lineHeight: '32px', letterSpacing: '-0.6px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    [hidden] { display: none !important; }
+    html[lang="hi"] body {
+      font-family: "Noto Sans Devanagari", "Inter", sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface dark:bg-midnight-navy dark:text-ivory font-body antialiased selection:bg-accent selection:text-on-accent transition-colors duration-surface-enter ease-surface-enter">
+
+  <div class="min-h-[1024px] grid grid-cols-1 lg:grid-cols-[55fr_45fr]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- LEFT SECTION (~55%): Authentication -->
+    <div class="flex flex-col justify-between px-gutter-lg sm:px-gutter-xl md:px-gutter-2xl py-gutter-lg md:py-gutter-xl">
+
+      <!-- Top Bar: Logo + Wordmark, Language Selector, Theme Toggle -->
+      <header class="w-full flex items-center justify-between gap-gutter-md">
+        <a href="#" class="flex items-center gap-gutter-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary dark:focus-visible:outline-accent rounded-sm">
+          <!-- Minimal Geometric Brand Mark -->
+          <svg class="w-7 h-7 text-on-surface dark:text-ivory shrink-0" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="24" height="24" rx="6" stroke="currentColor" stroke-width="2"></rect>
+            <path d="M8 10H20M14 10V20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path>
+            <circle cx="19" cy="18" r="2.2" fill="#4D8DFF"></circle>
+          </svg>
+          <div class="flex flex-col">
+            <span class="font-display text-headline-md leading-none tracking-tight text-on-surface dark:text-ivory">TRACE</span>
+            <span class="hidden sm:inline font-body text-body-sm text-on-surface/70 dark:text-ivory/70 leading-tight" data-i18n="tagline">Know the cost before you go.</span>
+          </div>
+        </a>
+
+        <div class="flex items-center gap-gutter-sm">
+          <!-- Language Toggle: EN | हिंदी -->
+          <div role="group" aria-label="Language" class="inline-flex items-center rounded-DEFAULT border border-primary/20 bg-white/60 dark:border-ivory/20 dark:bg-surface-dark-elevated p-1 transition-colors duration-state-change ease-state-change">
+            <button type="button" id="lang-en" data-lang="en" aria-pressed="true" class="rounded-sm px-gutter-sm py-1 font-label text-label-sm bg-primary text-on-primary dark:bg-ivory dark:text-midnight-navy transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-accent">EN</button>
+            <button type="button" id="lang-hi" data-lang="hi" aria-pressed="false" class="rounded-sm px-gutter-sm py-1 font-label text-label-sm text-on-surface/75 hover:text-on-surface dark:text-ivory/75 dark:hover:text-ivory transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-accent">हिंदी</button>
+          </div>
+
+          <!-- Sun/Moon Theme Toggle -->
+          <button type="button" id="theme-toggle" aria-label="Switch to dark mode" aria-pressed="false" class="inline-flex items-center justify-center rounded-DEFAULT border border-primary/20 bg-white/60 text-on-surface hover:border-primary dark:border-ivory/20 dark:bg-surface-dark-elevated dark:text-ivory dark:hover:border-ivory/50 w-9 h-9 shrink-0 transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-accent">
+            <svg class="w-4 h-4 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+            <svg class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2"></path>
+              <path d="M12 20v2"></path>
+              <path d="m4.93 4.93 1.41 1.41"></path>
+              <path d="m17.66 17.66 1.41 1.41"></path>
+              <path d="M2 12h2"></path>
+              <path d="M20 12h2"></path>
+              <path d="m6.34 17.66-1.41 1.41"></path>
+              <path d="m19.07 4.93-1.41 1.41"></path>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Auth Form Area -->
+      <main class="w-full max-w-[440px] mx-auto py-gutter-xl md:py-gutter-2xl flex flex-col gap-gutter-lg">
+
+        <!-- Heading & Supporting Copy -->
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 id="auth-heading" data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg" data-i18n="auth_heading_signin" class="font-display text-display-lg-mobile md:text-headline-lg text-on-surface dark:text-ivory text-balance">Welcome back.</h1>
+          <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-md" data-i18n="auth_subtitle" class="font-body text-body-md text-on-surface/75 dark:text-ivory/75 text-pretty">Your healthcare journey starts with clarity.</p>
+        </div>
+
+        <!-- Mode Switcher: Sign In / Create Account -->
+        <div role="tablist" aria-label="Authentication mode" class="grid grid-cols-2 rounded-DEFAULT border border-primary/15 bg-white/60 dark:border-ivory/20 dark:bg-surface-dark-elevated p-1 gap-1 transition-colors duration-state-change ease-state-change">
+          <button type="button" role="tab" id="tab-signin" aria-selected="true" aria-controls="panel-signin" data-mode="signin" class="mode-tab rounded-sm py-gutter-sm font-label text-label-lg bg-primary text-on-primary dark:bg-ivory dark:text-midnight-navy transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-accent">
+            <span data-design-text-token="label-lg" data-i18n="tab_signin">Sign In</span>
+          </button>
+          <button type="button" role="tab" id="tab-signup" aria-selected="false" aria-controls="panel-signup" data-mode="signup" class="mode-tab rounded-sm py-gutter-sm font-label text-label-lg text-on-surface/75 hover:text-on-surface dark:text-ivory/75 dark:hover:text-ivory transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-accent">
+            <span data-design-text-token="label-lg" data-i18n="tab_signup">Create Account</span>
+          </button>
+        </div>
+
+        <!-- Form Status Feedback Banner -->
+        <div id="auth-feedback" role="status" aria-live="polite" hidden class="rounded-DEFAULT border border-accent/40 bg-white/80 dark:bg-surface-dark-elevated px-gutter-md py-gutter-sm font-body text-body-sm text-on-surface dark:text-ivory"></div>
+
+        <!-- SIGN IN FORM -->
+        <form id="panel-signin" role="tabpanel" aria-labelledby="tab-signin" novalidate class="flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="signin-identifier" class="font-label text-label-sm text-on-surface dark:text-ivory" data-i18n="label_identifier">
+              Email or mobile number
+            </label>
+            <input id="signin-identifier" name="identifier" type="text" autocomplete="username" required placeholder="name@example.com or +91 98765 43210" class="w-full min-h-[44px] rounded-DEFAULT border border-primary/20 bg-white text-on-surface placeholder:text-on-surface/45 dark:border-ivory/20 dark:bg-surface-dark-elevated dark:text-ivory dark:placeholder:text-ivory/45 px-gutter-md py-gutter-sm font-body text-body-md focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30 transition-colors duration-state-change ease-state-change">
+            <p id="signin-identifier-error" hidden class="font-body text-body-sm text-on-surface dark:text-ivory underline decoration-accent decoration-2 underline-offset-4"></p>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <label for="signin-password" class="font-label text-label-sm text-on-surface dark:text-ivory" data-i18n="label_password">
+                Password
+              </label>
+              <a href="#forgot-password" class="font-label text-label-sm text-on-surface/75 hover:text-on-surface dark:text-accent dark:hover:text-ivory focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent rounded-sm transition-colors duration-state-change" data-i18n="forgot_password">
+                Forgot password?
+              </a>
+            </div>
+            <div class="relative">
+              <input id="signin-password" name="password" type="password" autocomplete="current-password" required placeholder="Enter your password" class="w-full min-h-[44px] rounded-DEFAULT border border-primary/20 bg-white text-on-surface placeholder:text-on-surface/45 dark:border-ivory/20 dark:bg-surface-dark-elevated dark:text-ivory dark:placeholder:text-ivory/45 pl-gutter-md pr-12 py-gutter-sm font-body text-body-md focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30 transition-colors duration-state-change ease-state-change">
+              <button type="button" data-toggle-password="signin-password" aria-label="Show password" aria-pressed="false" class="absolute inset-y-0 right-0 px-gutter-md inline-flex items-center justify-center text-on-surface/65 hover:text-on-surface dark:text-ivory/65 dark:hover:text-ivory focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent rounded-DEFAULT">
+                <svg class="eye-open w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <svg class="eye-closed w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"></path>
+                  <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"></path>
+                  <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"></path>
+                  <path d="m2 2 20 20"></path>
+                </svg>
+              </button>
+            </div>
+            <p id="signin-password-error" hidden class="font-body text-body-sm text-on-surface dark:text-ivory underline decoration-accent decoration-2 underline-offset-4"></p>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm pt-gutter-xs">
+            <input id="remember-me" name="remember" type="checkbox" class="w-4 h-4 rounded-sm border-primary/30 bg-white text-accent focus:ring-accent focus:ring-offset-0 dark:border-ivory/30 dark:bg-surface-dark-elevated">
+            <label for="remember-me" class="font-body text-body-sm text-on-surface/85 dark:text-ivory/85 select-none" data-i18n="remember_me">
+              Remember me on this device
+            </label>
+          </div>
+
+          <!-- COMPONENT: button-primary -->
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full min-h-[48px] mt-gutter-xs inline-flex items-center justify-center rounded-DEFAULT bg-secondary text-on-secondary hover:bg-secondary/90 dark:bg-accent dark:text-midnight-navy dark:hover:bg-accent/90 px-gutter-xl py-gutter-md font-label text-label-lg transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-accent">
+            <span data-design-text-token="label-lg" data-i18n="btn_signin">Sign In</span>
+          </button>
+        </form>
+
+        <!-- CREATE ACCOUNT FORM -->
+        <form id="panel-signup" role="tabpanel" aria-labelledby="tab-signup" novalidate hidden class="flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="signup-name" class="font-label text-label-sm text-on-surface dark:text-ivory" data-i18n="label_fullname">
+              Full name
+            </label>
+            <input id="signup-name" name="fullname" type="text" autocomplete="name" required placeholder="Aarav Sharma" class="w-full min-h-[44px] rounded-DEFAULT border border-primary/20 bg-white text-on-surface placeholder:text-on-surface/45 dark:border-ivory/20 dark:bg-surface-dark-elevated dark:text-ivory dark:placeholder:text-ivory/45 px-gutter-md py-gutter-sm font-body text-body-md focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30 transition-colors duration-state-change ease-state-change">
+            <p id="signup-name-error" hidden class="font-body text-body-sm text-on-surface dark:text-ivory underline decoration-accent decoration-2 underline-offset-4"></p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="signup-mobile" class="font-label text-label-sm text-on-surface dark:text-ivory" data-i18n="label_mobile">
+                Mobile number
+              </label>
+              <input id="signup-mobile" name="mobile" type="tel" autocomplete="tel" required placeholder="+91 98765 43210" class="w-full min-h-[44px] rounded-DEFAULT border border-primary/20 bg-white text-on-surface placeholder:text-on-surface/45 dark:border-ivory/20 dark:bg-surface-dark-elevated dark:text-ivory dark:placeholder:text-ivory/45 px-gutter-md py-gutter-sm font-body text-body-md focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30 transition-colors duration-state-change ease-state-change">
+              <p id="signup-mobile-error" hidden class="font-body text-body-sm text-on-surface dark:text-ivory underline decoration-accent decoration-2 underline-offset-4"></p>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="signup-email" class="font-label text-label-sm text-on-surface dark:text-ivory" data-i18n="label_email">
+                Email address
+              </label>
+              <input id="signup-email" name="email" type="email" autocomplete="email" required placeholder="name@example.com" class="w-full min-h-[44px] rounded-DEFAULT border border-primary/20 bg-white text-on-surface placeholder:text-on-surface/45 dark:border-ivory/20 dark:bg-surface-dark-elevated dark:text-ivory dark:placeholder:text-ivory/45 px-gutter-md py-gutter-sm font-body text-body-md focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30 transition-colors duration-state-change ease-state-change">
+              <p id="signup-email-error" hidden class="font-body text-body-sm text-on-surface dark:text-ivory underline decoration-accent decoration-2 underline-offset-4"></p>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="signup-password" class="font-label text-label-sm text-on-surface dark:text-ivory" data-i18n="label_password">
+              Password
+            </label>
+            <div class="relative">
+              <input id="signup-password" name="password" type="password" autocomplete="new-password" required placeholder="Minimum 8 characters" class="w-full min-h-[44px] rounded-DEFAULT border border-primary/20 bg-white text-on-surface placeholder:text-on-surface/45 dark:border-ivory/20 dark:bg-surface-dark-elevated dark:text-ivory dark:placeholder:text-ivory/45 pl-gutter-md pr-12 py-gutter-sm font-body text-body-md focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30 transition-colors duration-state-change ease-state-change">
+              <button type="button" data-toggle-password="signup-password" aria-label="Show password" aria-pressed="false" class="absolute inset-y-0 right-0 px-gutter-md inline-flex items-center justify-center text-on-surface/65 hover:text-on-surface dark:text-ivory/65 dark:hover:text-ivory focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent rounded-DEFAULT">
+                <svg class="eye-open w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <svg class="eye-closed w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"></path>
+                  <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"></path>
+                  <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"></path>
+                  <path d="m2 2 20 20"></path>
+                </svg>
+              </button>
+            </div>
+            <p id="signup-password-error" hidden class="font-body text-body-sm text-on-surface dark:text-ivory underline decoration-accent decoration-2 underline-offset-4"></p>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="signup-confirm" class="font-label text-label-sm text-on-surface dark:text-ivory" data-i18n="label_confirm">
+              Confirm password
+            </label>
+            <div class="relative">
+              <input id="signup-confirm" name="confirm_password" type="password" autocomplete="new-password" required placeholder="Re-enter your password" class="w-full min-h-[44px] rounded-DEFAULT border border-primary/20 bg-white text-on-surface placeholder:text-on-surface/45 dark:border-ivory/20 dark:bg-surface-dark-elevated dark:text-ivory dark:placeholder:text-ivory/45 pl-gutter-md pr-12 py-gutter-sm font-body text-body-md focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30 transition-colors duration-state-change ease-state-change">
+              <button type="button" data-toggle-password="signup-confirm" aria-label="Show password" aria-pressed="false" class="absolute inset-y-0 right-0 px-gutter-md inline-flex items-center justify-center text-on-surface/65 hover:text-on-surface dark:text-ivory/65 dark:hover:text-ivory focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent rounded-DEFAULT">
+                <svg class="eye-open w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <svg class="eye-closed w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"></path>
+                  <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"></path>
+                  <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"></path>
+                  <path d="m2 2 20 20"></path>
+                </svg>
+              </button>
+            </div>
+            <p id="signup-confirm-error" hidden class="font-body text-body-sm text-on-surface dark:text-ivory underline decoration-accent decoration-2 underline-offset-4"></p>
+          </div>
+
+          <div class="flex items-start gap-gutter-sm pt-gutter-xs">
+            <input id="signup-terms" name="terms" type="checkbox" required class="mt-0.5 w-4 h-4 rounded-sm border-primary/30 bg-white text-accent focus:ring-accent focus:ring-offset-0 dark:border-ivory/30 dark:bg-surface-dark-elevated">
+            <label for="signup-terms" class="font-body text-body-sm text-on-surface/85 dark:text-ivory/85 text-pretty" data-i18n="terms_consent">
+              I agree to the TRACE Terms of Service and Privacy Policy.
+            </label>
+          </div>
+          <p id="signup-terms-error" hidden class="font-body text-body-sm text-on-surface dark:text-ivory underline decoration-accent decoration-2 underline-offset-4"></p>
+
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full min-h-[48px] mt-gutter-xs inline-flex items-center justify-center rounded-DEFAULT bg-secondary text-on-secondary hover:bg-secondary/90 dark:bg-accent dark:text-midnight-navy dark:hover:bg-accent/90 px-gutter-xl py-gutter-md font-label text-label-lg transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-accent">
+            <span data-design-text-token="label-lg" data-i18n="btn_signup">Create Account</span>
+          </button>
+        </form>
+
+      </main>
+
+      <!-- Subtle Auth Footer -->
+      <footer class="w-full flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-md border-t border-primary/10 dark:border-ivory/15">
+        <span class="font-body text-body-sm text-on-surface/65 dark:text-ivory/65" data-i18n="footer_org">
+          Treatment Rate And Cost Estimator
+        </span>
+        <div class="flex items-center gap-gutter-md">
+          <a href="#privacy" class="font-label text-label-sm text-on-surface/75 hover:text-on-surface dark:text-ivory/75 dark:hover:text-ivory focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent rounded-sm" data-i18n="link_privacy">Privacy</a>
+          <a href="#terms" class="font-label text-label-sm text-on-surface/75 hover:text-on-surface dark:text-ivory/75 dark:hover:text-ivory focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent rounded-sm" data-i18n="link_terms">Terms</a>
+        </div>
+      </footer>
+
+    </div>
+
+    <!-- RIGHT SECTION (~45%): TRACE Brand & Visual Storytelling Panel -->
+    <aside aria-label="About TRACE" class="relative overflow-hidden bg-surface-inverse text-on-surface-inverse dark:bg-surface-dark-elevated dark:text-ivory lg:border-l lg:border-primary/10 dark:lg:border-ivory/15 px-gutter-lg sm:px-gutter-xl md:px-gutter-2xl py-gutter-xl md:py-gutter-2xl flex flex-col justify-between gap-gutter-xl transition-colors duration-surface-enter ease-surface-enter">
+
+      <!-- Subtle Architectural Geometric Grid Lines (No gradients, no illustrations) -->
+      <svg class="pointer-events-none absolute inset-0 w-full h-full opacity-[0.07]" viewBox="0 0 600 900" fill="none" preserveAspectRatio="none" aria-hidden="true">
+        <line x1="0" y1="180" x2="600" y2="180" stroke="currentColor" stroke-width="1"></line>
+        <line x1="0" y1="540" x2="600" y2="540" stroke="currentColor" stroke-width="1"></line>
+        <line x1="180" y1="0" x2="180" y2="900" stroke="currentColor" stroke-width="1"></line>
+        <line x1="480" y1="0" x2="480" y2="900" stroke="currentColor" stroke-width="1"></line>
+        <circle cx="480" cy="180" r="96" stroke="currentColor" stroke-width="1"></circle>
+      </svg>
+
+      <!-- Brand Statement -->
+      <div class="relative z-10 flex flex-col gap-gutter-md">
+        <span class="font-display text-headline-lg tracking-tight text-on-surface-inverse dark:text-ivory">TRACE</span>
+        <h2 class="font-display text-display-lg-mobile md:text-headline-lg text-on-surface-inverse dark:text-ivory text-balance" data-i18n="panel_headline">
+          Healthcare costs should never be a surprise.
+        </h2>
+        <p class="font-body text-body-md text-on-surface-inverse/80 dark:text-ivory/80 max-w-prose text-pretty" data-i18n="panel_body">
+          TRACE helps Indian families understand treatment costs, discover appropriate specialists, and compare indicative hospital expenses before stepping into a clinic.
+        </p>
+      </div>
+
+      <!-- Floating Treatment Estimate Interface (Single Clean Container, No Nested Cards) -->
+      <div data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="relative z-10 w-full rounded-xl bg-surface-dark-elevated dark:bg-midnight-navy text-ivory border border-ivory/15 p-gutter-lg shadow-[0_20px_44px_-12px_rgba(0,0,0,0.32)] flex flex-col gap-gutter-md transition-colors duration-surface-enter ease-surface-enter">
+        <div class="flex flex-wrap items-baseline justify-between gap-gutter-sm pb-gutter-md border-b border-ivory/15">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-ivory/70" data-i18n="preview_procedure_label">Sample treatment estimate</span>
+            <p class="font-headline text-headline-md text-ivory" data-i18n="preview_procedure">Total Knee Replacement</p>
+          </div>
+          <span class="font-body text-body-sm text-ivory/75" data-i18n="preview_location">Indore · Twin Sharing</span>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs pb-gutter-md border-b border-ivory/15">
+          <span class="font-body text-body-sm text-ivory/75" data-i18n="preview_range_label">Indicative expense range</span>
+          <p class="font-mono text-mono-lg text-accent tabular-nums">₹1,20,000 – ₹2,40,000</p>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs pb-gutter-md border-b border-ivory/15">
+          <div class="flex items-center justify-between gap-gutter-md">
+            <span class="font-body text-body-sm text-ivory/80" data-i18n="preview_line_1">Surgeon &amp; OT charges</span>
+            <span class="font-mono text-mono-md text-ivory tabular-nums shrink-0">₹42,000 – ₹82,000</span>
+          </div>
+          <div class="flex items-center justify-between gap-gutter-md">
+            <span class="font-body text-body-sm text-ivory/80" data-i18n="preview_line_2">Implant &amp; consumables</span>
+            <span class="font-mono text-mono-md text-ivory tabular-nums shrink-0">₹46,000 – ₹88,000</span>
+          </div>
+          <div class="flex items-center justify-between gap-gutter-md">
+            <span class="font-body text-body-sm text-ivory/80" data-i18n="preview_line_3">Hospital stay &amp; physiotherapy</span>
+            <span class="font-mono text-mono-md text-ivory tabular-nums shrink-0">₹32,000 – ₹70,000</span>
+          </div>
+        </div>
+
+        <p class="font-body text-body-sm text-ivory/70 text-pretty" data-i18n="preview_disclaimer">
+          Illustrative estimate based on synthetic sample data. Not a hospital quotation.
+        </p>
+      </div>
+
+      <!-- Subtle Tagline Anchor -->
+      <p class="relative z-10 hidden lg:block font-body text-body-sm text-on-surface-inverse/70 dark:text-ivory/70" data-i18n="tagline">
+        Know the cost before you go.
+      </p>
+
+    </aside>
+
+  </div>
+
+  <script>
+    (function () {
+      var themeToggle = document.getElementById('theme-toggle');
+      var langEn = document.getElementById('lang-en');
+      var langHi = document.getElementById('lang-hi');
+      var modeTabs = document.querySelectorAll('.mode-tab');
+      var signinPanel = document.getElementById('panel-signin');
+      var signupPanel = document.getElementById('panel-signup');
+      var authHeading = document.getElementById('auth-heading');
+      var feedbackEl = document.getElementById('auth-feedback');
+      var currentMode = 'signin';
+
+      var translations = {
+        en: {
+          tagline: 'Know the cost before you go.',
+          auth_heading_signin: 'Welcome back.',
+          auth_heading_signup: 'Create your account.',
+          auth_subtitle: 'Your healthcare journey starts with clarity.',
+          tab_signin: 'Sign In',
+          tab_signup: 'Create Account',
+          label_identifier: 'Email or mobile number',
+          label_password: 'Password',
+          forgot_password: 'Forgot password?',
+          remember_me: 'Remember me on this device',
+          btn_signin: 'Sign In',
+          label_fullname: 'Full name',
+          label_mobile: 'Mobile number',
+          label_email: 'Email address',
+          label_confirm: 'Confirm password',
+          terms_consent: 'I agree to the TRACE Terms of Service and Privacy Policy.',
+          btn_signup: 'Create Account',
+          footer_org: 'Treatment Rate And Cost Estimator',
+          link_privacy: 'Privacy',
+          link_terms: 'Terms',
+          panel_headline: 'Healthcare costs should never be a surprise.',
+          panel_body: 'TRACE helps Indian families understand treatment costs, discover appropriate specialists, and compare indicative hospital expenses before stepping into a clinic.',
+          preview_procedure_label: 'Sample treatment estimate',
+          preview_procedure: 'Total Knee Replacement',
+          preview_location: 'Indore · Twin Sharing',
+          preview_range_label: 'Indicative expense range',
+          preview_line_1: 'Surgeon & OT charges',
+          preview_line_2: 'Implant & consumables',
+          preview_line_3: 'Hospital stay & physiotherapy',
+          preview_disclaimer: 'Illustrative estimate based on synthetic sample data. Not a hospital quotation.'
+        },
+        hi: {
+          tagline: 'जाने से पहले खर्च जानें।',
+          auth_heading_signin: 'वापसी पर स्वागत है।',
+          auth_heading_signup: 'अपना खाता बनाएं।',
+          auth_subtitle: 'आपकी स्वास्थ्य यात्रा स्पष्टता से शुरू होती है।',
+          tab_signin: 'साइन इन',
+          tab_signup: 'खाता बनाएं',
+          label_identifier: 'ईमेल या मोबाइल नंबर',
+          label_password: 'पासवर्ड',
+          forgot_password: 'पासवर्ड भूल गए?',
+          remember_me: 'इस डिवाइस पर मुझे याद रखें',
+          btn_signin: 'साइन इन करें',
+          label_fullname: 'पूरा नाम',
+          label_mobile: 'मोबाइल नंबर',
+          label_email: 'ईमेल पता',
+          label_confirm: 'पासवर्ड की पुष्टि करें',
+          terms_consent: 'मैं TRACE की सेवा शर्तों और गोपनीयता नीति से सहमत हूँ।',
+          btn_signup: 'खाता बनाएं',
+          footer_org: 'उपचार दर और लागत अनुमानक',
+          link_privacy: 'गोपनीयता',
+          link_terms: 'शर्तें',
+          panel_headline: 'इलाज का खर्च कभी अचानक चौंकाने वाला नहीं होना चाहिए।',
+          panel_body: 'TRACE भारतीय परिवारों को क्लिनिक जाने से पहले इलाज का खर्च समझने, सही विशेषज्ञ खोजने और सांकेतिक अस्पताल खर्च की तुलना करने में मदद करता है।',
+          preview_procedure_label: 'नमूना उपचार अनुमान',
+          preview_procedure: 'टोटल नी रिप्लेसमेंट',
+          preview_location: 'इंदौर · ट्विन शेयरिंग',
+          preview_range_label: 'सांकेतिक खर्च सीमा',
+          preview_line_1: 'सर्जन और ओटी शुल्क',
+          preview_line_2: 'इम्प्लांट और उपभोग्य सामग्री',
+          preview_line_3: 'अस्पताल ठहराव और फिजियोथेरेपी',
+          preview_disclaimer: 'सिंथेटिक नमूना डेटा पर आधारित सांकेतिक अनुमान। यह अस्पताल का कोटेशन नहीं है।'
+        }
+      };
+
+      function updateThemeButton() {
+        if (!themeToggle) return;
+        var isDark = document.documentElement.classList.contains('dark');
+        var lang = document.documentElement.lang === 'hi' ? 'hi' : 'en';
+        themeToggle.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+        if (lang === 'hi') {
+          themeToggle.setAttribute('aria-label', isDark ? 'लाइट मोड पर स्विच करें' : 'डार्क मोड पर स्विच करें');
+        } else {
+          themeToggle.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+        }
+      }
+
+      if (themeToggle) {
+        updateThemeButton();
+        themeToggle.addEventListener('click', function () {
+          var isDark = document.documentElement.classList.toggle('dark');
+          try {
+            localStorage.setItem('trace-theme', isDark ? 'dark' : 'light');
+            localStorage.setItem('trace-theme-dark-preview', isDark ? 'dark' : 'light');
+          } catch (e) {}
+          updateThemeButton();
+        });
+      }
+
+      function setMode(mode) {
+        currentMode = mode;
+        var isSignin = mode === 'signin';
+        if (signinPanel) signinPanel.hidden = !isSignin;
+        if (signupPanel) signupPanel.hidden = isSignin;
+        if (feedbackEl) feedbackEl.hidden = true;
+
+        var lang = document.documentElement.lang === 'hi' ? 'hi' : 'en';
+        if (authHeading) {
+          var key = isSignin ? 'auth_heading_signin' : 'auth_heading_signup';
+          authHeading.setAttribute('data-i18n', key);
+          authHeading.textContent = translations[lang][key];
+        }
+
+        modeTabs.forEach(function (tab) {
+          var active = tab.getAttribute('data-mode') === mode;
+          tab.setAttribute('aria-selected', active ? 'true' : 'false');
+          if (active) {
+            tab.classList.add('bg-primary', 'text-on-primary', 'dark:bg-ivory', 'dark:text-midnight-navy');
+            tab.classList.remove('text-on-surface/75', 'dark:text-ivory/75');
+          } else {
+            tab.classList.remove('bg-primary', 'text-on-primary', 'dark:bg-ivory', 'dark:text-midnight-navy');
+            tab.classList.add('text-on-surface/75', 'dark:text-ivory/75');
+          }
+        });
+      }
+
+      modeTabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          setMode(tab.getAttribute('data-mode'));
+        });
+      });
+
+      function setLang(lang) {
+        var dict = translations[lang];
+        document.documentElement.lang = lang;
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+          var key = el.getAttribute('data-i18n');
+          if (dict[key]) {
+            el.textContent = dict[key];
+          }
+        });
+        [langEn, langHi].forEach(function (btn) {
+          var isSelected = btn.getAttribute('data-lang') === lang;
+          btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+          if (isSelected) {
+            btn.classList.add('bg-primary', 'text-on-primary', 'dark:bg-ivory', 'dark:text-midnight-navy');
+            btn.classList.remove('text-on-surface/75', 'dark:text-ivory/75');
+          } else {
+            btn.classList.remove('bg-primary', 'text-on-primary', 'dark:bg-ivory', 'dark:text-midnight-navy');
+            btn.classList.add('text-on-surface/75', 'dark:text-ivory/75');
+          }
+        });
+        updateThemeButton();
+      }
+
+      if (langEn && langHi) {
+        langEn.addEventListener('click', function () { setLang('en'); });
+        langHi.addEventListener('click', function () { setLang('hi'); });
+      }
+
+      // Password visibility toggles
+      document.querySelectorAll('[data-toggle-password]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var inputId = btn.getAttribute('data-toggle-password');
+          var input = document.getElementById(inputId);
+          if (!input) return;
+          var showing = input.type === 'text';
+          input.type = showing ? 'password' : 'text';
+          btn.setAttribute('aria-pressed', showing ? 'false' : 'true');
+          btn.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+          var eyeOpen = btn.querySelector('.eye-open');
+          var eyeClosed = btn.querySelector('.eye-closed');
+          if (eyeOpen && eyeClosed) {
+            eyeOpen.classList.toggle('hidden', !showing);
+            eyeClosed.classList.toggle('hidden', showing);
+          }
+        });
+      });
+
+      // Accessible form validation
+      function setFieldError(inputId, errorId, message) {
+        var input = document.getElementById(inputId);
+        var err = document.getElementById(errorId);
+        if (!input || !err) return;
+        if (message) {
+          input.setAttribute('aria-invalid', 'true');
+          err.textContent = message;
+          err.hidden = false;
+        } else {
+          input.removeAttribute('aria-invalid');
+          err.textContent = '';
+          err.hidden = true;
+        }
+      }
+
+      if (signinPanel) {
+        signinPanel.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var idVal = document.getElementById('signin-identifier').value.trim();
+          var pwVal = document.getElementById('signin-password').value;
+          var valid = true;
+
+          if (!idVal) {
+            setFieldError('signin-identifier', 'signin-identifier-error', 'Please enter your email or mobile number.');
+            valid = false;
+          } else {
+            setFieldError('signin-identifier', 'signin-identifier-error', '');
+          }
+
+          if (!pwVal || pwVal.length < 6) {
+            setFieldError('signin-password', 'signin-password-error', 'Please enter your password (at least 6 characters).');
+            valid = false;
+          } else {
+            setFieldError('signin-password', 'signin-password-error', '');
+          }
+
+          if (feedbackEl) {
+            if (valid) {
+              feedbackEl.textContent = 'Sign-in details validated. Ready to continue to TRACE.';
+              feedbackEl.hidden = false;
+            } else {
+              feedbackEl.hidden = true;
+            }
+          }
+        });
+      }
+
+      if (signupPanel) {
+        signupPanel.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var nameVal = document.getElementById('signup-name').value.trim();
+          var mobileVal = document.getElementById('signup-mobile').value.trim();
+          var emailVal = document.getElementById('signup-email').value.trim();
+          var pwVal = document.getElementById('signup-password').value;
+          var confirmVal = document.getElementById('signup-confirm').value;
+          var termsChecked = document.getElementById('signup-terms').checked;
+          var valid = true;
+
+          if (!nameVal) {
+            setFieldError('signup-name', 'signup-name-error', 'Please enter your full name.');
+            valid = false;
+          } else {
+            setFieldError('signup-name', 'signup-name-error', '');
+          }
+
+          if (!mobileVal || mobileVal.replace(/\D/g, '').length < 10) {
+            setFieldError('signup-mobile', 'signup-mobile-error', 'Enter a valid 10-digit mobile number.');
+            valid = false;
+          } else {
+            setFieldError('signup-mobile', 'signup-mobile-error', '');
+          }
+
+          if (!emailVal || emailVal.indexOf('@') === -1) {
+            setFieldError('signup-email', 'signup-email-error', 'Enter a valid email address.');
+            valid = false;
+          } else {
+            setFieldError('signup-email', 'signup-email-error', '');
+          }
+
+          if (!pwVal || pwVal.length < 8) {
+            setFieldError('signup-password', 'signup-password-error', 'Use at least 8 characters.');
+            valid = false;
+          } else {
+            setFieldError('signup-password', 'signup-password-error', '');
+          }
+
+          if (confirmVal !== pwVal || !confirmVal) {
+            setFieldError('signup-confirm', 'signup-confirm-error', 'Passwords do not match.');
+            valid = false;
+          } else {
+            setFieldError('signup-confirm', 'signup-confirm-error', '');
+          }
+
+          var termsErr = document.getElementById('signup-terms-error');
+          if (!termsChecked) {
+            if (termsErr) {
+              termsErr.textContent = 'Please accept the Terms of Service and Privacy Policy.';
+              termsErr.hidden = false;
+            }
+            valid = false;
+          } else if (termsErr) {
+            termsErr.hidden = true;
+          }
+
+          if (feedbackEl) {
+            if (valid) {
+              feedbackEl.textContent = 'Account details validated. Ready to create your TRACE account.';
+              feedbackEl.hidden = false;
+            } else {
+              feedbackEl.hidden = true;
+            }
+          }
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>
