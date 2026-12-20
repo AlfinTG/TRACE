@@ -123,7 +123,7 @@ export default function MapView({ items, height = 420, emptyLabel, failLabel, no
 }
 
 function escapeHtml(text: string): string {
-  return text.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch] as string));
+  return text.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch] as string));
 }
 
 function makeMarkerIcon(emergency?: boolean, selected?: boolean) {
