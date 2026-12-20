@@ -141,3 +141,72 @@ def test_cost_model_adjustments_and_bill_check():
         ],
     )
     assert any("combined 2 lines" in f["label"] for f in res["flags"])
+
+
+# ---------------------------------------------------------------------------
+# Phase 4 AI workstream additions
+# ---------------------------------------------------------------------------
+
+def test_phase4_assistant_danger_phrase_red_flags_and_call_108():
+    pytest.importorskip("sklearn")
+    import sys
+    if str(SERVER_DIR) not in sys.path:
+        sys.path.insert(0, str(SERVER_DIR))
+    from ai import predict_specialty
+    r = predict_specialty("I have heavy chest pain and sweating")
+    assert r["emergency"] is True
+    assert "Call 108" in r["emergency_message"]
+    assert isinstance(r.get("red_flags"), list) and len(r["red_flags"]) >= 1
+    assert r["red_flags"][0].get("id") and r["red_flags"][0].get("title")
+    assert isinstance(r.get("sources"), list) and len(r["sources"]) >= 1
+
+
+def test_phase4_assistant_normal_phrase_no_red_flags_with_sources():
+    pytest.importorskip("sklearn")
+    import sys
+    if str(SERVER_DIR) not in sys.path:
+        sys.path.insert(0, str(SERVER_DIR))
+    from ai import predict_specialty
+    r = predict_specialty("my knee hurts when I climb stairs")
+    assert r["emergency"] is False
+    assert r.get("red_flags") == []
+    assert isinstance(r.get("sources"), list) and len(r["sources"]) >= 1
+
+
+def test_phase4_cost_band_order_low_mid_high():
+    pytest.importorskip("pandas")
+    import sys
+    if str(SERVER_DIR) not in sys.path:
+        sys.path.insert(0, str(SERVER_DIR))
+    from ai import estimate_cost
+    r = estimate_cost("knee_replacement", "indore", "private", "semi_private")
+    assert 0 < r["low"] < r["mid"] < r["high"]
+
+
+def test_phase4_cost_groups_sum_to_mid_within_one_percent():
+    pytest.importorskip("pandas")
+    import sys
+    if str(SERVER_DIR) not in sys.path:
+        sys.path.insert(0, str(SERVER_DIR))
+    from ai import estimate_cost
+    r = estimate_cost("knee_replacement", "indore", "private", "semi_private")
+    groups = r.get("groups")
+    assert isinstance(groups, list) and len(groups) >= 3
+    total = sum(g["amount"] for g in groups)
+    assert abs(total - r["mid"]) / r["mid"] < 0.01
+
+
+def test_phase4_model_card_dataset_hash_and_held_out_metrics():
+    pytest.importorskip("sklearn")
+    import sys
+    if str(SERVER_DIR) not in sys.path:
+        sys.path.insert(0, str(SERVER_DIR))
+    from ai import model_card
+    card = model_card()
+    c = card["cost"]
+    assert card["data"].get("dataset_hash")
+    assert c.get("held_out") is True
+    assert c.get("group_cv_mae") is not None
+    assert c.get("group_cv_rmse") is not None
+    assert c.get("group_cv_r2") is not None
+    assert c.get("group_cv_mape_percent") is not None
