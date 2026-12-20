@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: trace
+    runtime: python
+    plan: free
+    buildCommand: pip install -r server/requirements.txt && python scripts/train_models.py && cd web && npm ci && npm run build
+    startCommand: cd server && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: TRACE_SEED_ON_START
+        value: "1"
+      - key: TRACE_COOKIE_SECURE
+        value: "true"
+      - key: TRACE_CORS_ORIGINS
+        value: "https://trace.onrender.com"
+      - key: PYTHON_VERSION
+        value: "3.12.0"
+    healthCheckPath: /api/health
