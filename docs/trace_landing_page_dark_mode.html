@@ -1,0 +1,564 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TRACE: Know the cost before you go (Dark Mode)</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('trace-theme');
+        if (saved === 'light') {
+          document.documentElement.classList.remove('dark');
+        } else {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'midnight-navy': '#10243A',
+        'ivory': '#F5F3ED',
+        'electric-blue': '#4D8DFF',
+        'primary': '#10243A',
+        'on-primary': '#F5F3ED',
+        'secondary': '#4D8DFF',
+        'on-secondary': '#10243A',
+        'surface': '#F5F3ED',
+        'on-surface': '#10243A',
+        'surface-inverse': '#10243A',
+        'on-surface-inverse': '#F5F3ED',
+        'surface-dark-elevated': '#18324D',
+        'accent': '#4D8DFF',
+        'on-accent': '#10243A',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '14px',
+        'lg': '18px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'gutter-2xl': '48px',
+        'section': '80px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Manrope"', 'sans-serif'],
+        'headline': ['"Manrope"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['64px', { lineHeight: '68px', letterSpacing: '-2px', fontWeight: '800' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-1px', fontWeight: '800' }],
+        'display-lg': ['48px', { lineHeight: '52px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '28px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '27px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-lg': ['28px', { lineHeight: '32px', letterSpacing: '-0.6px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    html[lang="hi"] body {
+      font-family: "Noto Sans Devanagari", "Inter", sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface dark:bg-midnight-navy dark:text-ivory font-body antialiased selection:bg-accent selection:text-on-accent transition-colors duration-surface-enter ease-surface-enter">
+
+  <div class="min-h-[1024px] flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Clean, Understated Navigation Bar -->
+    <header class="w-full border-b border-primary/10 dark:border-ivory/15 transition-colors duration-surface-enter ease-surface-enter">
+      <div class="max-w-[1440px] mx-auto px-gutter-lg md:px-gutter-2xl py-gutter-md flex items-center justify-between gap-gutter-md">
+        <!-- Left: TRACE Wordmark + Small Tagline -->
+        <a href="#" class="flex items-baseline gap-gutter-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary dark:focus-visible:outline-accent rounded-sm">
+          <span class="font-display text-headline-md tracking-tight text-on-surface dark:text-ivory">TRACE</span>
+          <span class="hidden sm:inline font-body text-body-sm text-on-surface/75 dark:text-ivory/75" data-i18n="tagline">Know the cost before you go.</span>
+        </a>
+
+        <!-- Centre: Navigation Links -->
+        <nav aria-label="Primary" class="hidden lg:flex items-center gap-gutter-xl">
+          <a href="#estimator" class="font-label text-label-lg text-on-surface/80 hover:text-on-surface dark:text-ivory/80 dark:hover:text-ivory focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary dark:focus-visible:outline-accent rounded-sm transition-colors duration-state-change ease-state-change" data-i18n="nav_estimator">Cost Estimator</a>
+          <a href="#capabilities" class="font-label text-label-lg text-on-surface/80 hover:text-on-surface dark:text-ivory/80 dark:hover:text-ivory focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary dark:focus-visible:outline-accent rounded-sm transition-colors duration-state-change ease-state-change" data-i18n="nav_hospitals">Hospital Comparison</a>
+          <a href="#capabilities" class="font-label text-label-lg text-on-surface/80 hover:text-on-surface dark:text-ivory/80 dark:hover:text-ivory focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary dark:focus-visible:outline-accent rounded-sm transition-colors duration-state-change ease-state-change" data-i18n="nav_billcheck">Bill Check</a>
+        </nav>
+
+        <!-- Right: Language Toggle, Theme Toggle & Sign in -->
+        <div class="flex items-center gap-gutter-sm md:gap-gutter-md">
+          <div role="group" aria-label="Language" class="inline-flex items-center rounded-DEFAULT border border-primary/20 bg-surface dark:border-ivory/20 dark:bg-surface-dark-elevated p-1 transition-colors duration-state-change ease-state-change">
+            <button type="button" id="lang-en" data-lang="en" aria-pressed="true" class="rounded-sm px-gutter-sm sm:px-gutter-md py-1 font-label text-label-sm bg-primary text-on-primary dark:bg-ivory dark:text-midnight-navy transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-accent">English</button>
+            <button type="button" id="lang-hi" data-lang="hi" aria-pressed="false" class="rounded-sm px-gutter-sm sm:px-gutter-md py-1 font-label text-label-sm text-on-surface/75 hover:text-on-surface dark:text-ivory/75 dark:hover:text-ivory transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-accent">हिन्दी</button>
+          </div>
+
+          <!-- Sun/Moon Theme Toggle -->
+          <button type="button" id="theme-toggle" aria-label="Switch to dark mode" aria-pressed="false" class="inline-flex items-center justify-center rounded-DEFAULT border border-primary/20 bg-surface text-on-surface hover:border-primary dark:border-ivory/20 dark:bg-surface-dark-elevated dark:text-ivory dark:hover:border-ivory/50 w-9 h-9 shrink-0 transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-accent">
+            <!-- Moon icon (shown in Light Mode) -->
+            <svg id="icon-moon" class="w-4 h-4 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+            <!-- Sun icon (shown in Dark Mode) -->
+            <svg id="icon-sun" class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2"></path>
+              <path d="M12 20v2"></path>
+              <path d="m4.93 4.93 1.41 1.41"></path>
+              <path d="m17.66 17.66 1.41 1.41"></path>
+              <path d="M2 12h2"></path>
+              <path d="M20 12h2"></path>
+              <path d="m6.34 17.66-1.41 1.41"></path>
+              <path d="m19.07 4.93-1.41 1.41"></path>
+            </svg>
+          </button>
+
+          <!-- COMPONENT: button-secondary -->
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center rounded-DEFAULT border border-primary/25 bg-surface text-on-surface hover:border-primary dark:border-ivory/25 dark:bg-surface-dark-elevated dark:text-ivory dark:hover:border-ivory/55 px-gutter-md sm:px-gutter-lg py-gutter-sm font-label text-label-lg transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-accent">
+            <span data-design-text-token="label-lg" data-i18n="sign_in">Sign in</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1">
+
+      <!-- Hero Section & Featured Product Interface -->
+      <section class="max-w-[1440px] mx-auto px-gutter-lg md:px-gutter-2xl pt-gutter-xl pb-gutter-2xl md:pt-gutter-2xl md:pb-section">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-2xl lg:gap-gutter-xl items-start">
+
+          <!-- Left Column: Editorial Headline, Supporting Copy, Single Primary CTA -->
+          <div class="lg:col-span-6 flex flex-col items-start gap-gutter-lg lg:pt-gutter-md">
+            <p class="font-body text-body-sm text-on-surface/75 dark:text-ivory/75" data-i18n="eyebrow">
+              Treatment Rate And Cost Estimator
+            </p>
+
+            <!-- COMPONENT: typography-display -->
+            <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-xl" data-i18n="hero_headline" class="font-display text-display-xl-mobile md:text-display-xl text-on-surface dark:text-ivory text-balance">Healthcare costs should never be a surprise.</h1>
+
+            <!-- COMPONENT: typography-body -->
+            <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-lg" data-i18n="hero_body" class="font-body text-body-lg text-on-surface/80 dark:text-ivory/80 max-w-prose text-pretty">Understand treatment costs before visiting a hospital. Discover the right specialist, compare indicative hospital expenses and make informed healthcare decisions with TRACE.</p>
+
+            <!-- Single Primary Electric Blue CTA (No decorative arrow) -->
+            <div class="pt-gutter-sm">
+              <!-- COMPONENT: button-primary -->
+              <a href="#estimator" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center rounded-DEFAULT bg-secondary text-on-secondary hover:bg-secondary/90 dark:bg-accent dark:text-midnight-navy dark:hover:bg-accent/90 px-gutter-xl py-gutter-md font-label text-label-lg transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-accent">
+                <span data-design-text-token="label-lg" data-i18n="cta_primary">Estimate treatment cost</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Right Column: Featured Medical Cost Estimator Product Interface -->
+          <div id="estimator" class="lg:col-span-6">
+            <!-- COMPONENT: card-elevated -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" aria-label="Medical cost estimator preview" class="w-full rounded-xl bg-surface-inverse text-on-surface-inverse border border-on-primary/15 dark:bg-surface-dark-elevated dark:text-ivory dark:border-ivory/15 p-gutter-lg md:p-gutter-xl shadow-[0_20px_44px_-12px_rgba(16,36,58,0.18)] dark:shadow-[0_20px_48px_-12px_rgba(0,0,0,0.45)] transition-colors duration-surface-enter ease-surface-enter">
+              <!-- Procedure Header -->
+              <header class="flex flex-wrap items-baseline justify-between gap-gutter-sm pb-gutter-lg border-b border-on-primary/15 dark:border-ivory/15">
+                <div class="flex flex-col gap-gutter-xs">
+                  <span class="font-body text-body-sm text-on-surface-inverse/75 dark:text-ivory/75" data-i18n="procedure_label">Procedure</span>
+                  <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface-inverse dark:text-ivory" data-i18n="sample_procedure">Total Knee Replacement</h2>
+                </div>
+                <span class="font-body text-body-sm text-on-surface-inverse/75 dark:text-ivory/75" data-i18n="sample_tag">Sample estimate</span>
+              </header>
+
+              <!-- Interactive Location & Room Category Selectors -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md py-gutter-lg border-b border-on-primary/15 dark:border-ivory/15">
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="city-select" class="font-label text-label-sm text-on-surface-inverse/75 dark:text-ivory/75" data-i18n="city_label">Location</label>
+                  <select id="city-select" class="w-full rounded-DEFAULT bg-primary border border-on-primary/25 text-on-surface-inverse dark:bg-midnight-navy dark:border-ivory/25 dark:text-ivory font-body text-body-md px-gutter-md py-gutter-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent transition-colors duration-state-change ease-state-change">
+                    <option value="indore" selected>Indore</option>
+                    <option value="bengaluru">Bengaluru</option>
+                    <option value="mumbai">Mumbai</option>
+                    <option value="delhi">Delhi NCR</option>
+                  </select>
+                </div>
+
+                <div class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-sm text-on-surface-inverse/75 dark:text-ivory/75" data-i18n="room_label">Room category</span>
+                  <div role="group" aria-label="Room category" class="grid grid-cols-3 rounded-DEFAULT border border-on-primary/25 dark:border-ivory/25 p-1 gap-1">
+                    <button type="button" data-ward="general" aria-pressed="false" class="ward-btn rounded-sm py-2 font-label text-label-sm text-on-surface-inverse/80 hover:text-on-surface-inverse dark:text-ivory/80 dark:hover:text-ivory transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">General</button>
+                    <button type="button" data-ward="sharing" aria-pressed="true" class="ward-btn rounded-sm py-2 font-label text-label-sm bg-accent text-on-accent transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">Twin Sharing</button>
+                    <button type="button" data-ward="private" aria-pressed="false" class="ward-btn rounded-sm py-2 font-label text-label-sm text-on-surface-inverse/80 hover:text-on-surface-inverse dark:text-ivory/80 dark:hover:text-ivory transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">Private</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Highlighted Estimated Treatment Expense -->
+              <div class="py-gutter-lg border-b border-on-primary/15 dark:border-ivory/15 flex flex-col gap-gutter-xs">
+                <span class="font-body text-body-sm text-on-surface-inverse/75 dark:text-ivory/75" data-i18n="estimated_range">Estimated treatment expense</span>
+                <p id="total-estimate" data-design-text-token="mono-lg" class="font-mono text-mono-lg md:text-headline-lg text-accent tabular-nums">
+                  ₹1,20,000 – ₹2,40,000
+                </p>
+              </div>
+
+              <!-- Itemized Breakdown (4 Line Items) -->
+              <div class="py-gutter-lg flex flex-col gap-gutter-sm border-b border-on-primary/15 dark:border-ivory/15">
+                <div class="flex items-center justify-between gap-gutter-md">
+                  <span class="font-body text-body-sm text-on-surface-inverse/85 dark:text-ivory/85" data-i18n="line_surgeon">Surgeon and operation theatre charges</span>
+                  <span id="break-surgeon" class="font-mono text-mono-md text-on-surface-inverse dark:text-ivory tabular-nums shrink-0">₹42,000 – ₹82,000</span>
+                </div>
+                <div class="flex items-center justify-between gap-gutter-md">
+                  <span class="font-body text-body-sm text-on-surface-inverse/85 dark:text-ivory/85" data-i18n="line_implant">Implant and consumables</span>
+                  <span id="break-implant" class="font-mono text-mono-md text-on-surface-inverse dark:text-ivory tabular-nums shrink-0">₹46,000 – ₹88,000</span>
+                </div>
+                <div class="flex items-center justify-between gap-gutter-md">
+                  <span class="font-body text-body-sm text-on-surface-inverse/85 dark:text-ivory/85" data-i18n="line_ward">Hospital stay and nursing</span>
+                  <span id="break-ward" class="font-mono text-mono-md text-on-surface-inverse dark:text-ivory tabular-nums shrink-0">₹22,000 – ₹48,000</span>
+                </div>
+                <div class="flex items-center justify-between gap-gutter-md">
+                  <span class="font-body text-body-sm text-on-surface-inverse/85 dark:text-ivory/85" data-i18n="line_physio">Physiotherapy and other associated expenses</span>
+                  <span id="break-physio" class="font-mono text-mono-md text-on-surface-inverse dark:text-ivory tabular-nums shrink-0">₹10,000 – ₹22,000</span>
+                </div>
+              </div>
+
+              <!-- Synthetic Data Disclaimer inside Product UI -->
+              <footer class="pt-gutter-md">
+                <p class="font-body text-body-sm text-on-surface-inverse/75 dark:text-ivory/75 text-pretty" data-i18n="synthetic_notice">
+                  Illustrative estimate based on synthetic sample data. Not a hospital quotation.
+                </p>
+              </footer>
+            </article>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Trust and Differentiation Strip -->
+      <section class="border-t border-primary/15 dark:border-ivory/15 transition-colors duration-surface-enter ease-surface-enter">
+        <div class="max-w-[1440px] mx-auto px-gutter-lg md:px-gutter-2xl py-gutter-2xl">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg lg:gap-gutter-xl items-start">
+            <div class="lg:col-span-5">
+              <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface dark:text-ivory text-balance" data-i18n="trust_headline">
+                Understand the cost. Compare your options. Check your hospital bill.
+              </h2>
+            </div>
+            <ul class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-gutter-lg">
+              <li class="border-t border-primary/20 dark:border-ivory/20 pt-gutter-md">
+                <p class="font-body text-body-md text-on-surface/85 dark:text-ivory/85 text-pretty" data-i18n="trust_1">
+                  No hospital registration required to explore estimates.
+                </p>
+              </li>
+              <li class="border-t border-primary/20 dark:border-ivory/20 pt-gutter-md">
+                <p class="font-body text-body-md text-on-surface/85 dark:text-ivory/85 text-pretty" data-i18n="trust_2">
+                  Indicative estimates based on reference rate schedules and sample data.
+                </p>
+              </li>
+              <li class="border-t border-primary/20 dark:border-ivory/20 pt-gutter-md">
+                <p class="font-body text-body-md text-on-surface/85 dark:text-ivory/85 text-pretty" data-i18n="trust_3">
+                  Bill Check helps review hospital quotations.
+                </p>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Core Capabilities (Editorial Separation, No Repetitive Cards) -->
+      <section id="capabilities" class="border-t border-primary/15 dark:border-ivory/15 transition-colors duration-surface-enter ease-surface-enter">
+        <div class="max-w-[1440px] mx-auto px-gutter-lg md:px-gutter-2xl py-gutter-2xl">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-xl md:gap-gutter-2xl">
+
+            <div class="flex flex-col gap-gutter-sm md:pr-gutter-lg md:border-r md:border-primary/15 dark:md:border-ivory/15">
+              <h2 class="font-headline text-headline-md text-on-surface dark:text-ivory" data-i18n="cap_1_title">Symptom Guidance</h2>
+              <p class="font-body text-body-md text-on-surface/80 dark:text-ivory/80 text-pretty" data-i18n="cap_1_body">
+                Describe symptoms in English or Hindi to discover an appropriate specialist and receive relevant guidance. Emergency warning signs must always prioritize urgent medical care.
+              </p>
+            </div>
+
+            <div class="flex flex-col gap-gutter-sm md:pr-gutter-lg md:border-r md:border-primary/15 dark:md:border-ivory/15">
+              <h2 class="font-headline text-headline-md text-on-surface dark:text-ivory" data-i18n="cap_2_title">Hospital Comparison</h2>
+              <p class="font-body text-body-md text-on-surface/80 dark:text-ivory/80 text-pretty" data-i18n="cap_2_body">
+                Compare indicative treatment expenses across sample public, trust and private facilities.
+              </p>
+            </div>
+
+            <div class="flex flex-col gap-gutter-sm">
+              <h2 class="font-headline text-headline-md text-on-surface dark:text-ivory" data-i18n="cap_3_title">Bill Check</h2>
+              <p class="font-body text-body-md text-on-surface/80 dark:text-ivory/80 text-pretty" data-i18n="cap_3_body">
+                Review hospital quotations and identify line items that may need clarification against available reference benchmarks.
+              </p>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-primary/15 dark:border-ivory/15 transition-colors duration-surface-enter ease-surface-enter">
+      <div class="max-w-[1440px] mx-auto px-gutter-lg md:px-gutter-2xl py-gutter-xl flex flex-col gap-gutter-lg">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-gutter-md">
+          <div class="flex flex-wrap items-baseline gap-gutter-md">
+            <span class="font-display text-headline-md text-on-surface dark:text-ivory">TRACE</span>
+            <span class="font-body text-body-sm text-on-surface/75 dark:text-ivory/75">Treatment Rate And Cost Estimator</span>
+            <span class="font-body text-body-sm text-on-surface/75 dark:text-ivory/75">Know the cost before you go.</span>
+          </div>
+          <nav aria-label="Footer" class="flex items-center gap-gutter-lg">
+            <a href="#privacy" class="font-label text-label-sm text-on-surface/75 hover:text-on-surface dark:text-ivory/75 dark:hover:text-ivory focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary dark:focus-visible:outline-accent rounded-sm">Privacy</a>
+            <a href="#terms" class="font-label text-label-sm text-on-surface/75 hover:text-on-surface dark:text-ivory/75 dark:hover:text-ivory focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary dark:focus-visible:outline-accent rounded-sm">Terms</a>
+            <a href="#disclaimer" class="font-label text-label-sm text-on-surface/75 hover:text-on-surface dark:text-ivory/75 dark:hover:text-ivory focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary dark:focus-visible:outline-accent rounded-sm">Disclaimer</a>
+          </nav>
+        </div>
+
+        <p id="disclaimer" class="font-body text-body-sm text-on-surface/75 dark:text-ivory/75 max-w-3xl text-pretty" data-i18n="footer_disclaimer">
+          Disclaimer: TRACE provides indicative cost estimates based on reference rate schedules and synthetic sample data, and does not replace professional medical advice or official hospital quotations.
+        </p>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      var estimates = {
+        indore: {
+          general: { total: '₹95,000 – ₹1,75,000', surgeon: '₹32,000 – ₹60,000', implant: '₹42,000 – ₹72,000', ward: '₹13,000 – ₹27,000', physio: '₹8,000 – ₹16,000' },
+          sharing: { total: '₹1,20,000 – ₹2,40,000', surgeon: '₹42,000 – ₹82,000', implant: '₹46,000 – ₹88,000', ward: '₹22,000 – ₹48,000', physio: '₹10,000 – ₹22,000' },
+          private: { total: '₹1,65,000 – ₹2,95,000', surgeon: '₹56,000 – ₹98,000', implant: '₹54,000 – ₹98,000', ward: '₹40,000 – ₹72,000', physio: '₹15,000 – ₹27,000' }
+        },
+        bengaluru: {
+          general: { total: '₹1,35,000 – ₹2,05,000', surgeon: '₹48,000 – ₹72,000', implant: '₹52,000 – ₹82,000', ward: '₹23,000 – ₹33,000', physio: '₹12,000 – ₹18,000' },
+          sharing: { total: '₹1,75,000 – ₹2,65,000', surgeon: '₹64,000 – ₹96,000', implant: '₹58,000 – ₹92,000', ward: '₹38,000 – ₹55,000', physio: '₹15,000 – ₹22,000' },
+          private: { total: '₹2,25,000 – ₹3,35,000', surgeon: '₹82,000 – ₹1,18,000', implant: '₹66,000 – ₹1,04,000', ward: '₹58,000 – ₹85,000', physio: '₹19,000 – ₹28,000' }
+        },
+        mumbai: {
+          general: { total: '₹1,50,000 – ₹2,25,000', surgeon: '₹54,000 – ₹80,000', implant: '₹56,000 – ₹86,000', ward: '₹26,000 – ₹39,000', physio: '₹14,000 – ₹20,000' },
+          sharing: { total: '₹1,95,000 – ₹2,95,000', surgeon: '₹72,000 – ₹1,08,000', implant: '₹64,000 – ₹98,000', ward: '₹42,000 – ₹64,000', physio: '₹17,000 – ₹25,000' },
+          private: { total: '₹2,55,000 – ₹3,75,000', surgeon: '₹92,000 – ₹1,32,000', implant: '₹72,000 – ₹1,12,000', ward: '₹68,000 – ₹99,000', physio: '₹23,000 – ₹32,000' }
+        },
+        delhi: {
+          general: { total: '₹1,40,000 – ₹2,15,000', surgeon: '₹50,000 – ₹76,000', implant: '₹54,000 – ₹84,000', ward: '₹24,000 – ₹36,000', physio: '₹12,000 – ₹19,000' },
+          sharing: { total: '₹1,85,000 – ₹2,80,000', surgeon: '₹68,000 – ₹1,02,000', implant: '₹60,000 – ₹94,000', ward: '₹40,000 – ₹60,000', physio: '₹17,000 – ₹24,000' },
+          private: { total: '₹2,40,000 – ₹3,55,000', surgeon: '₹86,000 – ₹1,24,000', implant: '₹68,000 – ₹1,08,000', ward: '₹64,000 – ₹93,000', physio: '₹22,000 – ₹30,000' }
+        }
+      };
+
+      var currentCity = 'indore';
+      var currentWard = 'sharing';
+
+      var citySelect = document.getElementById('city-select');
+      var wardButtons = document.querySelectorAll('.ward-btn');
+      var totalEl = document.getElementById('total-estimate');
+      var surgeonEl = document.getElementById('break-surgeon');
+      var implantEl = document.getElementById('break-implant');
+      var wardEl = document.getElementById('break-ward');
+      var physioEl = document.getElementById('break-physio');
+
+      function updateEstimate() {
+        var data = estimates[currentCity][currentWard];
+        totalEl.textContent = data.total;
+        surgeonEl.textContent = data.surgeon;
+        implantEl.textContent = data.implant;
+        wardEl.textContent = data.ward;
+        physioEl.textContent = data.physio;
+      }
+
+      if (citySelect) {
+        citySelect.addEventListener('change', function (e) {
+          currentCity = e.target.value;
+          updateEstimate();
+        });
+      }
+
+      wardButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          currentWard = btn.getAttribute('data-ward');
+          wardButtons.forEach(function (b) {
+            var active = b === btn;
+            b.setAttribute('aria-pressed', active ? 'true' : 'false');
+            if (active) {
+              b.classList.add('bg-accent', 'text-on-accent');
+              b.classList.remove('text-on-surface-inverse/80');
+            } else {
+              b.classList.remove('bg-accent', 'text-on-accent');
+              b.classList.add('text-on-surface-inverse/80');
+            }
+          });
+          updateEstimate();
+        });
+      });
+
+      var translations = {
+        en: {
+          tagline: 'Know the cost before you go.',
+          nav_estimator: 'Cost Estimator',
+          nav_hospitals: 'Hospital Comparison',
+          nav_billcheck: 'Bill Check',
+          sign_in: 'Sign in',
+          eyebrow: 'Treatment Rate And Cost Estimator',
+          hero_headline: 'Healthcare costs should never be a surprise.',
+          hero_body: 'Understand treatment costs before visiting a hospital. Discover the right specialist, compare indicative hospital expenses and make informed healthcare decisions with TRACE.',
+          cta_primary: 'Estimate treatment cost',
+          procedure_label: 'Procedure',
+          sample_procedure: 'Total Knee Replacement',
+          sample_tag: 'Sample estimate',
+          city_label: 'Location',
+          room_label: 'Room category',
+          estimated_range: 'Estimated treatment expense',
+          line_surgeon: 'Surgeon and operation theatre charges',
+          line_implant: 'Implant and consumables',
+          line_ward: 'Hospital stay and nursing',
+          line_physio: 'Physiotherapy and other associated expenses',
+          synthetic_notice: 'Illustrative estimate based on synthetic sample data. Not a hospital quotation.',
+          trust_headline: 'Understand the cost. Compare your options. Check your hospital bill.',
+          trust_1: 'No hospital registration required to explore estimates.',
+          trust_2: 'Indicative estimates based on reference rate schedules and sample data.',
+          trust_3: 'Bill Check helps review hospital quotations.',
+          cap_1_title: 'Symptom Guidance',
+          cap_1_body: 'Describe symptoms in English or Hindi to discover an appropriate specialist and receive relevant guidance. Emergency warning signs must always prioritize urgent medical care.',
+          cap_2_title: 'Hospital Comparison',
+          cap_2_body: 'Compare indicative treatment expenses across sample public, trust and private facilities.',
+          cap_3_title: 'Bill Check',
+          cap_3_body: 'Review hospital quotations and identify line items that may need clarification against available reference benchmarks.',
+          footer_disclaimer: 'Disclaimer: TRACE provides indicative cost estimates based on reference rate schedules and synthetic sample data, and does not replace professional medical advice or official hospital quotations.'
+        },
+        hi: {
+          tagline: 'जाने से पहले खर्च जानें।',
+          nav_estimator: 'खर्च अनुमानक',
+          nav_hospitals: 'अस्पताल तुलना',
+          nav_billcheck: 'बिल जांच',
+          sign_in: 'साइन इन',
+          eyebrow: 'उपचार दर और लागत अनुमानक',
+          hero_headline: 'इलाज का खर्च कभी अचानक चौंकाने वाला नहीं होना चाहिए।',
+          hero_body: 'अस्पताल जाने से पहले इलाज का खर्च समझें। सही विशेषज्ञ खोजें, सांकेतिक अस्पताल खर्च की तुलना करें और TRACE के साथ सोच-समझकर निर्णय लें।',
+          cta_primary: 'इलाज का खर्च जानें',
+          procedure_label: 'प्रक्रिया',
+          sample_procedure: 'टोटल नी रिप्लेसमेंट',
+          sample_tag: 'नमूना अनुमान',
+          city_label: 'स्थान',
+          room_label: 'कमरे की श्रेणी',
+          estimated_range: 'अनुमानित उपचार खर्च',
+          line_surgeon: 'सर्जन और ऑपरेशन थिएटर शुल्क',
+          line_implant: 'इम्प्लांट और उपभोग्य सामग्री',
+          line_ward: 'अस्पताल में ठहराव और नर्सिंग',
+          line_physio: 'फिजियोथेरेपी और अन्य संबंधित खर्च',
+          synthetic_notice: 'सिंथेटिक नमूना डेटा पर आधारित सांकेतिक अनुमान। यह अस्पताल का कोटेशन नहीं है।',
+          trust_headline: 'खर्च समझें। विकल्पों की तुलना करें। अपने अस्पताल बिल की जांच करें।',
+          trust_1: 'अनुमान देखने के लिए किसी अस्पताल पंजीकरण की आवश्यकता नहीं है।',
+          trust_2: 'संदर्भ दर अनुसूचियों और नमूना डेटा पर आधारित सांकेतिक अनुमान।',
+          trust_3: 'बिल जांच अस्पताल के कोटेशन की समीक्षा करने में मदद करती है।',
+          cap_1_title: 'लक्षण मार्गदर्शन',
+          cap_1_body: 'सही विशेषज्ञ खोजने और प्रासंगिक मार्गदर्शन पाने के लिए अंग्रेजी या हिंदी में लक्षण बताएं। आपातकालीन चेतावनी संकेतों में हमेशा तुरंत चिकित्सा सहायता को प्राथमिकता दें।',
+          cap_2_title: 'अस्पताल तुलना',
+          cap_2_body: 'सरकारी, ट्रस्ट और निजी अस्पतालों के नमूना विकल्पों में सांकेतिक उपचार खर्च की तुलना करें।',
+          cap_3_title: 'बिल जांच',
+          cap_3_body: 'अस्पताल के कोटेशन की समीक्षा करें और उपलब्ध संदर्भ मानकों के आधार पर स्पष्टीकरण योग्य मदों की पहचान करें।',
+          footer_disclaimer: 'अस्वीकरण: TRACE संदर्भ दर अनुसूचियों और सिंथेटिक नमूना डेटा पर आधारित सांकेतिक खर्च अनुमान प्रदान करता है, और यह पेशेवर चिकित्सा सलाह या आधिकारिक अस्पताल कोटेशन का विकल्प नहीं है।'
+        }
+      };
+
+      var langEn = document.getElementById('lang-en');
+      var langHi = document.getElementById('lang-hi');
+      var themeToggle = document.getElementById('theme-toggle');
+
+      function updateThemeButton() {
+        if (!themeToggle) return;
+        var isDark = document.documentElement.classList.contains('dark');
+        var lang = document.documentElement.lang === 'hi' ? 'hi' : 'en';
+        themeToggle.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+        if (lang === 'hi') {
+          themeToggle.setAttribute('aria-label', isDark ? 'लाइट मोड पर स्विच करें' : 'डार्क मोड पर स्विच करें');
+        } else {
+          themeToggle.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+        }
+      }
+
+      function setLang(lang) {
+        var dict = translations[lang];
+        document.documentElement.lang = lang;
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+          var key = el.getAttribute('data-i18n');
+          if (dict[key]) {
+            el.textContent = dict[key];
+          }
+        });
+        [langEn, langHi].forEach(function (btn) {
+          var isSelected = btn.getAttribute('data-lang') === lang;
+          btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+          if (isSelected) {
+            btn.classList.add('bg-primary', 'text-on-primary', 'dark:bg-ivory', 'dark:text-midnight-navy');
+            btn.classList.remove('text-on-surface/75', 'dark:text-ivory/75');
+          } else {
+            btn.classList.remove('bg-primary', 'text-on-primary', 'dark:bg-ivory', 'dark:text-midnight-navy');
+            btn.classList.add('text-on-surface/75', 'dark:text-ivory/75');
+          }
+        });
+        updateThemeButton();
+      }
+
+      if (langEn && langHi) {
+        langEn.addEventListener('click', function () { setLang('en'); });
+        langHi.addEventListener('click', function () { setLang('hi'); });
+      }
+
+      if (themeToggle) {
+        updateThemeButton();
+        themeToggle.addEventListener('click', function () {
+          var isDark = document.documentElement.classList.toggle('dark');
+          try {
+            localStorage.setItem('trace-theme', isDark ? 'dark' : 'light');
+          } catch (e) {}
+          updateThemeButton();
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>
