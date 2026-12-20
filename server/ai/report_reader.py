@@ -322,8 +322,8 @@ def summarize_report(text: str) -> dict:
     if crit_count:
         crit_en = ", ".join(v["name"].split(" (")[0] for v in critical_items)
         crit_hi = ", ".join(v["name_hi"].split(" (")[0] for v in critical_items)
-        summary = f"Urgent: {crit_en} {'is' if crit_count == 1 else 'are'} in a very high or very low range—please seek prompt medical attention. " + summary
-        summary_hi = f"तुरंत ध्यान दें: {crit_hi} का स्तर बहुत कम या बहुत ज़्यादा है—कृपया जल्द से जल्द डॉक्टर से मिलें। " + summary_hi
+        summary = f"Urgent: {crit_en} {'is' if crit_count == 1 else 'are'} in a very high or very low range. Please seek prompt medical attention. " + summary
+        summary_hi = f"तुरंत ध्यान दें: {crit_hi} का स्तर बहुत कम या बहुत ज़्यादा है। कृपया जल्द से जल्द डॉक्टर से मिलें। " + summary_hi
     summary += " Reference ranges differ by lab, age and sex."
     summary_hi += " संदर्भ रेंज लैब, उम्र और लिंग के अनुसार बदल सकती हैं।"
 
