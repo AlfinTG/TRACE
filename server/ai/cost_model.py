@@ -155,7 +155,9 @@ def train(seed: int = 42, reps: int = 10) -> dict:
     g_preds = g_pipe.predict(frame.iloc[g_test_idx][FEATURES])
     g_actual = frame.iloc[g_test_idx]["total_cost"].to_numpy(dtype=float)
     group_cv_mae = float(mean_absolute_error(g_actual, g_preds))
+    group_cv_rmse = float(np.sqrt(np.mean((g_actual - g_preds) ** 2)))
     group_cv_r2 = float(r2_score(g_actual, g_preds))
+    group_cv_mape = float(np.mean(np.abs((g_actual - g_preds) / g_preds)) * 100)
 
     train_df, test_df = train_test_split(frame, test_size=0.2, random_state=seed)
     x_train, y_train = train_df[FEATURES], train_df["total_cost"].to_numpy(dtype=float)
@@ -171,8 +173,8 @@ def train(seed: int = 42, reps: int = 10) -> dict:
     preds = pipeline.predict(x_test)
 
     rel = (y_test - preds) / preds
-    q_low = float(np.quantile(rel, 0.05))
-    q_high = float(np.quantile(rel, 0.95))
+    q_low = float(np.quantile(rel, 0.10))
+    q_high = float(np.quantile(rel, 0.90))
     mae = float(mean_absolute_error(y_test, preds))
     rmse = float(np.sqrt(np.mean((y_test - preds) ** 2)))
     r2 = float(r2_score(y_test, preds))
@@ -196,10 +198,13 @@ def train(seed: int = 42, reps: int = 10) -> dict:
         "r2": round(r2, 4),
         "mape_percent": round(mape, 2),
         "group_cv_mae": round(group_cv_mae, 2),
+        "group_cv_rmse": round(group_cv_rmse, 2),
         "group_cv_r2": round(group_cv_r2, 4),
+        "group_cv_mape_percent": round(group_cv_mape, 2),
         "range_low_q": round(q_low, 4),
         "range_high_q": round(q_high, 4),
-        "range_method": "Low and high bounds apply the 5th and 95th percentile of the model's test error (actual minus predicted, divided by predicted) to the predicted total. This is an 90 percent error band on synthetic data, not a guarantee for real bills.",
+        "range_method": "Low and high bounds apply the 10th and 90th percentile of the model's test error (actual minus predicted, divided by predicted) to the predicted total. This is an 80 percent error band on synthetic data, not a guarantee for real bills.",
+        "held_out": True,
         "per_treatment_mae": per_treatment_mae,
         "seed": seed,
         "noise_sigma": NOISE_SIGMA,
@@ -233,6 +238,32 @@ def metrics() -> dict:
 
 def _round10(value: float) -> int:
     return int(round(value / 10.0) * 10)
+
+
+def _groups_from_items(items: list[dict], mid: int) -> list[dict]:
+    group_map = {
+        "hospital charges": ["room", "procedure"],
+        "doctor fees": ["consultation", "follow_up"],
+        "diagnostics": ["diagnostics"],
+        "medicines and consumables": ["medicines"],
+    }
+    group_hi = {
+        "hospital charges": "अस्पताल शुल्क",
+        "doctor fees": "डॉक्टर फीस",
+        "diagnostics": "जांच",
+        "medicines and consumables": "दवाइयाँ और उपभोग्य",
+    }
+    item_by_key = {it["key"]: it for it in items}
+    groups = []
+    for name, keys in group_map.items():
+        amount = sum(item_by_key[k]["mid"] for k in keys if k in item_by_key)
+        if amount > 0:
+            groups.append({"name": name, "name_hi": group_hi[name], "amount": amount})
+    if groups:
+        diff = mid - sum(g["amount"] for g in groups)
+        largest = max(groups, key=lambda g: g["amount"])
+        largest["amount"] += diff
+    return groups
 
 
 # ---------------------------------------------------------------------------
@@ -339,6 +370,7 @@ def estimate_cost(treatment_id: str, city: str, hospital_type: str, room_class: 
         "confidence_note": f"{confidence_label_hi.capitalize()}: the range is {round((high - low) / mid * 100)} percent of the mid estimate.",
         "confidence_note_hi": f"{confidence_label_hi} भरोसा: अनुमान के मध्य से रेंज {round((high - low) / mid * 100)} प्रतिशत है।",
         "items": items,
+        "groups": _groups_from_items(items, mid),
         "anchor_short": treatment["anchor_short"],
         "anchor_detail": treatment["anchor_detail"],
         "public_anchor": treatment["public_anchor"],
