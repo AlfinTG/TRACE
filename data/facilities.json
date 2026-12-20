@@ -183,6 +183,937 @@
           "fee": 400
         }
       ]
+    },
+    {
+      "name": "Apollo Hospitals Indore",
+      "kind": "hospital",
+      "city": "Indore",
+      "area": "Vijay Nagar",
+      "address": "Scheme 74-C, Vijay Nagar, Indore, Madhya Pradesh 452010 (sample listing)",
+      "lat": 22.7533,
+      "lon": 75.8937,
+      "type": "private",
+      "price_band": "premium",
+      "price_index": 1.12,
+      "emergency": true,
+      "specialties": [
+        "general_medicine",
+        "cardiology",
+        "orthopedics",
+        "neurology",
+        "gastroenterology",
+        "pulmonology",
+        "gynecology",
+        "pediatrics",
+        "ent",
+        "dermatology",
+        "psychiatry"
+      ],
+      "services": [
+        "emergency",
+        "icu",
+        "ambulance",
+        "blood_bank",
+        "dialysis",
+        "imaging",
+        "pharmacy",
+        "lab",
+        "day_care",
+        "maternity",
+        "nicu",
+        "physiotherapy",
+        "cath_lab",
+        "vaccination"
+      ],
+      "description": "Private multi-specialty hospital in Vijay Nagar. Premium sample price band.",
+      "doctors": [
+        {
+          "role": "Interventional Cardiologist (sample profile)",
+          "specialty": "cardiology",
+          "availability": "Mon to Sat, 10:00 to 16:00 (sample)",
+          "fee": 900
+        },
+        {
+          "role": "Joint Replacement Surgeon (sample profile)",
+          "specialty": "orthopedics",
+          "availability": "Mon, Wed, Fri, 11:00 to 15:00 (sample)",
+          "fee": 1000
+        },
+        {
+          "role": "Neurologist (sample profile)",
+          "specialty": "neurology",
+          "availability": "Tue, Thu, Sat, 11:00 to 15:00 (sample)",
+          "fee": 900
+        }
+      ]
+    },
+    {
+      "name": "Bombay Hospital Indore",
+      "kind": "hospital",
+      "city": "Indore",
+      "area": "Vijay Nagar",
+      "address": "Ring Road, Scheme 94, Vijay Nagar, Indore, Madhya Pradesh 452010 (sample listing)",
+      "lat": 22.7561,
+      "lon": 75.889,
+      "type": "private",
+      "price_band": "premium",
+      "price_index": 1.1,
+      "emergency": true,
+      "specialties": [
+        "general_medicine",
+        "cardiology",
+        "orthopedics",
+        "neurology",
+        "gastroenterology",
+        "pulmonology",
+        "gynecology",
+        "pediatrics",
+        "ent",
+        "psychiatry"
+      ],
+      "services": [
+        "emergency",
+        "icu",
+        "ambulance",
+        "blood_bank",
+        "dialysis",
+        "imaging",
+        "pharmacy",
+        "lab",
+        "day_care",
+        "maternity",
+        "physiotherapy",
+        "cath_lab"
+      ],
+      "description": "Private hospital on Ring Road, Vijay Nagar. Premium sample price band.",
+      "doctors": [
+        {
+          "role": "Cardiologist (sample profile)",
+          "specialty": "cardiology",
+          "availability": "Mon to Sat, 10:00 to 15:00 (sample)",
+          "fee": 850
+        },
+        {
+          "role": "Gastroenterologist (sample profile)",
+          "specialty": "gastroenterology",
+          "availability": "Mon, Wed, Fri, 10:00 to 14:00 (sample)",
+          "fee": 800
+        },
+        {
+          "role": "Psychiatrist (sample profile)",
+          "specialty": "psychiatry",
+          "availability": "Tue, Thu, 11:00 to 16:00 (sample)",
+          "fee": 900
+        }
+      ]
+    },
+    {
+      "name": "Greater Kailash Hospital (GK Hospital)",
+      "kind": "hospital",
+      "city": "Indore",
+      "area": "Vijay Nagar",
+      "address": "Scheme 54, Vijay Nagar, Indore, Madhya Pradesh 452010 (sample listing)",
+      "lat": 22.7488,
+      "lon": 75.8916,
+      "type": "private",
+      "price_band": "standard",
+      "price_index": 1.0,
+      "emergency": true,
+      "specialties": [
+        "general_medicine",
+        "cardiology",
+        "orthopedics",
+        "gynecology",
+        "pediatrics",
+        "ent",
+        "pulmonology",
+        "gastroenterology",
+        "dermatology"
+      ],
+      "services": [
+        "emergency",
+        "icu",
+        "ambulance",
+        "dialysis",
+        "imaging",
+        "pharmacy",
+        "lab",
+        "day_care",
+        "maternity",
+        "nicu"
+      ],
+      "description": "Private hospital in Scheme 54. Standard sample price band.",
+      "doctors": [
+        {
+          "role": "General Physician (sample profile)",
+          "specialty": "general_medicine",
+          "availability": "Mon to Sat, 10:00 to 14:00 (sample)",
+          "fee": 600
+        },
+        {
+          "role": "Gynecologist (sample profile)",
+          "specialty": "gynecology",
+          "availability": "Mon to Sat, 10:00 to 13:00 (sample)",
+          "fee": 650
+        },
+        {
+          "role": "Pediatrician (sample profile)",
+          "specialty": "pediatrics",
+          "availability": "Mon to Sat, 11:00 to 15:00 (sample)",
+          "fee": 600
+        }
+      ]
+    },
+    {
+      "name": "CHL Hospital (Centre for Advanced Medicine)",
+      "kind": "hospital",
+      "city": "Indore",
+      "area": "Vijay Nagar",
+      "address": "Scheme 54, Vijay Nagar, Indore, Madhya Pradesh 452010 (sample listing)",
+      "lat": 22.7505,
+      "lon": 75.8928,
+      "type": "private",
+      "price_band": "standard",
+      "price_index": 1.03,
+      "emergency": true,
+      "specialties": [
+        "general_medicine",
+        "cardiology",
+        "orthopedics",
+        "neurology",
+        "gastroenterology",
+        "pulmonology",
+        "gynecology",
+        "pediatrics",
+        "ent",
+        "psychiatry"
+      ],
+      "services": [
+        "emergency",
+        "icu",
+        "ambulance",
+        "blood_bank",
+        "dialysis",
+        "imaging",
+        "pharmacy",
+        "lab",
+        "day_care",
+        "maternity",
+        "cath_lab",
+        "physiotherapy"
+      ],
+      "description": "Private hospital in Scheme 54 with a cardiac programme. Standard sample price band.",
+      "doctors": [
+        {
+          "role": "Cardiologist (sample profile)",
+          "specialty": "cardiology",
+          "availability": "Mon to Sat, 10:00 to 15:00 (sample)",
+          "fee": 700
+        },
+        {
+          "role": "Orthopedic Consultant (sample profile)",
+          "specialty": "orthopedics",
+          "availability": "Mon, Wed, Fri, 10:00 to 14:00 (sample)",
+          "fee": 700
+        },
+        {
+          "role": "ENT Surgeon (sample profile)",
+          "specialty": "ent",
+          "availability": "Tue, Thu, Sat, 10:00 to 13:00 (sample)",
+          "fee": 650
+        }
+      ]
+    },
+    {
+      "name": "Bhandari Hospital & Research Centre",
+      "kind": "hospital",
+      "city": "Indore",
+      "area": "Vijay Nagar",
+      "address": "Scheme 54, Vijay Nagar, Indore, Madhya Pradesh 452010 (sample listing)",
+      "lat": 22.7465,
+      "lon": 75.8868,
+      "type": "private",
+      "price_band": "standard",
+      "price_index": 0.98,
+      "emergency": true,
+      "specialties": [
+        "general_medicine",
+        "orthopedics",
+        "gynecology",
+        "pediatrics",
+        "cardiology",
+        "ent",
+        "dermatology",
+        "pulmonology"
+      ],
+      "services": [
+        "emergency",
+        "icu",
+        "ambulance",
+        "dialysis",
+        "imaging",
+        "pharmacy",
+        "lab",
+        "day_care",
+        "maternity",
+        "nicu"
+      ],
+      "description": "Private hospital in Scheme 54. Standard sample price band.",
+      "doctors": [
+        {
+          "role": "General Physician (sample profile)",
+          "specialty": "general_medicine",
+          "availability": "Mon to Sat, 9:00 to 13:00 (sample)",
+          "fee": 550
+        },
+        {
+          "role": "Dermatologist (sample profile)",
+          "specialty": "dermatology",
+          "availability": "Mon, Wed, Fri, 11:00 to 15:00 (sample)",
+          "fee": 650
+        },
+        {
+          "role": "Pediatrician (sample profile)",
+          "specialty": "pediatrics",
+          "availability": "Mon to Sat, 10:00 to 14:00 (sample)",
+          "fee": 550
+        }
+      ]
+    },
+    {
+      "name": "Shalby Hospital Indore",
+      "kind": "hospital",
+      "city": "Indore",
+      "area": "Bicholi Mardana",
+      "address": "Bicholi Mardana, Indore, Madhya Pradesh 452016 (sample listing)",
+      "lat": 22.7352,
+      "lon": 75.8895,
+      "type": "private",
+      "price_band": "premium",
+      "price_index": 1.08,
+      "emergency": true,
+      "specialties": [
+        "general_medicine",
+        "orthopedics",
+        "cardiology",
+        "neurology",
+        "gastroenterology",
+        "pulmonology",
+        "gynecology",
+        "ent"
+      ],
+      "services": [
+        "emergency",
+        "icu",
+        "ambulance",
+        "dialysis",
+        "imaging",
+        "pharmacy",
+        "lab",
+        "day_care",
+        "physiotherapy",
+        "cath_lab"
+      ],
+      "description": "Private hospital known for joint replacement. Premium sample price band.",
+      "doctors": [
+        {
+          "role": "Joint Replacement Surgeon (sample profile)",
+          "specialty": "orthopedics",
+          "availability": "Mon to Sat, 10:00 to 15:00 (sample)",
+          "fee": 900
+        },
+        {
+          "role": "Physiotherapist (sample profile)",
+          "specialty": "orthopedics",
+          "availability": "Mon to Sat, 8:00 to 17:00 (sample)",
+          "fee": 500
+        },
+        {
+          "role": "Internal Medicine Consultant (sample profile)",
+          "specialty": "general_medicine",
+          "availability": "Mon to Sat, 10:00 to 14:00 (sample)",
+          "fee": 700
+        }
+      ]
+    },
+    {
+      "name": "Index Medical College Hospital & Research Centre",
+      "kind": "hospital",
+      "city": "Indore",
+      "area": "Mangalia",
+      "address": "Nemawar Road, Mangalia, Indore, Madhya Pradesh 452016 (sample listing)",
+      "lat": 22.6789,
+      "lon": 75.8662,
+      "type": "trust",
+      "price_band": "budget",
+      "price_index": 0.94,
+      "emergency": true,
+      "specialties": [
+        "general_medicine",
+        "orthopedics",
+        "cardiology",
+        "pediatrics",
+        "gynecology",
+        "neurology",
+        "ent",
+        "pulmonology"
+      ],
+      "services": [
+        "emergency",
+        "icu",
+        "ambulance",
+        "blood_bank",
+        "dialysis",
+        "imaging",
+        "pharmacy",
+        "lab",
+        "maternity",
+        "day_care"
+      ],
+      "description": "Teaching hospital on Nemawar Road. Budget sample price band.",
+      "doctors": [
+        {
+          "role": "General Physician (sample profile)",
+          "specialty": "general_medicine",
+          "availability": "Mon to Sat, 9:00 to 14:00 (sample)",
+          "fee": 300
+        },
+        {
+          "role": "Orthopedic Consultant (sample profile)",
+          "specialty": "orthopedics",
+          "availability": "Mon to Fri, 10:00 to 14:00 (sample)",
+          "fee": 350
+        },
+        {
+          "role": "Pediatrician (sample profile)",
+          "specialty": "pediatrics",
+          "availability": "Mon to Sat, 10:00 to 14:00 (sample)",
+          "fee": 300
+        }
+      ]
+    },
+    {
+      "name": "Chacha Nehru Bal Chikitsalaya",
+      "kind": "hospital",
+      "city": "Indore",
+      "area": "AB Road",
+      "address": "Near M.Y. Hospital, AB Road, Indore, Madhya Pradesh 452001 (sample listing)",
+      "lat": 22.7168,
+      "lon": 75.8548,
+      "type": "government",
+      "price_band": "budget",
+      "price_index": 0.95,
+      "emergency": true,
+      "specialties": [
+        "pediatrics",
+        "general_medicine",
+        "ent",
+        "dermatology",
+        "pulmonology"
+      ],
+      "services": [
+        "emergency",
+        "icu",
+        "ambulance",
+        "pharmacy",
+        "lab",
+        "imaging",
+        "vaccination",
+        "nicu"
+      ],
+      "description": "Public children's hospital near M.Y. Hospital. Sample listing for pediatric care.",
+      "doctors": [
+        {
+          "role": "Pediatrician (sample profile)",
+          "specialty": "pediatrics",
+          "availability": "Mon to Sat, 9:00 to 14:00 (sample)",
+          "fee": 50
+        },
+        {
+          "role": "Child ENT Consultant (sample profile)",
+          "specialty": "ent",
+          "availability": "Tue, Thu, 10:00 to 13:00 (sample)",
+          "fee": 100
+        }
+      ]
+    },
+    {
+      "name": "Sankara Eye Hospital Indore",
+      "kind": "eye_hospital",
+      "city": "Indore",
+      "area": "Vijay Nagar",
+      "address": "Vijay Nagar, Indore, Madhya Pradesh 452010 (sample listing)",
+      "lat": 22.7518,
+      "lon": 75.8958,
+      "type": "trust",
+      "price_band": "standard",
+      "price_index": 0.96,
+      "emergency": false,
+      "specialties": [
+        "ophthalmology"
+      ],
+      "services": [
+        "day_care",
+        "pharmacy",
+        "lab",
+        "imaging"
+      ],
+      "description": "Eye hospital in Vijay Nagar. Sample listing for cataract and eye care.",
+      "doctors": [
+        {
+          "role": "Cataract Surgeon (sample profile)",
+          "specialty": "ophthalmology",
+          "availability": "Mon to Sat, 9:00 to 14:00 (sample)",
+          "fee": 400
+        },
+        {
+          "role": "Retina Consultant (sample profile)",
+          "specialty": "ophthalmology",
+          "availability": "Tue, Thu, 10:00 to 14:00 (sample)",
+          "fee": 500
+        }
+      ]
+    },
+    {
+      "name": "Kaya Skin Clinic, Vijay Nagar",
+      "kind": "clinic",
+      "city": "Indore",
+      "area": "Vijay Nagar",
+      "address": "Vijay Nagar, Indore, Madhya Pradesh 452010 (sample listing)",
+      "lat": 22.753,
+      "lon": 75.8925,
+      "type": "private",
+      "price_band": "premium",
+      "price_index": 1.06,
+      "emergency": false,
+      "specialties": [
+        "dermatology"
+      ],
+      "services": [
+        "pharmacy",
+        "day_care"
+      ],
+      "description": "Skin and hair clinic in Vijay Nagar. Sample listing for dermatology.",
+      "doctors": [
+        {
+          "role": "Dermatologist (sample profile)",
+          "specialty": "dermatology",
+          "availability": "Mon to Sat, 10:00 to 18:00 (sample)",
+          "fee": 800
+        }
+      ]
+    },
+    {
+      "name": "Dr Lal PathLabs, Vijay Nagar",
+      "kind": "diagnostic_center",
+      "city": "Indore",
+      "area": "Vijay Nagar",
+      "address": "Vijay Nagar, Indore, Madhya Pradesh 452010 (sample listing)",
+      "lat": 22.751,
+      "lon": 75.8895,
+      "type": "private",
+      "price_band": "standard",
+      "price_index": 1.0,
+      "emergency": false,
+      "specialties": [
+        "general_medicine"
+      ],
+      "services": [
+        "lab",
+        "home_collection",
+        "day_care"
+      ],
+      "description": "Diagnostic lab in Vijay Nagar. Sample listing for blood tests and sample collection.",
+      "doctors": [
+        {
+          "role": "Pathologist (sample profile)",
+          "specialty": "general_medicine",
+          "availability": "Mon to Sat, 10:00 to 14:00 (sample)",
+          "fee": 300
+        }
+      ]
+    },
+    {
+      "name": "AIIMS Bhopal",
+      "kind": "hospital",
+      "city": "Bhopal",
+      "area": "Saket Nagar",
+      "address": "Saket Nagar, Bhopal, Madhya Pradesh 462020 (sample listing)",
+      "lat": 23.2072,
+      "lon": 77.459,
+      "type": "government",
+      "price_band": "budget",
+      "price_index": 0.95,
+      "emergency": true,
+      "specialties": [
+        "general_medicine",
+        "cardiology",
+        "orthopedics",
+        "neurology",
+        "gastroenterology",
+        "pulmonology",
+        "gynecology",
+        "pediatrics",
+        "ent",
+        "ophthalmology",
+        "dermatology",
+        "psychiatry"
+      ],
+      "services": [
+        "emergency",
+        "icu",
+        "ambulance",
+        "blood_bank",
+        "dialysis",
+        "imaging",
+        "pharmacy",
+        "lab",
+        "day_care",
+        "maternity",
+        "nicu",
+        "cath_lab"
+      ],
+      "description": "Public institute of national importance in Saket Nagar. Sample listing.",
+      "doctors": [
+        {
+          "role": "General Physician (sample profile)",
+          "specialty": "general_medicine",
+          "availability": "Mon to Sat, 9:00 to 14:00 (sample)",
+          "fee": 100
+        },
+        {
+          "role": "Cardiologist (sample profile)",
+          "specialty": "cardiology",
+          "availability": "Mon, Wed, Fri, 10:00 to 13:00 (sample)",
+          "fee": 200
+        },
+        {
+          "role": "Neurologist (sample profile)",
+          "specialty": "neurology",
+          "availability": "Tue, Thu, 10:00 to 13:00 (sample)",
+          "fee": 200
+        }
+      ]
+    },
+    {
+      "name": "Hamidia Hospital (Gandhi Medical College)",
+      "kind": "hospital",
+      "city": "Bhopal",
+      "area": "Royal Market",
+      "address": "Sultania Road, Royal Market, Bhopal, Madhya Pradesh 462001 (sample listing)",
+      "lat": 23.2599,
+      "lon": 77.3996,
+      "type": "government",
+      "price_band": "budget",
+      "price_index": 0.95,
+      "emergency": true,
+      "specialties": [
+        "general_medicine",
+        "cardiology",
+        "orthopedics",
+        "neurology",
+        "gastroenterology",
+        "pulmonology",
+        "gynecology",
+        "pediatrics",
+        "ent",
+        "ophthalmology"
+      ],
+      "services": [
+        "emergency",
+        "icu",
+        "ambulance",
+        "blood_bank",
+        "dialysis",
+        "imaging",
+        "pharmacy",
+        "lab",
+        "maternity",
+        "nicu"
+      ],
+      "description": "Large public teaching hospital near Royal Market. Sample listing.",
+      "doctors": [
+        {
+          "role": "General Physician (sample profile)",
+          "specialty": "general_medicine",
+          "availability": "Mon to Sat, 9:00 to 14:00 (sample)",
+          "fee": 50
+        },
+        {
+          "role": "Orthopedic Consultant (sample profile)",
+          "specialty": "orthopedics",
+          "availability": "Mon, Wed, Fri, 10:00 to 13:00 (sample)",
+          "fee": 100
+        },
+        {
+          "role": "Gynecologist (sample profile)",
+          "specialty": "gynecology",
+          "availability": "Tue, Thu, 10:00 to 13:00 (sample)",
+          "fee": 100
+        }
+      ]
+    },
+    {
+      "name": "Bansal Hospital Bhopal",
+      "kind": "hospital",
+      "city": "Bhopal",
+      "area": "Shahpura",
+      "address": "Shahpura, Bhopal, Madhya Pradesh 462039 (sample listing)",
+      "lat": 23.1815,
+      "lon": 77.435,
+      "type": "private",
+      "price_band": "premium",
+      "price_index": 1.1,
+      "emergency": true,
+      "specialties": [
+        "general_medicine",
+        "cardiology",
+        "orthopedics",
+        "neurology",
+        "gastroenterology",
+        "pulmonology",
+        "gynecology",
+        "pediatrics",
+        "ent",
+        "dermatology",
+        "psychiatry"
+      ],
+      "services": [
+        "emergency",
+        "icu",
+        "ambulance",
+        "blood_bank",
+        "dialysis",
+        "imaging",
+        "pharmacy",
+        "lab",
+        "day_care",
+        "maternity",
+        "nicu",
+        "cath_lab",
+        "physiotherapy"
+      ],
+      "description": "Private multi-specialty hospital in Shahpura. Premium sample price band.",
+      "doctors": [
+        {
+          "role": "Cardiologist (sample profile)",
+          "specialty": "cardiology",
+          "availability": "Mon to Sat, 10:00 to 15:00 (sample)",
+          "fee": 850
+        },
+        {
+          "role": "Orthopedic Surgeon (sample profile)",
+          "specialty": "orthopedics",
+          "availability": "Mon to Sat, 10:00 to 14:00 (sample)",
+          "fee": 850
+        },
+        {
+          "role": "Psychiatrist (sample profile)",
+          "specialty": "psychiatry",
+          "availability": "Tue, Thu, Sat, 11:00 to 15:00 (sample)",
+          "fee": 850
+        }
+      ]
+    },
+    {
+      "name": "Apollo Sage Hospital",
+      "kind": "hospital",
+      "city": "Bhopal",
+      "area": "JK Road",
+      "address": "JK Road, Bhopal, Madhya Pradesh 462042 (sample listing)",
+      "lat": 23.1875,
+      "lon": 77.4498,
+      "type": "private",
+      "price_band": "standard",
+      "price_index": 1.04,
+      "emergency": true,
+      "specialties": [
+        "general_medicine",
+        "orthopedics",
+        "cardiology",
+        "gynecology",
+        "pediatrics",
+        "ent",
+        "gastroenterology",
+        "pulmonology"
+      ],
+      "services": [
+        "emergency",
+        "icu",
+        "ambulance",
+        "dialysis",
+        "imaging",
+        "pharmacy",
+        "lab",
+        "day_care",
+        "maternity",
+        "nicu"
+      ],
+      "description": "Private hospital on JK Road. Standard sample price band.",
+      "doctors": [
+        {
+          "role": "General Physician (sample profile)",
+          "specialty": "general_medicine",
+          "availability": "Mon to Sat, 10:00 to 14:00 (sample)",
+          "fee": 650
+        },
+        {
+          "role": "Gynecologist (sample profile)",
+          "specialty": "gynecology",
+          "availability": "Mon to Sat, 10:00 to 14:00 (sample)",
+          "fee": 700
+        },
+        {
+          "role": "Orthopedic Consultant (sample profile)",
+          "specialty": "orthopedics",
+          "availability": "Mon, Wed, Fri, 11:00 to 15:00 (sample)",
+          "fee": 700
+        }
+      ]
+    },
+    {
+      "name": "Chirayu Medical College & Hospital",
+      "kind": "hospital",
+      "city": "Bhopal",
+      "area": "Bhopal Indore Highway",
+      "address": "Bhopal Indore Highway, Bhainsakhedi, Bhopal, Madhya Pradesh 462030 (sample listing)",
+      "lat": 23.142,
+      "lon": 77.412,
+      "type": "trust",
+      "price_band": "standard",
+      "price_index": 0.96,
+      "emergency": true,
+      "specialties": [
+        "general_medicine",
+        "orthopedics",
+        "cardiology",
+        "neurology",
+        "gynecology",
+        "pediatrics",
+        "ent",
+        "dermatology"
+      ],
+      "services": [
+        "emergency",
+        "icu",
+        "ambulance",
+        "blood_bank",
+        "dialysis",
+        "imaging",
+        "pharmacy",
+        "lab",
+        "maternity",
+        "day_care"
+      ],
+      "description": "Teaching hospital on the Bhopal Indore highway. Standard sample price band.",
+      "doctors": [
+        {
+          "role": "Orthopedic Consultant (sample profile)",
+          "specialty": "orthopedics",
+          "availability": "Mon to Sat, 10:00 to 14:00 (sample)",
+          "fee": 400
+        },
+        {
+          "role": "Pediatrician (sample profile)",
+          "specialty": "pediatrics",
+          "availability": "Mon to Sat, 10:00 to 14:00 (sample)",
+          "fee": 350
+        }
+      ]
+    },
+    {
+      "name": "People's Medical College Hospital",
+      "kind": "hospital",
+      "city": "Bhopal",
+      "area": "Bhanpur",
+      "address": "Bhanpur, Bhopal, Madhya Pradesh 462037 (sample listing)",
+      "lat": 23.2965,
+      "lon": 77.4475,
+      "type": "trust",
+      "price_band": "budget",
+      "price_index": 0.95,
+      "emergency": true,
+      "specialties": [
+        "general_medicine",
+        "orthopedics",
+        "cardiology",
+        "pulmonology",
+        "gastroenterology",
+        "gynecology",
+        "pediatrics",
+        "ent",
+        "ophthalmology"
+      ],
+      "services": [
+        "emergency",
+        "icu",
+        "ambulance",
+        "blood_bank",
+        "dialysis",
+        "imaging",
+        "pharmacy",
+        "lab",
+        "maternity",
+        "day_care"
+      ],
+      "description": "Trust teaching hospital in Bhanpur. Budget sample price band.",
+      "doctors": [
+        {
+          "role": "Pulmonologist (sample profile)",
+          "specialty": "pulmonology",
+          "availability": "Mon to Sat, 10:00 to 14:00 (sample)",
+          "fee": 350
+        },
+        {
+          "role": "General Physician (sample profile)",
+          "specialty": "general_medicine",
+          "availability": "Mon to Sat, 9:00 to 13:00 (sample)",
+          "fee": 300
+        }
+      ]
+    },
+    {
+      "name": "Sultania Zanana Hospital",
+      "kind": "hospital",
+      "city": "Bhopal",
+      "area": "Royal Market",
+      "address": "Sultania Road, Bhopal, Madhya Pradesh 462001 (sample listing)",
+      "lat": 23.2585,
+      "lon": 77.3975,
+      "type": "government",
+      "price_band": "budget",
+      "price_index": 0.95,
+      "emergency": true,
+      "specialties": [
+        "gynecology",
+        "pediatrics"
+      ],
+      "services": [
+        "emergency",
+        "ambulance",
+        "blood_bank",
+        "imaging",
+        "pharmacy",
+        "lab",
+        "maternity",
+        "nicu",
+        "day_care"
+      ],
+      "description": "Public women's hospital near Royal Market. Sample listing for maternity care.",
+      "doctors": [
+        {
+          "role": "Gynecologist (sample profile)",
+          "specialty": "gynecology",
+          "availability": "Mon to Sat, 9:00 to 14:00 (sample)",
+          "fee": 50
+        },
+        {
+          "role": "Pediatrician (sample profile)",
+          "specialty": "pediatrics",
+          "availability": "Mon to Sat, 9:00 to 13:00 (sample)",
+          "fee": 50
+        }
+      ]
     }
   ]
 }
