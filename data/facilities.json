@@ -1,0 +1,126 @@
+{
+  "note": "Facility names are real, publicly known names used as sample listings. Coordinates are approximate sample points. Specialties, services, price bands, price index, doctors and any prices are synthetic sample data, not claims about these institutions.",
+  "facilities": [
+    {
+      "name": "M.Y. Hospital (Maharaja Yeshwantrao Hospital)",
+      "kind": "hospital",
+      "city": "Indore",
+      "area": "AB Road",
+      "address": "Jail Road, near Rajwada, Indore, Madhya Pradesh 452001 (sample listing)",
+      "lat": 22.7166,
+      "lon": 75.8562,
+      "type": "government",
+      "price_band": "budget",
+      "price_index": 0.95,
+      "emergency": true,
+      "specialties": [
+        "general_medicine",
+        "cardiology",
+        "orthopedics",
+        "neurology",
+        "gastroenterology",
+        "pulmonology",
+        "gynecology",
+        "pediatrics",
+        "ent",
+        "ophthalmology",
+        "psychiatry"
+      ],
+      "services": [
+        "emergency",
+        "icu",
+        "ambulance",
+        "blood_bank",
+        "dialysis",
+        "imaging",
+        "pharmacy",
+        "lab",
+        "day_care",
+        "maternity",
+        "nicu"
+      ],
+      "description": "Large public teaching hospital on AB Road. Sample listing for a low-cost government option.",
+      "doctors": [
+        {
+          "role": "General Physician (sample profile)",
+          "specialty": "general_medicine",
+          "availability": "Mon to Sat, 9:00 to 14:00 (sample)",
+          "fee": 100
+        },
+        {
+          "role": "Orthopedic Consultant (sample profile)",
+          "specialty": "orthopedics",
+          "availability": "Mon, Wed, Fri, 10:00 to 13:00 (sample)",
+          "fee": 150
+        },
+        {
+          "role": "Cardiologist (sample profile)",
+          "specialty": "cardiology",
+          "availability": "Tue, Thu, 10:00 to 13:00 (sample)",
+          "fee": 200
+        }
+      ]
+    },
+    {
+      "name": "Choithram Hospital & Research Centre",
+      "kind": "hospital",
+      "city": "Indore",
+      "area": "Manik Bagh Road",
+      "address": "Manik Bagh Road, Indore, Madhya Pradesh 452014 (sample listing)",
+      "lat": 22.7178,
+      "lon": 75.8696,
+      "type": "trust",
+      "price_band": "standard",
+      "price_index": 0.97,
+      "emergency": true,
+      "specialties": [
+        "general_medicine",
+        "cardiology",
+        "orthopedics",
+        "neurology",
+        "gastroenterology",
+        "pulmonology",
+        "gynecology",
+        "pediatrics",
+        "ent",
+        "dermatology",
+        "psychiatry"
+      ],
+      "services": [
+        "emergency",
+        "icu",
+        "ambulance",
+        "blood_bank",
+        "dialysis",
+        "imaging",
+        "pharmacy",
+        "lab",
+        "day_care",
+        "maternity",
+        "nicu",
+        "physiotherapy"
+      ],
+      "description": "Trust hospital near Manik Bagh. Mid-priced option with a wide specialty mix.",
+      "doctors": [
+        {
+          "role": "Internal Medicine Consultant (sample profile)",
+          "specialty": "general_medicine",
+          "availability": "Mon to Sat, 10:00 to 14:00 (sample)",
+          "fee": 350
+        },
+        {
+          "role": "Pulmonologist (sample profile)",
+          "specialty": "pulmonology",
+          "availability": "Mon to Fri, 11:00 to 15:00 (sample)",
+          "fee": 450
+        },
+        {
+          "role": "Gynecologist (sample profile)",
+          "specialty": "gynecology",
+          "availability": "Mon to Sat, 10:00 to 13:00 (sample)",
+          "fee": 400
+        }
+      ]
+    }
+  ]
+}
