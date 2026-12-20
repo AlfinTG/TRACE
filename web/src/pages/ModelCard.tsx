@@ -38,16 +38,21 @@ type Card = {
     range_low_q: number;
     range_high_q: number;
     range_method: string;
+    group_cv_mae?: number;
+    group_cv_rmse?: number;
+    group_cv_r2?: number;
+    group_cv_mape_percent?: number;
+    held_out?: boolean;
     per_treatment_mae: Record<string, number>;
     test_data_note: string;
     trained_at: string;
   };
-  data: { note: string; disclosure: string; anchors: { id: string; title: string; publisher: string; year: number; url: string }[] };
+  data: { note: string; disclosure: string; dataset_hash?: string; anchors: { id: string; title: string; publisher: string; year: number; url: string }[] };
   disclaimer: string;
 };
 
 export default function ModelCard() {
-  const { t } = useI18n();
+  const { t, pick } = useI18n();
   const [card, setCard] = useState<Card | null>(null);
   const [error, setError] = useState(false);
 
@@ -178,6 +183,7 @@ export default function ModelCard() {
         <p className="hint">{t('featuresLabel')}: {cost.features.join(', ')}</p>
         <p className="hint">{t('rangeMethodLabel')}: {cost.range_method}</p>
         <p className="hint">{t('testDataNote')}: {cost.test_data_note}</p>
+        <p className="hint">{pick('Held-out group split (train on 80% of groups, test on the rest):', 'हेल्ड-आउट समूह विभाजन (80% समूहों पर प्रशिक्षण, बाकी पर परीक्षण):')} MAE {formatINR(cost.group_cv_mae ?? 0)}, RMSE {formatINR(cost.group_cv_rmse ?? 0)}, R² {(cost.group_cv_r2 ?? 0).toFixed(4)}, MAPE {formatPercent(cost.group_cv_mape_percent ?? 0, 2)}. {cost.held_out ? pick('Marked as held out.', 'हेल्ड-आउट के रूप में चिह्नित।') : ''}</p>
         <p className="hint">{t('trainedAt')}: {cost.trained_at}.</p>
 
         <h3 className="mc-sub">{t('perTreatmentMae')}</h3>
@@ -199,6 +205,16 @@ export default function ModelCard() {
             </tbody>
           </table>
         </div>
+      </section>
+
+      <section className="mc-section">
+        <h2 className="section-h">{pick('Limits', 'सीमाएँ')}</h2>
+        <ul className="anchor-list">
+          <li>{pick('Sample data only. All prices and reports are synthetic.', 'केवल नमूना डेटा। सभी दाम और रिपोर्ट सिंथेटिक हैं।')}</li>
+          <li>{pick('No insurance negotiation. Your insurer may pay less or more.', 'कोई बीमा बातचीत नहीं। आपका बीमा कम या ज़्यादा दे सकता है।')}</li>
+          <li>{pick('Not a quote. Estimates are indicative, not hospital quotes or bills.', 'कोटेशन नहीं। अनुमान संकेतात्मक हैं, अस्पताल का कोटेशन या बिल नहीं।')}</li>
+        </ul>
+        {card.data.dataset_hash ? <p className="hint">{pick('Dataset hash', 'डेटासेट हैश')}: {card.data.dataset_hash}</p> : null}
       </section>
 
       <section className="mc-section">
