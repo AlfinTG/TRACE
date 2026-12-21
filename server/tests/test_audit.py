@@ -6,6 +6,7 @@ from conftest import DEMO_ADMIN
 
 def test_audit_row_recorded_on_facility_update(client):
     assert client.post("/api/auth/login", json=DEMO_ADMIN).status_code == 200
+    # create a facility
     payload = {
         "name": "Audit Clinic",
         "kind": "clinic",
@@ -25,6 +26,7 @@ def test_audit_row_recorded_on_facility_update(client):
     fac = client.post("/api/admin/facilities", json=payload).json()["facility"]
     fid = fac["id"]
 
+    # update name
     client.put(f"/api/admin/facilities/{fid}", json={"name": "Audit Clinic Renamed"})
     audit = client.get("/api/admin/audit").json()
     assert audit["count"] >= 1
@@ -33,6 +35,7 @@ def test_audit_row_recorded_on_facility_update(client):
     assert row["new_value"] == "Audit Clinic Renamed"
     assert row["actor_email"] == DEMO_ADMIN["email"]
 
+    # cleanup
     client.delete(f"/api/admin/facilities/{fid}")
 
 
