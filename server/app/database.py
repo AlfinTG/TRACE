@@ -37,3 +37,23 @@ def init_db() -> None:
     from . import models  # noqa: F401  (register tables)
 
     Base.metadata.create_all(bind=engine)
+    # Lightweight migration for existing databases: add new columns if missing.
+    try:
+        from sqlalchemy import inspect, text
+        insp = inspect(engine)
+        with engine.begin() as conn:
+            if "audit_logs" in insp.get_table_names():
+                cols = {c["name"] for c in insp.get_columns("audit_logs")}
+                for col, ddl in (
+                    ("table_name", "VARCHAR(80) DEFAULT ''"),
+                    ("field", "VARCHAR(80) DEFAULT ''"),
+                    ("old_value", "TEXT DEFAULT ''"),
+                    ("new_value", "TEXT DEFAULT ''"),
+                ):
+                    if col not in cols:
+                        try:
+                            conn.execute(text(f"ALTER TABLE audit_logs ADD COLUMN {col} {ddl}"))
+                        except Exception:
+                            pass
+    except Exception:
+        pass
