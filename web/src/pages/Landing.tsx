@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Footer from '../components/Footer';
+import { TraceLogo } from '../components/Shell';
 import { api } from '../lib/api';
 import { formatINR } from '../lib/logic';
 import { useAuth } from '../state';
@@ -193,7 +194,7 @@ export default function Landing() {
       <div className="lp-nav-wrap">
         <nav className={`lp-nav ${scrolled ? 'lp-nav-scrolled' : ''}`} aria-label="Primary navigation">
           <a href="#top" className="lp-brand">
-            <span className="lp-brand-mark" aria-hidden="true">T</span>
+            <TraceLogo size={32} />
             <span>TRACE</span>
           </a>
 
