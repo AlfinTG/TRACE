@@ -29,3 +29,11 @@ def summarize(payload: ReportIn):
         return ai.summarize_report(payload.text)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
+
+
+@router.post("/read")
+def read_report(payload: ReportIn):
+    try:
+        return ai.summarize_report(payload.text)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))

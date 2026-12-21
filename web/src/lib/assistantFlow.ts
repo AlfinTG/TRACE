@@ -20,6 +20,7 @@ export type StepId =
 export type Alternate = { specialty: string; specialty_hi: string; name: string; confidence: number };
 
 export type ChatReply = {
+  log_id?: number;
   query: string;
   language: string;
   emergency: boolean;
@@ -35,6 +36,15 @@ export type ChatReply = {
   low_confidence: boolean;
   disclaimer: string;
   disclaimer_hi: string;
+  nearby_emergency_facilities?: { id: number; name: string; area: string; city: string; type: string }[];
+  source_citation?: {
+    treatment_id: string;
+    treatment_name: string;
+    hospital_name: string;
+    sample_price: number | null;
+    basis: string;
+    is_verified_quote: boolean;
+  };
 };
 
 export type HospitalPreview = {

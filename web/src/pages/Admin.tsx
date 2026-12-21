@@ -58,12 +58,22 @@ const emptyForm = {
 };
 
 export default function Admin() {
-  const { t, pick } = useI18n();
+  const { t, pick, lang } = useI18n();
   const { user, loading: authLoading, logout } = useAuth();
   const navigate = useNavigate();
-  const [tab, setTab] = useState<'overview' | 'facilities' | 'demand' | 'models'>('overview');
+  const [tab, setTab] = useState<'overview' | 'facilities' | 'treatments' | 'users' | 'feedback' | 'analytics' | 'audit' | 'demand' | 'models'>('overview');
   const [stats, setStats] = useState<Stats | null>(null);
   const [facilities, setFacilities] = useState<AdminFacility[]>([]);
+  const [treatments, setTreatments] = useState<{ id: string; name: string; name_hi?: string; specialty?: string }[]>([]);
+  const [usersList, setUsersList] = useState<{ id: number; name: string; email: string; role: string; created_at: string }[]>([]);
+  const [feedbackList, setFeedbackList] = useState<{ id: number; question: string; vote: string; comment: string; model_version: string; created_at: string }[]>([]);
+  const [analytics, setAnalytics] = useState<{
+    popular_treatments?: { treatment_id: string; count: number }[];
+    popular_cities?: { city: string; count: number }[];
+    negative_feedback_count?: number;
+    average_estimate_band_width?: number;
+  } | null>(null);
+  const [auditLogs, setAuditLogs] = useState<{ id: number; admin_email?: string; operation: string; table_name: string; record_id: string; previous_value?: string; new_value?: string; created_at: string }[]>([]);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [creating, setCreating] = useState(false);
   const [form, setForm] = useState({ ...emptyForm });
@@ -79,9 +89,22 @@ export default function Admin() {
     setBusy(true);
     setError(null);
     try {
-      const [statsData, facData] = await Promise.all([api<Stats>('/admin/stats'), api<{ facilities: AdminFacility[] }>('/admin/facilities')]);
+      const [statsData, facData, trData, uData, fbData, anData, auData] = await Promise.all([
+        api<Stats>('/admin/stats'),
+        api<{ facilities: AdminFacility[] }>('/admin/facilities'),
+        api<{ treatments: { id: string; name: string; name_hi?: string; specialty?: string }[] }>('/admin/treatments').catch(() => ({ treatments: [] })),
+        api<{ users: { id: number; name: string; email: string; role: string; created_at: string }[] }>('/admin/users').catch(() => ({ users: [] })),
+        api<{ feedback: { id: number; question: string; vote: string; comment: string; model_version: string; created_at: string }[] }>('/admin/feedback').catch(() => ({ feedback: [] })),
+        api<any>('/admin/analytics').catch(() => null),
+        api<{ logs: { id: number; admin_email?: string; operation: string; table_name: string; record_id: string; previous_value?: string; new_value?: string; created_at: string }[] }>('/admin/audit-logs').catch(() => ({ logs: [] })),
+      ]);
       setStats(statsData);
       setFacilities(facData.facilities);
+      setTreatments(trData.treatments || []);
+      setUsersList(uData.users || []);
+      setFeedbackList(fbData.feedback || []);
+      setAnalytics(anData);
+      setAuditLogs(auData.logs || []);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Something went wrong. Please try again.');
     } finally {
@@ -246,9 +269,21 @@ export default function Admin() {
       <header className="admin-top">
         <Brand />
         <nav className="admin-tabs" aria-label="Admin sections">
-          {(['overview', 'facilities', 'demand', 'models'] as const).map((key) => (
+          {(
+            [
+              ['overview', t('adminOverview')],
+              ['facilities', t('adminFacilities')],
+              ['treatments', lang === 'hi' ? 'इलाज' : 'Treatments'],
+              ['users', lang === 'hi' ? 'उपयोगकर्ता' : 'Users'],
+              ['feedback', lang === 'hi' ? 'प्रतिक्रिया' : 'Feedback'],
+              ['analytics', lang === 'hi' ? 'एनालिटिक्स' : 'Analytics'],
+              ['audit', lang === 'hi' ? 'ऑडिट लॉग' : 'Audit Log'],
+              ['demand', t('adminDemand')],
+              ['models', t('adminModels')],
+            ] as const
+          ).map(([key, label]) => (
             <button key={key} type="button" className={`admin-tab ${tab === key ? 'admin-tab-active' : ''}`} onClick={() => setTab(key)}>
-              {t(`admin${key.charAt(0).toUpperCase()}${key.slice(1)}`)}
+              {label}
             </button>
           ))}
         </nav>
@@ -576,6 +611,100 @@ export default function Admin() {
               ) : null}
             </div>
           </div>
+        ) : null}
+
+        {tab === 'treatments' ? (
+          <section className="panel" style={{ padding: 18 }}>
+            <h2 className="section-h">{lang === 'hi' ? 'इलाज सूची' : 'Treatments'} ({treatments.length})</h2>
+            <div className="table-wrap">
+              <table className="table">
+                <thead><tr><th>ID</th><th>{t('treatment')}</th><th>Specialty</th></tr></thead>
+                <tbody>
+                  {treatments.map((tr) => (
+                    <tr key={tr.id}><td>{tr.id}</td><td>{pick(tr.name, tr.name_hi)}</td><td>{tr.specialty || '—'}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        ) : null}
+
+        {tab === 'users' ? (
+          <section className="panel" style={{ padding: 18 }}>
+            <h2 className="section-h">{lang === 'hi' ? 'पंजीकृत उपयोगकर्ता' : 'Users'} ({usersList.length})</h2>
+            <div className="table-wrap">
+              <table className="table">
+                <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th></tr></thead>
+                <tbody>
+                  {usersList.map((u) => (
+                    <tr key={u.id}><td>{u.id}</td><td>{u.name}</td><td>{u.email}</td><td>{u.role}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        ) : null}
+
+        {tab === 'feedback' ? (
+          <section className="panel" style={{ padding: 18 }}>
+            <h2 className="section-h">{lang === 'hi' ? 'सहायक प्रतिक्रिया' : 'Assistant Feedback'} ({feedbackList.length})</h2>
+            {feedbackList.length ? (
+              <div className="table-wrap">
+                <table className="table">
+                  <thead><tr><th>Vote</th><th>Question</th><th>Comment</th><th>Model</th></tr></thead>
+                  <tbody>
+                    {feedbackList.map((fb) => (
+                      <tr key={fb.id}><td>{fb.vote}</td><td>{fb.question}</td><td>{fb.comment || '—'}</td><td>{fb.model_version}</td></tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : <p className="empty-note">{t('noneYet')}</p>}
+          </section>
+        ) : null}
+
+        {tab === 'analytics' ? (
+          <section className="panel" style={{ padding: 18 }}>
+            <h2 className="section-h">{lang === 'hi' ? 'प्लेटफ़ॉर्म एनालिटिक्स' : 'Platform Analytics'}</h2>
+            <div className="admin-stats" style={{ marginBottom: 16 }}>
+              <div className="admin-stat"><p className="admin-stat-num">{analytics?.negative_feedback_count ?? 0}</p><p className="admin-stat-label">Negative feedback</p></div>
+              <div className="admin-stat"><p className="admin-stat-num">{formatINR(analytics?.average_estimate_band_width ?? 0)}</p><p className="admin-stat-label">Avg estimate band width</p></div>
+            </div>
+            <div className="admin-grid">
+              <div>
+                <h3 className="section-h">Popular treatments</h3>
+                <Lists items={(analytics?.popular_treatments || []).map((x) => ({ label: x.treatment_id, count: x.count }))} none={t('noneYet')} />
+              </div>
+              <div>
+                <h3 className="section-h">Popular cities</h3>
+                <Lists items={(analytics?.popular_cities || []).map((x) => ({ label: x.city, count: x.count }))} none={t('noneYet')} />
+              </div>
+            </div>
+          </section>
+        ) : null}
+
+        {tab === 'audit' ? (
+          <section className="panel" style={{ padding: 18 }}>
+            <h2 className="section-h">{lang === 'hi' ? 'प्रशासनिक ऑडिट लॉग' : 'Admin Audit Log'} ({auditLogs.length})</h2>
+            {auditLogs.length ? (
+              <div className="table-wrap">
+                <table className="table">
+                  <thead><tr><th>Time</th><th>Admin</th><th>Operation</th><th>Table</th><th>Record</th></tr></thead>
+                  <tbody>
+                    {auditLogs.map((log) => (
+                      <tr key={log.id}>
+                        <td>{log.created_at}</td>
+                        <td>{log.admin_email || '—'}</td>
+                        <td>{log.operation}</td>
+                        <td>{log.table_name}</td>
+                        <td>{log.record_id}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : <p className="empty-note">{t('noneYet')}</p>}
+          </section>
         ) : null}
       </main>
     </div>

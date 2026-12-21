@@ -5395,3 +5395,51 @@ button {
     max-height: 55vh;
   }
 }
+
+/* ---------- Print / A4 PDF Export ---------- */
+.print-only-brand {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  body {
+    background: #ffffff !important;
+    color: #153D35 !important;
+  }
+  .topbar,
+  .dock,
+  .tr-footer,
+  .back-link,
+  .plan-head-actions,
+  .budget-edit,
+  .inline-form,
+  .plan-item button {
+    display: none !important;
+  }
+  .print-only-brand {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+    border-bottom: 2px solid #153D35;
+    font-size: 13px;
+  }
+  .page,
+  .plan-page {
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+  .stat,
+  .plan-panel,
+  .plan-item {
+    background: #ffffff !important;
+    border: 1px solid #D5E4DC !important;
+    color: #153D35 !important;
+    box-shadow: none !important;
+  }
+}

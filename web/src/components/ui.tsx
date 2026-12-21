@@ -73,3 +73,13 @@ export function Specs({ left, right }: { left: string; right: string }) {
 export function DisclaimerLine({ children }: { children: ReactNode }) {
   return <p className="disclaimer-line">{children}</p>;
 }
+
+export function TrustDisclaimer({ lang = 'en', lastUpdated = '20 December 2026' }: { lang?: string; lastUpdated?: string }) {
+  return (
+    <div className="disclaimer-line" role="note">
+      {lang === 'hi'
+        ? `यह जानकारी केवल सामान्य मार्गदर्शन है, पेशेवर चिकित्सा सलाह का विकल्प नहीं। लागत अनुमान संकेतात्मक हैं और वास्तविक अस्पताल बिल अलग हो सकते हैं। अद्यतन: ${lastUpdated}`
+        : `Healthcare information is not a substitute for professional medical advice. Cost estimates are indicative and actual hospital charges may differ. Updated: ${lastUpdated}.`}
+    </div>
+  );
+}

@@ -112,6 +112,14 @@ def _serialize(plan: CarePlan) -> dict:
     planned_total = sum(item.planned_amount for item in plan.items)
     spent = sum(exp.amount for exp in plan.expenses)
     budget = plan.budget or 0
+    expected_nights = int(treatment.get("nights", 0)) if treatment else 0
+    estimated_range = None
+    if treatment:
+        try:
+            est = ai.estimate_cost(plan.treatment_slug, plan.city.lower(), "private", "semi_private")
+            estimated_range = {"low": est["low"], "mid": est["mid"], "high": est["high"]}
+        except Exception:
+            estimated_range = None
     reminders = [
         {
             "item_id": item.id,
@@ -138,6 +146,8 @@ def _serialize(plan: CarePlan) -> dict:
         "target_date": plan.target_date.isoformat() if plan.target_date else None,
         "budget": budget,
         "notes": plan.notes,
+        "expected_nights": expected_nights,
+        "estimated_range": estimated_range,
         "created_at": plan.created_at.isoformat() if plan.created_at else None,
         "updated_at": plan.updated_at.isoformat() if plan.updated_at else None,
         "items": items,

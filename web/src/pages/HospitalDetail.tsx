@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import MapView from '../components/MapView';
 import { ErrorNote, Loading } from '../components/ui';
 import { useI18n } from '../i18n';
 import { api, ApiError } from '../lib/api';
 import { formatINR } from '../lib/logic';
+import { useAuth } from '../state';
 
 type Doctor = { role: string; specialty: string; availability: string; fee: number };
 type Price = { id: number; treatment_id: string; treatment_name: string; treatment_name_hi: string; price: number; basis: string };
@@ -30,8 +31,12 @@ type Facility = {
 
 export default function HospitalDetail() {
   const { t, lang, pick } = useI18n();
+  const { user } = useAuth();
+  const navigate = useNavigate();
   const { id } = useParams();
   const [facility, setFacility] = useState<Facility | null>(null);
+  const [saved, setSaved] = useState(false);
+  const [saveBusy, setSaveBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -53,6 +58,36 @@ export default function HospitalDetail() {
       alive = false;
     };
   }, [id]);
+
+  useEffect(() => {
+    if (!user || !id) {
+      setSaved(false);
+      return;
+    }
+    api<{ facility_ids: number[] }>('/shortlist')
+      .then((d) => setSaved(d.facility_ids.includes(Number(id))))
+      .catch(() => undefined);
+  }, [user, id]);
+
+  async function toggleSave() {
+    if (!facility) return;
+    if (!user) {
+      navigate(`/login?next=/hospitals/${facility.id}`);
+      return;
+    }
+    setSaveBusy(true);
+    try {
+      if (saved) {
+        await api(`/shortlist/${facility.id}`, { method: 'DELETE' });
+        setSaved(false);
+      } else {
+        await api('/shortlist', { method: 'POST', body: { facility_id: facility.id } });
+        setSaved(true);
+      }
+    } finally {
+      setSaveBusy(false);
+    }
+  }
 
   if (loading) return <div className="page"><Loading label={t('loading')} /></div>;
   if (!facility) return <div className="page"><ErrorNote message={error || t('error')} /><Link to="/hospitals" className="text-link">{t('backToHospitals')}</Link></div>;
@@ -80,6 +115,9 @@ export default function HospitalDetail() {
           <Link to={`/compare?treatment=knee_replacement&city=${facility.city.toLowerCase()}`} className="btn btn-ghost btn-small">
             {t('navCompare')}
           </Link>
+          <button type="button" className={`btn btn-small ${saved ? 'btn-primary' : 'btn-ghost'}`} onClick={toggleSave} disabled={saveBusy}>
+            {saved ? (lang === 'hi' ? 'सहेजा गया' : 'Saved') : (lang === 'hi' ? 'अस्पताल सहेजें' : 'Save hospital')}
+          </button>
         </div>
       </header>
 
@@ -90,6 +128,21 @@ export default function HospitalDetail() {
             <p>{facility.address}</p>
             <p className="facility-emergency">{facility.emergency ? t('emergencyYes') : t('emergencyNo')}</p>
             <p>{facility.description}</p>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 10 }}>
+              <a
+                className="btn btn-ghost btn-small"
+                href={`https://www.google.com/maps/search/?api=1&query=${facility.lat},${facility.lon}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {lang === 'hi' ? 'दिशा-निर्देश खोलें' : 'Open directions'}
+              </a>
+            </div>
+            <p className="hint" style={{ marginTop: 8 }}>
+              {lang === 'hi'
+                ? 'नोट: संचालन समय, बीमा और बेड उपलब्धता संबंधित अस्पताल से सीधे सत्यापित करें — बिना सत्यापन वाला सैंपल डेटा।'
+                : 'Note: Verify operating hours, insurance acceptance, and bed availability directly with the facility (sample/unverified directory info).'}
+            </p>
           </section>
 
           <section className="fact-section">
@@ -133,6 +186,16 @@ export default function HospitalDetail() {
           <section className="fact-section">
             <h2 className="section-h">{t('samplePricesTitle')}</h2>
             <p className="hint">{t('priceNote')}</p>
+            {facility.prices.length >= 2 ? (
+              <p className="hint" style={{ marginBottom: 8 }}>
+                {lang === 'hi' ? 'सबसे किफ़ायती उपलब्ध विकल्प: ' : 'Comparatively affordable options: '}
+                {[...facility.prices]
+                  .sort((a, b) => a.price - b.price)
+                  .slice(0, 2)
+                  .map((p) => `${pick(p.treatment_name, p.treatment_name_hi)} (${formatINR(p.price)})`)
+                  .join(' · ')}
+              </p>
+            ) : null}
             <div className="table-wrap">
               <table className="table">
                 <thead>

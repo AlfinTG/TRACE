@@ -87,6 +87,13 @@ export default function Assistant() {
         if (data.treatments?.length) setTreatments(data.treatments);
       })
       .catch(() => undefined);
+    api<{ consent: boolean; profile: { city?: string } | null }>('/profile')
+      .then((p) => {
+        if (p.consent && p.profile?.city) {
+          setSnap((prev) => ({ ...prev, city: p.profile?.city || prev.city }));
+        }
+      })
+      .catch(() => undefined);
   }, []);
 
   useEffect(() => {
@@ -193,9 +200,13 @@ export default function Assistant() {
   }
 
   async function runSafetyAndTriage(query: string): Promise<ChatReply> {
+    const history = snap.turns
+      .filter((item) => item.role === 'patient' && item.text)
+      .slice(-3)
+      .map((item) => ({ role: 'patient', text: item.text }));
     return api<ChatReply>('/assistant/chat', {
       method: 'POST',
-      body: { message: query, lang, city: snap.city },
+      body: { message: query, lang, city: snap.city, history },
     });
   }
 

@@ -19,7 +19,7 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(255), unique=True, index=True)
     name: Mapped[str] = mapped_column(String(120))
     password_hash: Mapped[str] = mapped_column(String(255))
-    role: Mapped[str] = mapped_column(String(20), default="patient")  # patient | admin
+    role: Mapped[str] = mapped_column(String(20), default="patient")  # patient | staff | admin
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 
@@ -175,9 +175,73 @@ class HealthProfile(Base):
     full_name: Mapped[str] = mapped_column(String(120), default="")
     age: Mapped[int | None] = mapped_column(Integer, nullable=True)
     sex: Mapped[str] = mapped_column(String(20), default="")
+    city: Mapped[str] = mapped_column(String(60), default="Indore")
+    phone: Mapped[str] = mapped_column(String(30), default="")
     blood_group: Mapped[str] = mapped_column(String(10), default="")
     allergies: Mapped[str] = mapped_column(String(300), default="")
     conditions: Mapped[str] = mapped_column(String(300), default="")
+    insurance_provider: Mapped[str] = mapped_column(String(120), default="")
+    policy_type: Mapped[str] = mapped_column(String(60), default="")
     emergency_contact: Mapped[str] = mapped_column(String(120), default="")
     consent: Mapped[bool] = mapped_column(Boolean, default=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
+
+
+class ShortlistItem(Base):
+    __tablename__ = "shortlist_items"
+    __table_args__ = (UniqueConstraint("user_id", "facility_id", name="uq_user_shortlist_facility"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    facility_id: Mapped[int] = mapped_column(ForeignKey("facilities.id", ondelete="CASCADE"), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class SharedComparison(Base):
+    __tablename__ = "shared_comparisons"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    token: Mapped[str] = mapped_column(String(32), unique=True, index=True)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    treatment_slug: Mapped[str] = mapped_column(String(80))
+    city: Mapped[str] = mapped_column(String(60), default="Indore")
+    room_class: Mapped[str] = mapped_column(String(20), default="semi_private")
+    priority: Mapped[str] = mapped_column(String(20), default="lowest_cost")
+    hospital_ids: Mapped[list] = mapped_column(JSON, default=list)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class AssistantFeedback(Base):
+    __tablename__ = "assistant_feedback"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    triage_log_id: Mapped[int | None] = mapped_column(ForeignKey("triage_logs.id", ondelete="SET NULL"), nullable=True)
+    question: Mapped[str] = mapped_column(Text, default="")
+    vote: Mapped[str] = mapped_column(String(10))  # up | down
+    comment: Mapped[str] = mapped_column(String(500), default="")
+    model_version: Mapped[str] = mapped_column(String(40), default="v2")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
+
+
+class AdminAuditLog(Base):
+    __tablename__ = "admin_audit_logs"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    admin_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    admin_email: Mapped[str] = mapped_column(String(255), default="")
+    modified_table: Mapped[str] = mapped_column(String(60))
+    record_id: Mapped[str] = mapped_column(String(60))
+    operation: Mapped[str] = mapped_column(String(20))  # create | update | delete
+    previous_value: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    new_value: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
+
+
+class FamilyMember(Base):
+    __tablename__ = "family_members"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    full_name: Mapped[str] = mapped_column(String(120))
+    relation: Mapped[str] = mapped_column(String(40), default="dependent")
+    age: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    sex: Mapped[str] = mapped_column(String(20), default="")
+    city: Mapped[str] = mapped_column(String(60), default="Indore")
+    conditions: Mapped[str] = mapped_column(String(300), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)

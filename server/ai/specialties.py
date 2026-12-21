@@ -137,6 +137,30 @@ RED_FLAGS: list[dict] = [
         "message_hi": "अगर आप जीवन खत्म करने के बारे में सोच रहे हैं, तो कृपया अभी मदद लें। टेली-मानस 14416 पर कॉल करें (टोल फ्री, 24x7) या नज़दीकी इमरजेंसी विभाग जाएँ। तुरंत खतरा हो तो 108 पर कॉल करें।",
         "keywords": ["suicide", "suicidal", "kill myself", "end my life", "ending my life", "self harm", "hurt myself", "khudkushi", "aatmahatya", "jaan dena", "marna chahta", "खुदकुशी", "आत्महत्या", "जान देना", "जीवन खत्म", "खुद को नुकसान", "मरना चाहता"],
     },
+    {
+        "id": "high_fever_confusion",
+        "title": "High fever with confusion needs urgent care",
+        "title_hi": "तेज़ बुखार के साथ भ्रम को तुरंत इमरजेंसी इलाज चाहिए",
+        "message": "High fever with confusion, stiff neck or extreme drowsiness can be a serious infection. Call 108 or 112 or go to the nearest emergency department now.",
+        "message_hi": "तेज़ बुखार के साथ भ्रम, गर्दन में अकड़न या अत्यधिक सुस्ती गंभीर संक्रमण का संकेत हो सकता है। अभी 108 या 112 पर कॉल करें या नज़दीकी इमरजेंसी विभाग जाएँ।",
+        "keywords": ["high fever with confusion", "fever and confusion", "fever with delirium", "tez bukhar aur bhram", "तेज़ बुखार और भ्रम", "बुखार के साथ बेहोशी"],
+    },
+    {
+        "id": "snake_bite",
+        "title": "Snake bite is a medical emergency",
+        "title_hi": "सांप का काटना मेडिकल इमरजेंसी है",
+        "message": "Keep the person calm and still, immobilize the limb below heart level, and call 108 or 112 immediately for anti-venom care. Do not cut or suck the wound.",
+        "message_hi": "व्यक्ति को शांत और स्थिर रखें और एंटी-वेनम इलाज के लिए तुरंत 108 या 112 पर कॉल करें। घाव को न काटें और न चूसें।",
+        "keywords": ["snake bite", "snakebite", "bitten by snake", "saamp ne kata", "saamp kata", "सांप ने काटा", "साँप ने काटा"],
+    },
+    {
+        "id": "serious_accident",
+        "title": "Serious accident or trauma needs emergency care",
+        "title_hi": "गंभीर दुर्घटना या चोट को तुरंत इमरजेंसी इलाज चाहिए",
+        "message": "A serious road accident, major fall or crush injury needs immediate trauma care. Call 108 or 112 now. Do not move the neck or spine unless there is immediate danger.",
+        "message_hi": "गंभीर सड़क दुर्घटना या बड़ी चोट में तुरंत ट्रॉमा केयर चाहिए। अभी 108 या 112 पर कॉल करें।",
+        "keywords": ["serious accident", "road accident", "major accident", "severe trauma", "bike accident", "car accident", "bada hadsa", "सड़क दुर्घटना", "गंभीर दुर्घटना", "एक्सीडेंट"],
+    },
 ]
 
 

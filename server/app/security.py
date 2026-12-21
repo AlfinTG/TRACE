@@ -84,6 +84,12 @@ def require_user(user: User | None = Depends(get_current_user)) -> User:
     return user
 
 
+def require_staff_or_admin(user: User = Depends(require_user)) -> User:
+    if user.role not in ("staff", "admin"):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff or admin access is required.")
+    return user
+
+
 def require_admin(user: User = Depends(require_user)) -> User:
     if user.role != "admin":
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin access is needed for this page.")

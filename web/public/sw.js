@@ -1,6 +1,7 @@
-/* TRACE service worker: app shell only. API calls always go to the network. */
-const CACHE = 'trace-shell-v1';
+/* TRACE service worker: app shell + public stats/hospitals offline cache (never caches private user data). */
+const CACHE = 'trace-shell-v2';
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/favicon.svg'];
+const PUBLIC_API_CACHE = ['/api/stats', '/api/hospitals', '/api/treatments', '/api/areas'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -17,7 +18,25 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+
+  // Network-first cache only for public non-PII discovery & stats endpoints
+  if (PUBLIC_API_CACHE.some((prefix) => url.pathname === prefix || url.pathname.startsWith('/api/hospitals'))) {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE).then((cache) => cache.put(request, copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match(request))
+    );
+    return;
+  }
+
   if (url.pathname.startsWith('/api/') || url.pathname === '/api') return;
+
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
@@ -30,6 +49,7 @@ self.addEventListener('fetch', (event) => {
     );
     return;
   }
+
   event.respondWith(
     caches.match(request).then((cached) => {
       if (cached) return cached;

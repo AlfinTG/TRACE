@@ -1,9 +1,10 @@
 """Bill Check: compare a hospital quote against TRACE benchmark ranges."""
 from __future__ import annotations
 
+import difflib
 import re
 
-from .cost_model import estimate_cost
+from .cost_model import estimate_cost, load_treatments
 
 DISCLAIMER_EN = "Bill Check compares your quote with a synthetic sample benchmark. It is not proof of overcharging. Use it to ask the hospital for a written breakdown."
 DISCLAIMER_HI = "बिल चेक आपके कोटेशन की तुलना नमूना अनुमान से करता है। यह ज़्यादा वसूली का सबूत नहीं है। इसका उपयोग अस्पताल से लिखित ब्योरा मांगने के लिए करें।"
@@ -59,6 +60,18 @@ def _detect_category(label: str) -> str | None:
     return None
 
 
+def _fuzzy_treatment(label: str) -> str | None:
+    low = label.strip().lower()
+    if len(low) < 3:
+        return None
+    treatments = load_treatments()
+    names = {t["name"].lower(): t["name"] for t in treatments}
+    if low in names:
+        return names[low]
+    matches = difflib.get_close_matches(low, list(names.keys()), n=1, cutoff=0.55)
+    return names[matches[0]] if matches else None
+
+
 def _rupees(value: float) -> str:
     return f"₹{int(round(value)):,}"
 
@@ -106,12 +119,14 @@ def bill_check(treatment_id: str, city: str, hospital_type: str, quoted_total: f
         category = line.get("category") if line.get("category") in items else _detect_category(line["label"])
         entry = {
             "label": line["label"],
+            "matched_treatment": _fuzzy_treatment(line["label"]),
             "amount": int(round(line["amount"])),
             "category": category,
             "status": "unmatched",
             "benchmark_low": None,
             "benchmark_high": None,
             "benchmark_mid": None,
+            "potential_savings": 0,
             "percent_above": None,
             "message": None,
             "message_hi": None,
@@ -123,6 +138,7 @@ def bill_check(treatment_id: str, city: str, hospital_type: str, quoted_total: f
             entry["benchmark_mid"] = bench_item["mid"]
             entry["benchmark_label"] = bench_item["label"]
             entry["benchmark_label_hi"] = bench_item["label_hi"]
+            entry["potential_savings"] = max(0, int(round(line["amount"] - bench_item["high"])))
             pct_over = (line["amount"] - bench_item["high"]) / bench_item["high"] * 100.0 if bench_item["high"] else 0.0
             if line["amount"] > bench_item["high"] * FLAG_THRESHOLD:
                 entry["status"] = "flagged"
@@ -225,6 +241,10 @@ def bill_check(treatment_id: str, city: str, hospital_type: str, quoted_total: f
         summary = f"This quote sits inside the TRACE benchmark range of {_rupees(low)} to {_rupees(high)} for {tname} at a {base_kind}. That does not confirm the bill is correct, so still ask for an itemized copy."
         summary_hi = f"यह कोटेशन {base_kind_hi} में {tname_hi} के TRACE अनुमानित दायरे {_rupees(low)} से {_rupees(high)} के अंदर है। इससे बिल सही साबित नहीं होता, इसलिए मदवार प्रति ज़रूर मांगें।"
 
+    total_savings = sum(e.get("potential_savings", 0) for e in lines_checked)
+    if not lines_checked and quoted > high:
+        total_savings = int(round(quoted - high))
+
     return {
         "verdict": verdict,
         "percent_above_mid": round(pct_above_mid, 1),
@@ -233,6 +253,7 @@ def bill_check(treatment_id: str, city: str, hospital_type: str, quoted_total: f
         "benchmark_low": low,
         "benchmark_mid": mid,
         "benchmark_high": high,
+        "potential_savings": total_savings,
         "benchmark_confidence": bench["confidence"],
         "treatment_id": treatment_id,
         "treatment_name": treatment_name,

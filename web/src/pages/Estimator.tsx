@@ -46,6 +46,8 @@ export default function Estimator() {
   const [city, setCity] = useState(params.get('city') || 'indore');
   const [hospitalType, setHospitalType] = useState(params.get('hospital_type') || 'private');
   const [roomClass, setRoomClass] = useState(params.get('room_class') || 'semi_private');
+  const [coverageMode, setCoverageMode] = useState<'self_pay' | 'insurance' | 'scheme'>('self_pay');
+  const [coveragePct, setCoveragePct] = useState<number>(0);
   const [result, setResult] = useState<Estimate | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -56,6 +58,14 @@ export default function Estimator() {
         if (data.treatments?.length) setTreatments(data.treatments);
       })
       .catch(() => undefined);
+    if (!params.get('city')) {
+      api<{ consent: boolean; profile: { city?: string } | null }>('/profile')
+        .then((p) => {
+          if (p.consent && p.profile?.city) setCity(p.profile.city.toLowerCase());
+        })
+        .catch(() => undefined);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const selected = useMemo(() => treatments.find((item) => item.id === treatmentId) || treatments[0], [treatments, treatmentId]);
@@ -130,6 +140,39 @@ export default function Estimator() {
               ))}
             </select>
           </Field>
+          <div className="form-row">
+            <Field label={lang === 'hi' ? 'भुगतान प्रकार' : 'Payment / coverage'} htmlFor="est-cov-mode">
+              <select
+                id="est-cov-mode"
+                className="select"
+                value={coverageMode}
+                onChange={(e) => {
+                  const next = e.target.value as 'self_pay' | 'insurance' | 'scheme';
+                  setCoverageMode(next);
+                  setCoveragePct(next === 'self_pay' ? 0 : next === 'insurance' ? 70 : 80);
+                }}
+              >
+                <option value="self_pay">{lang === 'hi' ? 'स्वयं भुगतान (Self-pay)' : 'Self-pay'}</option>
+                <option value="insurance">{lang === 'hi' ? 'स्वास्थ्य बीमा (%)' : 'Health insurance (%)'}</option>
+                <option value="scheme">{lang === 'hi' ? 'सरकारी योजना (%)' : 'Government scheme (%)'}</option>
+              </select>
+            </Field>
+            <Field label={lang === 'hi' ? 'कवरेज प्रतिशत (%)' : 'Coverage (%)'} htmlFor="est-cov-pct">
+              <input
+                id="est-cov-pct"
+                type="number"
+                min={0}
+                max={100}
+                className="input"
+                value={coverageMode === 'self_pay' ? 0 : coveragePct}
+                disabled={coverageMode === 'self_pay'}
+                onChange={(e) => {
+                  const val = Math.max(0, Math.min(100, Number(e.target.value || 0)));
+                  setCoveragePct(val);
+                }}
+              />
+            </Field>
+          </div>
           <ErrorNote message={error} />
           <button type="submit" className="btn btn-primary btn-big btn-block" disabled={busy}>
             {busy ? t('estimating') : t('estimateBtn')}
@@ -163,6 +206,32 @@ export default function Estimator() {
               </div>
               <p className="hint">{pick(result.confidence_note, result.confidence_note_hi)}</p>
               {result.room_class_coerced ? <p className="notice">{t('roomIcuCoerced')}</p> : null}
+              {(() => {
+                const pct = coverageMode === 'self_pay' ? 0 : Math.max(0, Math.min(100, coveragePct));
+                const covered = Math.round((result.mid * pct) / 100);
+                const patientShare = Math.max(0, result.mid - covered);
+                return (
+                  <div className="stat-row" style={{ marginTop: 14, marginBottom: 8 }}>
+                    <div className="stat">
+                      <span>{lang === 'hi' ? 'कुल अनुमानित खर्च' : 'Estimated total'}</span>
+                      <strong>{formatINR(result.mid)}</strong>
+                    </div>
+                    <div className="stat">
+                      <span>{lang === 'hi' ? `कवर राशि (${pct}%)` : `Covered amount (${pct}%)`}</span>
+                      <strong>{formatINR(covered)}</strong>
+                    </div>
+                    <div className="stat stat-key">
+                      <span>{lang === 'hi' ? 'मरीज़ का हिस्सा' : 'Patient share'}</span>
+                      <strong>{formatINR(patientShare)}</strong>
+                    </div>
+                  </div>
+                );
+              })()}
+              <p className="hint">
+                {lang === 'hi'
+                  ? 'यह कवरेज केवल उदाहरण के लिए है। वास्तविक पात्रता आपकी पॉलिसी या योजना के नियमों पर निर्भर करती है।'
+                  : 'Illustrative coverage assumption only; actual coverage depends on your policy or scheme entitlement.'}
+              </p>
               <p className="disclaimer-line">{pick(result.disclaimer, result.disclaimer_hi)}</p>
 
               <section className="result-section">

@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 import ai
 
 from ..database import get_db
-from ..models import BillCheckLog, CarePlan, EstimateLog, Facility, PriceEntry, TriageLog, User
+from ..models import AdminAuditLog, AssistantFeedback, BillCheckLog, CarePlan, EstimateLog, Facility, PriceEntry, TriageLog, User
 from ..security import require_admin
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
@@ -188,12 +188,36 @@ def admin_facilities(db: Session = Depends(get_db), admin: User = Depends(requir
     return {"facilities": [_facility_admin(f) for f in facilities], "count": len(facilities)}
 
 
+def _record_audit(
+    db: Session,
+    admin: User,
+    table: str,
+    record_id: str | int,
+    operation: str,
+    prev: dict | None = None,
+    curr: dict | None = None,
+) -> None:
+    db.add(
+        AdminAuditLog(
+            admin_user_id=admin.id,
+            admin_email=admin.email,
+            modified_table=table,
+            record_id=str(record_id),
+            operation=operation,
+            previous_value=prev,
+            new_value=curr,
+        )
+    )
+
+
 @router.post("/facilities", status_code=201)
 def admin_create_facility(payload: FacilityIn, db: Session = Depends(get_db), admin: User = Depends(require_admin)):
     data = payload.model_dump()
     _validate_facility(data)
     fac = Facility(**data)
     db.add(fac)
+    db.flush()
+    _record_audit(db, admin, "facilities", fac.id, "create", None, {"name": fac.name, "city": fac.city})
     db.commit()
     db.refresh(fac)
     return {"facility": _facility_admin(fac)}
@@ -206,9 +230,11 @@ def admin_update_facility(facility_id: int, payload: FacilityPatch, db: Session 
         raise HTTPException(status_code=404, detail="Hospital not found.")
     data = payload.model_dump(exclude_unset=True)
     _validate_facility(data)
+    prev = {k: getattr(fac, k) for k in data.keys() if hasattr(fac, k)}
     for key, value in data.items():
         if value is not None:
             setattr(fac, key, value)
+    _record_audit(db, admin, "facilities", fac.id, "update", prev, data)
     db.commit()
     db.refresh(fac)
     return {"facility": _facility_admin(fac)}
@@ -219,7 +245,9 @@ def admin_delete_facility(facility_id: int, db: Session = Depends(get_db), admin
     fac = db.get(Facility, facility_id)
     if fac is None:
         raise HTTPException(status_code=404, detail="Hospital not found.")
+    prev = {"name": fac.name, "city": fac.city}
     db.delete(fac)
+    _record_audit(db, admin, "facilities", facility_id, "delete", prev, None)
     db.commit()
     return {"deleted": True, "id": facility_id}
 
@@ -235,9 +263,13 @@ def admin_upsert_price(facility_id: int, payload: PriceIn, db: Session = Depends
     if entry is None:
         entry = PriceEntry(facility_id=facility_id, treatment_slug=payload.treatment_id, price=payload.price, basis=payload.basis)
         db.add(entry)
+        db.flush()
+        _record_audit(db, admin, "price_entries", entry.id, "create", None, {"treatment": payload.treatment_id, "price": payload.price})
     else:
+        prev = {"price": entry.price, "basis": entry.basis}
         entry.price = payload.price
         entry.basis = payload.basis
+        _record_audit(db, admin, "price_entries", entry.id, "update", prev, {"price": payload.price, "basis": payload.basis})
     db.commit()
     db.refresh(fac)
     return {"facility": _facility_admin(fac)}
@@ -248,10 +280,12 @@ def admin_update_price(price_id: int, payload: PricePatch, db: Session = Depends
     entry = db.get(PriceEntry, price_id)
     if entry is None:
         raise HTTPException(status_code=404, detail="Price entry not found.")
+    prev = {"price": entry.price, "basis": entry.basis}
     if payload.price is not None:
         entry.price = payload.price
     if payload.basis is not None:
         entry.basis = payload.basis
+    _record_audit(db, admin, "price_entries", entry.id, "update", prev, {"price": entry.price, "basis": entry.basis})
     db.commit()
     fac = db.get(Facility, entry.facility_id)
     return {"facility": _facility_admin(fac)}
@@ -263,7 +297,92 @@ def admin_delete_price(price_id: int, db: Session = Depends(get_db), admin: User
     if entry is None:
         raise HTTPException(status_code=404, detail="Price entry not found.")
     facility_id = entry.facility_id
+    prev = {"treatment": entry.treatment_slug, "price": entry.price}
     db.delete(entry)
+    _record_audit(db, admin, "price_entries", price_id, "delete", prev, None)
     db.commit()
     fac = db.get(Facility, facility_id)
     return {"facility": _facility_admin(fac)}
+
+
+@router.get("/users")
+def admin_users(db: Session = Depends(get_db), admin: User = Depends(require_admin)):
+    users = list(db.scalars(select(User).order_by(User.created_at.desc())))
+    return {
+        "users": [
+            {"id": u.id, "name": u.name, "email": u.email, "role": u.role, "created_at": u.created_at.isoformat() if u.created_at else None}
+            for u in users
+        ],
+        "count": len(users),
+    }
+
+
+@router.get("/treatments")
+def admin_treatments(admin: User = Depends(require_admin)):
+    return {"treatments": ai.cost_model.load_treatments()}
+
+
+@router.get("/feedback")
+def admin_feedback(db: Session = Depends(get_db), admin: User = Depends(require_admin)):
+    rows = list(db.scalars(select(AssistantFeedback).order_by(AssistantFeedback.created_at.desc()).limit(100)))
+    up_count = sum(1 for r in rows if r.vote == "up")
+    down_count = sum(1 for r in rows if r.vote == "down")
+    return {
+        "summary": {"total": len(rows), "up": up_count, "down": down_count},
+        "items": [
+            {
+                "id": r.id,
+                "question": r.question,
+                "vote": r.vote,
+                "comment": r.comment,
+                "model_version": r.model_version,
+                "created_at": r.created_at.isoformat() if r.created_at else None,
+            }
+            for r in rows
+        ],
+    }
+
+
+@router.get("/audit-logs")
+def admin_audit_logs(db: Session = Depends(get_db), admin: User = Depends(require_admin)):
+    rows = list(db.scalars(select(AdminAuditLog).order_by(AdminAuditLog.created_at.desc()).limit(100)))
+    return {
+        "items": [
+            {
+                "id": r.id,
+                "admin_email": r.admin_email,
+                "modified_table": r.modified_table,
+                "record_id": r.record_id,
+                "operation": r.operation,
+                "previous_value": r.previous_value,
+                "new_value": r.new_value,
+                "created_at": r.created_at.isoformat() if r.created_at else None,
+            }
+            for r in rows
+        ],
+        "count": len(rows),
+    }
+
+
+@router.get("/analytics")
+def admin_analytics(db: Session = Depends(get_db), admin: User = Depends(require_admin)):
+    estimates = list(db.scalars(select(EstimateLog)))
+    triage_rows = list(db.scalars(select(TriageLog)))
+    feedback_rows = list(db.scalars(select(AssistantFeedback)))
+
+    band_widths = [((e.high - e.low) / e.mid * 100.0) for e in estimates if e.mid and e.mid > 0]
+    avg_band_width = round(sum(band_widths) / len(band_widths), 1) if band_widths else 0.0
+    low_conf_queries = [t.query for t in triage_rows if not t.emergency and (t.confidence or 0) < 0.32][:10]
+    negative_feedback = [
+        {"id": f.id, "question": f.question, "comment": f.comment, "created_at": f.created_at.isoformat() if f.created_at else None}
+        for f in feedback_rows
+        if f.vote == "down"
+    ]
+    return {
+        "popular_treatments": [{"treatment_id": k, "count": v} for k, v in Counter(e.treatment_slug for e in estimates).most_common(8)],
+        "popular_cities": [{"city": k, "count": v} for k, v in Counter(t.city for t in triage_rows).most_common()],
+        "low_confidence_queries": low_conf_queries,
+        "negative_feedback_count": len(negative_feedback),
+        "negative_feedback": negative_feedback[:20],
+        "average_estimate_band_width_percent": avg_band_width,
+    }

@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from collections.abc import Generator
 
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from .config import database_url, is_sqlite
@@ -37,3 +37,17 @@ def init_db() -> None:
     from . import models  # noqa: F401  (register tables)
 
     Base.metadata.create_all(bind=engine)
+    # Safe additive migrations for existing SQLite/Postgres tables
+    inspector = inspect(engine)
+    if "health_profiles" in inspector.get_table_names():
+        existing = {col["name"] for col in inspector.get_columns("health_profiles")}
+        additions = {
+            "city": "VARCHAR(60) DEFAULT 'Indore'",
+            "phone": "VARCHAR(30) DEFAULT ''",
+            "insurance_provider": "VARCHAR(120) DEFAULT ''",
+            "policy_type": "VARCHAR(60) DEFAULT ''",
+        }
+        with engine.begin() as conn:
+            for col_name, col_type in additions.items():
+                if col_name not in existing:
+                    conn.execute(text(f"ALTER TABLE health_profiles ADD COLUMN {col_name} {col_type}"))

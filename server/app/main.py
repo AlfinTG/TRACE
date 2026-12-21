@@ -11,7 +11,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .config import SEED_ON_START, WEB_DIST
 from .database import SessionLocal, init_db
-from .routers import admin, assistant, auth, billcheck, estimate, hospitals, meta, plans, profile, reports
+from .routers import admin, assistant, auth, billcheck, estimate, hospitals, meta, plans, profile, reports, shortlist
 from .seed import seed_database
 
 
@@ -68,7 +68,7 @@ async def unhandled_exception_handler(request: Request, exc: Exception):
     return JSONResponse(status_code=500, content={"detail": "Something went wrong on the server. Please try again."})
 
 
-for router in (meta.router, auth.router, assistant.router, estimate.router, hospitals.router, billcheck.router, reports.router, plans.router, profile.router, admin.router):
+for router in (meta.router, auth.router, assistant.router, estimate.router, hospitals.router, billcheck.router, reports.router, plans.router, profile.router, shortlist.router, admin.router):
     app.include_router(router)
 
 

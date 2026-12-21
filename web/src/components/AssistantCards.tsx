@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { api, ApiError } from '../lib/api';
 import {
   INTENT_OPTIONS,
   type ChatReply,
@@ -153,6 +155,18 @@ export function TriageResultCard({
         <h2 className="emergency-title">{lang === 'hi' ? reply.red_flag?.title_hi || reply.red_flag?.title : reply.red_flag?.title}</h2>
         <p className="emergency-text">{pick(reply.emergency_message, reply.emergency_message_hi)}</p>
         <p className="emergency-note">{t('emergencyCallNote')}</p>
+        {reply.nearby_emergency_facilities?.length ? (
+          <div className="ga-mini-list" style={{ marginBottom: 14 }}>
+            {reply.nearby_emergency_facilities.map((h) => (
+              <Link key={h.id} to={`/hospitals/${h.id}`} className="ga-mini-item">
+                <div>
+                  <strong>{h.name}</strong>
+                  <small>{h.area}, {h.city} • {t(`type_${h.type}`)}</small>
+                </div>
+              </Link>
+            ))}
+          </div>
+        ) : null}
         <div className="emergency-actions">
           <a className="btn btn-primary" href="tel:108">
             {t('call108')}
@@ -190,6 +204,22 @@ export function TriageResultCard({
         <strong>{t('reasonLabel')}: </strong>
         {pick(reply.reason, reply.reason_hi)}
       </p>
+      {reply.source_citation ? (
+        <p className="hint" style={{ margin: '8px 0 0' }}>
+          {lang === 'hi' ? 'संदर्भ नमूना मूल्य' : 'Sample reference'}:{' '}
+          <strong>{reply.source_citation.treatment_name}</strong>{' '}
+          {reply.source_citation.sample_price ? `(${formatINR(reply.source_citation.sample_price)})` : ''}{' '}
+          • {reply.source_citation.hospital_name} — {reply.source_citation.basis} (
+          {reply.source_citation.is_verified_quote
+            ? lang === 'hi'
+              ? 'सत्यापित'
+              : 'Verified'
+            : lang === 'hi'
+              ? 'असत्यापित नमूना अनुमान'
+              : 'Sample estimate, not a verified quote'}
+          )
+        </p>
+      ) : null}
       {reply.low_confidence ? <p className="reply-low">{t('lowConfidenceNote')}</p> : null}
 
       {reply.alternates?.length ? (
@@ -241,7 +271,11 @@ export function TriageResultCard({
             {t('estimateCost')}
           </Link>
         )}
+        <Link className="btn btn-ghost btn-small" to={`/plans?city=${city.toLowerCase()}`}>
+          {lang === 'hi' ? 'केयर प्लान बनाएँ' : 'Build Care Plan'}
+        </Link>
       </div>
+      <FeedbackWidget query={reply.query} logId={reply.log_id} lang={lang} />
       <p className="disclaimer-line">{pick(reply.disclaimer, reply.disclaimer_hi)}</p>
     </div>
   );
@@ -361,6 +395,101 @@ export function ReportResultCard({
         </Link>
       </div>
       <p className="disclaimer-line">{pick(report.disclaimer, report.disclaimer_hi)}</p>
+    </div>
+  );
+}
+
+function FeedbackWidget({ query, logId, lang }: { query: string; logId?: number; lang: string }) {
+  const [vote, setVote] = useState<'up' | 'down' | null>(null);
+  const [comment, setComment] = useState('');
+  const [showComment, setShowComment] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [authPrompt, setAuthPrompt] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  async function submitFeedback(selectedVote: 'up' | 'down', withComment = false) {
+    setVote(selectedVote);
+    setErr(null);
+    setAuthPrompt(false);
+    try {
+      await api('/assistant/feedback', {
+        method: 'POST',
+        body: JSON.stringify({
+          triage_log_id: logId,
+          question: query,
+          vote: selectedVote,
+          comment: withComment ? comment.trim() : '',
+          model_version: 'triage_v2',
+        }),
+      });
+      setSent(true);
+      setShowComment(false);
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 401) {
+        setAuthPrompt(true);
+      } else {
+        setErr(e instanceof ApiError ? e.message : 'Could not save feedback.');
+      }
+    }
+  }
+
+  return (
+    <div style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid var(--line)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+        <span className="hint" style={{ margin: 0, fontSize: '0.82rem' }}>
+          {lang === 'hi' ? 'क्या यह मददगार था?' : 'Was this helpful?'}
+        </span>
+        <button
+          type="button"
+          className={`btn btn-small ${vote === 'up' ? 'btn-primary' : 'btn-ghost'}`}
+          aria-pressed={vote === 'up'}
+          onClick={() => void submitFeedback('up')}
+        >
+          👍 {lang === 'hi' ? 'हाँ' : 'Yes'}
+        </button>
+        <button
+          type="button"
+          className={`btn btn-small ${vote === 'down' ? 'btn-primary' : 'btn-ghost'}`}
+          aria-pressed={vote === 'down'}
+          onClick={() => {
+            setVote('down');
+            setShowComment(true);
+            void submitFeedback('down');
+          }}
+        >
+          👎 {lang === 'hi' ? 'नहीं' : 'No'}
+        </button>
+        {sent ? (
+          <span className="hint" style={{ margin: 0, fontSize: '0.82rem' }}>
+            {lang === 'hi' ? 'प्रतिक्रिया सहेजी गई।' : 'Feedback saved.'}
+          </span>
+        ) : null}
+      </div>
+      {showComment ? (
+        <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+          <input
+            className="input"
+            value={comment}
+            onChange={(e) => setComment(e.target.value)}
+            placeholder={lang === 'hi' ? 'वैकल्पिक टिप्पणी...' : 'Optional comment...'}
+            aria-label={lang === 'hi' ? 'वैकल्पिक टिप्पणी' : 'Optional comment'}
+          />
+          <button
+            type="button"
+            className="btn btn-primary btn-small"
+            onClick={() => void submitFeedback(vote || 'down', true)}
+          >
+            {lang === 'hi' ? 'भेजें' : 'Send'}
+          </button>
+        </div>
+      ) : null}
+      {authPrompt ? (
+        <p className="hint" style={{ marginTop: 6 }}>
+          {lang === 'hi' ? 'प्रतिक्रिया सहेजने के लिए कृपया साइन इन करें।' : 'Please sign in to save feedback.'}{' '}
+          <Link to="/login?next=/assistant">{lang === 'hi' ? 'साइन इन' : 'Sign in'}</Link>
+        </p>
+      ) : null}
+      {err ? <p className="error-note" style={{ marginTop: 6 }}>{err}</p> : null}
     </div>
   );
 }

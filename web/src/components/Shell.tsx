@@ -1,7 +1,8 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import Footer from './Footer';
 import { useI18n } from '../i18n';
+import { api } from '../lib/api';
 import { useAuth, useTheme } from '../state';
 
 export function ThemeToggle() {
@@ -149,63 +150,244 @@ const desktopLinks = [
 ];
 
 export function AppHeader() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const [searchOpen, setSearchOpen] = useState(false);
+
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   return (
-    <header className="topbar">
-      <Brand />
-      <nav className="topnav" aria-label="Main">
-        {desktopLinks.map((link) => (
-          <NavLink key={link.to} to={link.to} className={({ isActive }) => `navlink ${isActive ? 'navlink-active' : ''}`}>
-            {t(link.key)}
-          </NavLink>
-        ))}
-      </nav>
-      <div className="top-actions">
-        <LangToggle />
-        <ThemeToggle />
-        {user ? (
-          <>
-            {user.role === 'admin' ? (
-              <Link to="/admin" className="navlink navlink-admin">
-                {t('admin')}
-              </Link>
-            ) : null}
-            <span className="user-chip" title={user.email}>
-              {user.name}
-            </span>
-            <button
-              type="button"
-              className="btn btn-ghost btn-small"
-              onClick={async () => {
-                await logout();
-                navigate('/');
-              }}
-            >
-              {t('signOut')}
-            </button>
-          </>
+    <>
+      <header className="topbar">
+        <Brand />
+        <nav className="topnav" aria-label="Main">
+          {desktopLinks.map((link) => (
+            <NavLink key={link.to} to={link.to} className={({ isActive }) => `navlink ${isActive ? 'navlink-active' : ''}`}>
+              {t(link.key)}
+            </NavLink>
+          ))}
+        </nav>
+        <div className="top-actions">
+          <button
+            type="button"
+            className="btn btn-ghost btn-small"
+            onClick={() => setSearchOpen(true)}
+            aria-label={lang === 'hi' ? 'खोजें (Ctrl+K)' : 'Search (Ctrl+K)'}
+            title={lang === 'hi' ? 'खोजें (Ctrl+K)' : 'Search (Ctrl+K)'}
+          >
+            ⌘K
+          </button>
+          <LangToggle />
+          <ThemeToggle />
+          {user ? (
+            <>
+              {user.role === 'admin' ? (
+                <Link to="/admin" className="navlink navlink-admin">
+                  {t('admin')}
+                </Link>
+              ) : null}
+              <span className="user-chip" title={user.email}>
+                {user.name}
+              </span>
+              <button
+                type="button"
+                className="btn btn-ghost btn-small"
+                onClick={async () => {
+                  await logout();
+                  navigate('/');
+                }}
+              >
+                {t('signOut')}
+              </button>
+            </>
+          ) : (
+            <Link to="/login" className="btn btn-primary btn-small">
+              {t('signIn')}
+            </Link>
+          )}
+        </div>
+      </header>
+      {searchOpen ? <GlobalSearchModal onClose={() => setSearchOpen(false)} /> : null}
+    </>
+  );
+}
+
+type SearchEntry = {
+  id: string;
+  label: string;
+  sub: string;
+  to: string;
+  kind: 'page' | 'hospital' | 'treatment';
+};
+
+function GlobalSearchModal({ onClose }: { onClose: () => void }) {
+  const { lang, pick, t } = useI18n();
+  const navigate = useNavigate();
+  const [query, setQuery] = useState('');
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [hospitals, setHospitals] = useState<{ id: number; name: string; city: string; area: string }[]>([]);
+  const [treatments, setTreatments] = useState<{ id: string; name: string; name_hi?: string; specialty?: string }[]>([]);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    inputRef.current?.focus();
+    Promise.all([
+      api<{ items: { id: number; name: string; city: string; area: string }[] }>('/hospitals').catch(() => ({ items: [] })),
+      api<{ treatments: { id: string; name: string; name_hi?: string; specialty?: string }[] }>('/treatments').catch(() => ({ treatments: [] })),
+    ]).then(([hRes, tRes]) => {
+      setHospitals(hRes.items || []);
+      setTreatments(tRes.treatments || []);
+    });
+  }, []);
+
+  const allEntries = useMemo<SearchEntry[]>(() => {
+    const pages: SearchEntry[] = [
+      { id: 'p-assistant', label: t('navAssistant'), sub: lang === 'hi' ? 'पेज' : 'Page', to: '/assistant', kind: 'page' },
+      { id: 'p-estimator', label: t('navEstimator'), sub: lang === 'hi' ? 'पेज' : 'Page', to: '/estimator', kind: 'page' },
+      { id: 'p-hospitals', label: t('navHospitals'), sub: lang === 'hi' ? 'पेज' : 'Page', to: '/hospitals', kind: 'page' },
+      { id: 'p-compare', label: t('navCompare'), sub: lang === 'hi' ? 'पेज' : 'Page', to: '/compare', kind: 'page' },
+      { id: 'p-bill', label: t('navBillCheck'), sub: lang === 'hi' ? 'पेज' : 'Page', to: '/bill-check', kind: 'page' },
+      { id: 'p-plans', label: t('navPlans'), sub: lang === 'hi' ? 'पेज' : 'Page', to: '/plans', kind: 'page' },
+      { id: 'p-reports', label: t('navReports'), sub: lang === 'hi' ? 'पेज' : 'Page', to: '/reports', kind: 'page' },
+      { id: 'p-emergency', label: t('navEmergency'), sub: lang === 'hi' ? 'पेज' : 'Page', to: '/emergency', kind: 'page' },
+      { id: 'p-profile', label: t('navProfile'), sub: lang === 'hi' ? 'पेज' : 'Page', to: '/profile', kind: 'page' },
+      { id: 'p-model', label: t('navModelCard'), sub: lang === 'hi' ? 'पेज' : 'Page', to: '/model-card', kind: 'page' },
+    ];
+    const hEntries: SearchEntry[] = hospitals.map((h) => ({
+      id: `h-${h.id}`,
+      label: h.name,
+      sub: `${h.area}, ${h.city}`,
+      to: `/hospitals/${h.id}`,
+      kind: 'hospital',
+    }));
+    const tEntries: SearchEntry[] = treatments.map((tr) => ({
+      id: `t-${tr.id}`,
+      label: pick(tr.name, tr.name_hi),
+      sub: lang === 'hi' ? 'इलाज अनुमान' : 'Estimate cost',
+      to: `/estimator?treatment=${tr.id}`,
+      kind: 'treatment',
+    }));
+    return [...pages, ...tEntries, ...hEntries];
+  }, [hospitals, treatments, t, pick, lang]);
+
+  const results = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return allEntries.slice(0, 8);
+    return allEntries.filter((e) => e.label.toLowerCase().includes(q) || e.sub.toLowerCase().includes(q)).slice(0, 10);
+  }, [allEntries, query]);
+
+  useEffect(() => {
+    setActiveIdx(0);
+  }, [query]);
+
+  function handleKeyDown(e: React.KeyboardEvent) {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      onClose();
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setActiveIdx((i) => Math.min(results.length - 1, i + 1));
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setActiveIdx((i) => Math.max(0, i - 1));
+    } else if (e.key === 'Enter' && results[activeIdx]) {
+      e.preventDefault();
+      navigate(results[activeIdx].to);
+      onClose();
+    }
+  }
+
+  return (
+    <div className="more-backdrop" onClick={onClose} role="presentation">
+      <div
+        className="panel"
+        role="dialog"
+        aria-modal="true"
+        aria-label={lang === 'hi' ? 'तुरंत खोजें' : 'Instant Search'}
+        onClick={(e) => e.stopPropagation()}
+        style={{ width: 'min(560px, 94vw)', margin: '10vh auto 0', padding: 18, maxHeight: '76vh', overflow: 'auto' }}
+      >
+        <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
+          <input
+            ref={inputRef}
+            className="input"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={handleKeyDown}
+            placeholder={lang === 'hi' ? 'अस्पताल, इलाज या पेज खोजें...' : 'Search hospitals, treatments, or pages...'}
+            aria-label={lang === 'hi' ? 'खोजें' : 'Search'}
+          />
+          <button type="button" className="btn btn-ghost btn-small" onClick={onClose}>
+            {lang === 'hi' ? 'बंद करें' : 'Esc'}
+          </button>
+        </div>
+        {results.length ? (
+          <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 6 }}>
+            {results.map((item, idx) => (
+              <li key={item.id}>
+                <button
+                  type="button"
+                  className={`btn btn-small ${idx === activeIdx ? 'btn-primary' : 'btn-ghost'}`}
+                  style={{ width: '100%', justifyContent: 'space-between', textAlign: 'left' }}
+                  onClick={() => {
+                    navigate(item.to);
+                    onClose();
+                  }}
+                >
+                  <span>{item.label}</span>
+                  <span style={{ opacity: 0.75, fontSize: '0.82rem' }}>{item.sub}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
         ) : (
-          <Link to="/login" className="btn btn-primary btn-small">
-            {t('signIn')}
-          </Link>
+          <div>
+            <p className="empty-note">
+              {lang === 'hi' ? 'कोई परिणाम नहीं मिला। इनमें से एक आज़माएँ:' : 'No results found. Try one of these:'}
+            </p>
+            <div className="chip-row" style={{ marginTop: 8 }}>
+              <button type="button" className="chip" onClick={() => setQuery('Knee')}>Knee replacement</button>
+              <button type="button" className="chip" onClick={() => setQuery('Indore')}>Indore</button>
+              <button type="button" className="chip" onClick={() => setQuery('Emergency')}>Emergency</button>
+            </div>
+          </div>
         )}
       </div>
-    </header>
+    </div>
   );
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { user } = useAuth();
   const [moreOpen, setMoreOpen] = useState(false);
+  const [offline, setOffline] = useState(() => (typeof navigator !== 'undefined' ? !navigator.onLine : false));
   const location = useLocation();
 
   useEffect(() => {
     setMoreOpen(false);
   }, [location.pathname]);
+
+  useEffect(() => {
+    const goOffline = () => setOffline(true);
+    const goOnline = () => setOffline(false);
+    window.addEventListener('offline', goOffline);
+    window.addEventListener('online', goOnline);
+    return () => {
+      window.removeEventListener('offline', goOffline);
+      window.removeEventListener('online', goOnline);
+    };
+  }, []);
 
   const moreLinks = [
     { to: '/compare', key: 'navCompare' },
@@ -220,6 +402,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="app-shell">
       <AppHeader />
+      {offline ? (
+        <div role="status" className="notice" style={{ borderRadius: 0, textAlign: 'center', padding: '8px 16px' }}>
+          {lang === 'hi'
+            ? 'आप ऑफ़लाइन हैं — कैश्ड अस्पताल सूची उपलब्ध है।'
+            : 'You are offline — cached hospital browsing remains available.'}
+        </div>
+      ) : null}
 
       <main className="app-main">{children}</main>
 

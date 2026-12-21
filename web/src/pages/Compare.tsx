@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { PageHead } from '../components/Shell';
 import { ErrorNote, Field, Loading } from '../components/ui';
 import { useI18n } from '../i18n';
 import { api, queryString, ApiError } from '../lib/api';
 import { allowedRoomClasses, formatINR, formatPercent, resolveRoomClass } from '../lib/logic';
+import { downloadSummaryCardPng } from '../lib/shareVisual';
+import { useAuth } from '../state';
 import type { Area, FacilityCard } from './Hospitals';
 
 type Treatment = { id: string; name: string; name_hi: string; specialty: string; icu_allowed: boolean };
@@ -44,7 +46,10 @@ const PRIORITIES = [
 
 export default function Compare() {
   const { t, lang, pick } = useI18n();
+  const { user } = useAuth();
+  const navigate = useNavigate();
   const [params] = useSearchParams();
+  const shareToken = params.get('share');
   const [treatments, setTreatments] = useState<Treatment[]>([]);
   const [areas, setAreas] = useState<Area[]>([]);
   const [treatmentId, setTreatmentId] = useState(params.get('treatment') || 'knee_replacement');
@@ -54,6 +59,9 @@ export default function Compare() {
   const [priority, setPriority] = useState('lowest_cost');
   const [facilities, setFacilities] = useState<FacilityCard[]>([]);
   const [selected, setSelected] = useState<number[]>([]);
+  const [savedIds, setSavedIds] = useState<number[]>([]);
+  const [shareUrl, setShareUrl] = useState<string | null>(null);
+  const [shareCopied, setShareCopied] = useState(false);
   const [result, setResult] = useState<CompareResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [loadingFacilities, setLoadingFacilities] = useState(true);
@@ -67,6 +75,73 @@ export default function Compare() {
       .then((data) => setAreas(data.areas))
       .catch(() => undefined);
   }, []);
+
+  useEffect(() => {
+    if (!user) {
+      setSavedIds([]);
+      return;
+    }
+    api<{ facility_ids: number[] }>('/shortlist')
+      .then((d) => setSavedIds(d.facility_ids || []))
+      .catch(() => undefined);
+  }, [user]);
+
+  useEffect(() => {
+    if (!shareToken) return;
+    setBusy(true);
+    setError(null);
+    api<CompareResult>(`/shared/compare/${encodeURIComponent(shareToken)}`)
+      .then((data) => {
+        setResult(data);
+        setTreatmentId(data.treatment.id);
+        setCity(data.city);
+        setPriority(data.priority);
+        setBusy(false);
+      })
+      .catch((err) => {
+        setError(err instanceof ApiError ? err.message : 'Shared comparison not found.');
+        setBusy(false);
+      });
+  }, [shareToken]);
+
+  async function toggleSaveHospital(facilityId: number) {
+    if (!user) {
+      navigate('/login?next=/compare');
+      return;
+    }
+    const isSaved = savedIds.includes(facilityId);
+    if (isSaved) {
+      await api(`/shortlist/${facilityId}`, { method: 'DELETE' });
+      setSavedIds((prev) => prev.filter((id) => id !== facilityId));
+    } else {
+      await api('/shortlist', { method: 'POST', body: { facility_id: facilityId } });
+      setSavedIds((prev) => [...prev, facilityId]);
+    }
+  }
+
+  async function createShareLink() {
+    if (!result) return;
+    try {
+      const data = await api<{ token: string; share_path: string }>('/shared/compare', {
+        method: 'POST',
+        body: {
+          treatment_id: result.treatment.id,
+          hospital_ids: result.results.map((r) => r.facility.id),
+          priority: result.priority,
+          city: result.city.toLowerCase(),
+          room_class: result.results[0]?.estimate.room_class || 'semi_private',
+        },
+      });
+      const full = `${window.location.origin}${data.share_path}`;
+      setShareUrl(full);
+      navigator.clipboard?.writeText(full).then(() => {
+        setShareCopied(true);
+        setTimeout(() => setShareCopied(false), 2500);
+      }).catch(() => undefined);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Could not create share link.');
+    }
+  }
 
   const treatment = useMemo(() => treatments.find((item) => item.id === treatmentId), [treatments, treatmentId]);
   const rooms = allowedRoomClasses(Boolean(treatment?.icu_allowed));
@@ -236,7 +311,33 @@ export default function Compare() {
       {result ? (
         <section className="compare-results" aria-live="polite">
           <div className="weights-panel">
-            <h2 className="section-h">{t('weightsTitle')}</h2>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+              <h2 className="section-h" style={{ margin: 0 }}>{t('weightsTitle')}</h2>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <button type="button" className="btn btn-ghost btn-small" onClick={createShareLink}>
+                  {shareCopied ? (lang === 'hi' ? 'लिंक कॉपी हुआ' : 'Link copied!') : (lang === 'hi' ? 'तुलना साझा करें' : 'Share comparison')}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-small"
+                  onClick={() =>
+                    downloadSummaryCardPng({
+                      title: treatment ? pick(treatment.name, treatment.name_hi) : 'Hospital Comparison',
+                      subtitle: `${city} • ${result.results.length} hospitals`,
+                      rows: result.results.map((r) => ({
+                        label: `${r.facility.name} (${r.facility.area})`,
+                        value: `${formatINR(r.estimate.low)} – ${formatINR(r.estimate.high)} (mid ${formatINR(r.estimate.mid)})`,
+                      })),
+                      disclaimer: 'Indicative comparison card. No personal profile data included.',
+                      filename: `trace-compare-${city.toLowerCase()}.png`,
+                    })
+                  }
+                >
+                  {lang === 'hi' ? 'कार्ड डाउनलोड (PNG)' : 'Download Card (1080×1350)'}
+                </button>
+                {shareUrl ? <span className="hint" style={{ fontSize: 12 }}>{shareUrl}</span> : null}
+              </div>
+            </div>
             <div className="weights-row">
               <div className="weight">
                 <span>{t('weightsCost')}</span>
@@ -294,9 +395,18 @@ export default function Compare() {
                     <li key={index}>{reason}</li>
                   ))}
                 </ul>
-                <Link to={`/hospitals/${row.facility.id}`} className="btn btn-ghost btn-small">
-                  {t('viewFacility')}
-                </Link>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <Link to={`/hospitals/${row.facility.id}`} className="btn btn-ghost btn-small">
+                    {t('viewFacility')}
+                  </Link>
+                  <button
+                    type="button"
+                    className={`btn btn-small ${savedIds.includes(row.facility.id) ? 'btn-primary' : 'btn-ghost'}`}
+                    onClick={() => void toggleSaveHospital(row.facility.id)}
+                  >
+                    {savedIds.includes(row.facility.id) ? (lang === 'hi' ? 'सहेजा गया' : 'Saved') : (lang === 'hi' ? 'सहेजें' : 'Save')}
+                  </button>
+                </div>
               </article>
             ))}
           </div>

@@ -4,6 +4,7 @@ import { Loading } from '../components/ui';
 import { useI18n } from '../i18n';
 import { api, ApiError } from '../lib/api';
 import { clampPercent, formatINR, reminderLabel } from '../lib/logic';
+import { downloadSummaryCardPng } from '../lib/shareVisual';
 import { useAuth } from '../state';
 
 type PlanItem = { id: number; kind: string; title: string; planned_amount: number; due_date: string | null; done: boolean };
@@ -22,6 +23,8 @@ type Plan = {
   target_date: string | null;
   budget: number;
   notes: string;
+  expected_nights?: number;
+  estimated_range?: { low: number; mid: number; high: number } | null;
   items: PlanItem[];
   expenses: Expense[];
   reminders: Reminder[];
@@ -141,6 +144,10 @@ export default function PlanDetail() {
 
   return (
     <div className="page plan-page">
+      <div className="print-only-brand">
+        <strong>TRACE — Treatment Rate And Cost Estimator</strong>
+        <span>{lang === 'hi' ? 'तैयार तिथि' : 'Generated'}: {todayIso()}</span>
+      </div>
       <Link to="/plans" className="text-link back-link">{t('backToPlans')}</Link>
       <header className="plan-head">
         <div>
@@ -150,8 +157,36 @@ export default function PlanDetail() {
             {plan.facility_name ? `, ${plan.facility_name}` : ''}, {plan.city === 'Indore' ? (lang === 'hi' ? 'इंदौर' : 'Indore') : lang === 'hi' ? 'भोपाल' : 'Bhopal'}
             {plan.target_date ? `, ${t('targetDate')}: ${plan.target_date}` : ''}
           </p>
+          <p className="hint" style={{ marginTop: 6 }}>
+            {plan.expected_nights ? (lang === 'hi' ? `अनुमानित भर्ती: ${plan.expected_nights} रातें` : `Expected stay: ${plan.expected_nights} nights`) : (lang === 'hi' ? 'डे-केयर / ओपीडी प्रक्रिया' : 'Day-care / outpatient procedure')}
+            {plan.estimated_range ? ` • ${lang === 'hi' ? 'अनुमानित दायरा' : 'Indicative range'}: ${formatINR(plan.estimated_range.low)} – ${formatINR(plan.estimated_range.high)}` : ''}
+          </p>
         </div>
         <div className="plan-head-actions">
+          <button type="button" className="btn btn-primary btn-small" onClick={() => window.print()}>
+            {lang === 'hi' ? 'प्रिंट / PDF सहेजें' : 'Print / Save PDF'}
+          </button>
+          <button
+            type="button"
+            className="btn btn-ghost btn-small"
+            onClick={() =>
+              downloadSummaryCardPng({
+                title: plan.title,
+                subtitle: `${lang === 'hi' ? plan.treatment_name_hi : plan.treatment_name} • ${plan.city}`,
+                rows: [
+                  { label: lang === 'hi' ? 'अस्पताल' : 'Hospital', value: plan.facility_name || '—' },
+                  { label: lang === 'hi' ? 'अनुमानित भर्ती' : 'Expected stay', value: plan.expected_nights ? `${plan.expected_nights} nights` : 'Day-care / OPD' },
+                  { label: lang === 'hi' ? 'बजट' : 'Planned budget', value: formatINR(totals.budget) },
+                  { label: lang === 'hi' ? 'कुल खर्च' : 'Spent so far', value: formatINR(totals.spent) },
+                  { label: lang === 'hi' ? 'अनुमानित दायरा' : 'Indicative range', value: plan.estimated_range ? `${formatINR(plan.estimated_range.low)} – ${formatINR(plan.estimated_range.high)}` : '—' },
+                ],
+                disclaimer: 'Indicative care plan summary. Actual hospital charges may vary.',
+                filename: `trace-care-plan-${plan.id}.png`,
+              })
+            }
+          >
+            {lang === 'hi' ? 'सारांश कार्ड (PNG)' : 'Download Card (1080×1350)'}
+          </button>
           <a href={`/api/plans/${plan.id}/calendar.ics`} className="btn btn-ghost btn-small" download>{t('downloadCalendar')}</a>
           <button type="button" className="btn btn-ghost btn-small btn-danger-ghost" onClick={removePlan}>{t('deletePlan')}</button>
         </div>
@@ -293,6 +328,26 @@ export default function PlanDetail() {
             </div>
             <button type="submit" className="btn btn-primary btn-small">{t('add')}</button>
           </form>
+        </section>
+      </div>
+
+      <div className="split" style={{ marginTop: 24 }}>
+        <section className="plan-panel">
+          <h2 className="section-h">{lang === 'hi' ? 'दस्तावेज़ चेकलिस्ट' : 'Document checklist'}</h2>
+          <ul className="why-list">
+            <li>{lang === 'hi' ? 'पहचान पत्र (आधार / पैन) और पिछली रिपोर्ट्स' : 'Photo ID and previous lab/imaging reports'}</li>
+            <li>{lang === 'hi' ? 'डॉक्टर का पर्चा और चल रही दवाओं की सूची' : 'Doctor prescription and current medication list'}</li>
+            <li>{lang === 'hi' ? 'बीमा कार्ड / आयुष्मान भारत कार्ड (यदि लागू हो)' : 'Insurance card / PM-JAY / CGHS card (if applicable)'}</li>
+            <li>{lang === 'hi' ? 'अस्पताल से लिखित अनुमानित बिल' : 'Written itemized cost estimate from the hospital'}</li>
+          </ul>
+        </section>
+        <section className="plan-panel">
+          <h2 className="section-h">{lang === 'hi' ? 'डॉक्टर से पूछने योग्य सवाल' : 'Questions to ask the doctor'}</h2>
+          <ul className="why-list">
+            <li>{lang === 'hi' ? 'क्या यह प्रक्रिया डे-केयर है या भर्ती होना ज़रूरी है?' : 'Is this a day-care procedure or is overnight admission needed?'}</li>
+            <li>{lang === 'hi' ? 'इम्प्लांट, दवाइयाँ और फॉलो-अप जांच क्या पैकेज में शामिल हैं?' : 'Are implants, medicines, and follow-up visits included in the quote?'}</li>
+            <li>{lang === 'hi' ? 'यदि कमरा या स्टे बढ़ता है तो अतिरिक्त शुल्क क्या होगा?' : 'What are the per-day charges if the hospital stay is extended?'}</li>
+          </ul>
         </section>
       </div>
 
