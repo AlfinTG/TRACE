@@ -164,22 +164,6 @@ export default function Estimator() {
     <div className="page">
       <PageHead title={t('estimatorTitle')} body={t('estimatorBody')} />
 
-      {(activeSpecialty || healthcareContext.selected_hospital_name || selected) && (
-        <div className="tj-card" style={{ marginBottom: 16, padding: '10px 16px', background: 'var(--accent-soft)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
-          <span style={{ fontSize: '0.88rem' }}>
-            <strong>Preserved context:</strong>{' '}
-            {[
-              activeSpecialty && t(`sp_${activeSpecialty}`),
-              selected && pick(selected.name, selected.name_hi),
-              healthcareContext.selected_hospital_name,
-              city === 'bhopal' ? 'Bhopal' : 'Indore',
-            ]
-              .filter(Boolean)
-              .join(' • ')}
-          </span>
-        </div>
-      )}
-
       <div className="split">
         <form className="form-panel" onSubmit={runEstimate}>
           <Field label={t('treatment')} htmlFor="treatment">
