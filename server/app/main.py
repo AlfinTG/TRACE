@@ -11,7 +11,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .config import SEED_ON_START, WEB_DIST
 from .database import SessionLocal, init_db
-from .routers import admin, assistant, auth, billcheck, estimate, hospitals, meta, plans, profile, reports
+from .routers import admin, assistant, auth, billcheck, estimate, hospitals, meta, plans, profile, reports, shared, shortlist
 from .seed import seed_database
 
 
@@ -57,10 +57,32 @@ app.add_middleware(
 async def security_headers(request: Request, call_next):
     response = await call_next(request)
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
-    response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    response.headers.setdefault("X-Frame-Options", "DENY")
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
-    response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), payment=()")
+    response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()")
+    csp = (
+        "default-src 'self'; "
+        "script-src 'self'; "
+        "style-src 'self' 'unsafe-inline'; "
+        "img-src 'self' data: https://*.tile.openstreetmap.org; "
+        "font-src 'self' data:; "
+        "connect-src 'self'; "
+        "frame-ancestors 'none'"
+    )
+    response.headers.setdefault("Content-Security-Policy", csp)
     return response
+
+
+from fastapi import HTTPException as _HTTPException
+from starlette.exceptions import HTTPException as _StarletteHTTPException
+
+
+@app.exception_handler(_StarletteHTTPException)
+async def http_exception_handler(request: Request, exc: _StarletteHTTPException):
+    detail = exc.detail if isinstance(exc.detail, str) else "Request failed."
+    if exc.status_code == 404:
+        detail = detail or "Not found."
+    return JSONResponse(status_code=exc.status_code, content={"detail": detail})
 
 
 @app.exception_handler(Exception)
@@ -68,7 +90,7 @@ async def unhandled_exception_handler(request: Request, exc: Exception):
     return JSONResponse(status_code=500, content={"detail": "Something went wrong on the server. Please try again."})
 
 
-for router in (meta.router, auth.router, assistant.router, estimate.router, hospitals.router, billcheck.router, reports.router, plans.router, profile.router, admin.router):
+for router in (meta.router, auth.router, assistant.router, estimate.router, hospitals.router, billcheck.router, reports.router, plans.router, profile.router, admin.router, shared.router, shortlist.router):
     app.include_router(router)
 
 
