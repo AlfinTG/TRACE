@@ -63,6 +63,7 @@ export default function Assistant() {
   const { t, lang, pick } = useI18n();
   const [snap, setSnap] = useState<AssistantSnapshot>(loadSavedSnapshot);
   const [undoStack, setUndoStack] = useState<AssistantSnapshot[]>([]);
+  const [closingChat, setClosingChat] = useState(false);
   const [treatments, setTreatments] = useState<Treatment[]>([]);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
@@ -186,16 +187,25 @@ export default function Assistant() {
   }
 
   function resetConversation() {
-    if (busy) return;
-    const fresh = createInitialSnapshot();
-    setUndoStack([]);
-    setSnap(fresh);
-    setInput('');
-    setError(null);
-    try {
-      sessionStorage.removeItem(STORAGE_KEY);
-    } catch {
-      // ignore
+    if (busy || closingChat) return;
+    const clear = () => {
+      const fresh = createInitialSnapshot();
+      setUndoStack([]);
+      setSnap(fresh);
+      setInput('');
+      setError(null);
+      setClosingChat(false);
+      try {
+        sessionStorage.removeItem(STORAGE_KEY);
+      } catch {
+        // ignore
+      }
+    };
+    if (!isWelcome) {
+      setClosingChat(true);
+      window.setTimeout(clear, 220);
+    } else {
+      clear();
     }
   }
 
@@ -918,202 +928,252 @@ export default function Assistant() {
   return (
     <div className="page assistant-page">
       <div className={`ga-shell ${isWelcome ? 'ga-shell--welcome' : 'ga-shell--chat'}`}>
-        {!isWelcome ? (
-          <div className="ga-topbar ga-msg-in">
-            <div className="ga-topbar-left">
-              <HealthcareBot state={botState} size="sm" />
-              <div className="ga-topbar-title">
-                <strong>{lang === 'hi' ? 'TRACE स्वास्थ्य सहायक' : 'TRACE Healthcare Assistant'}</strong>
-                <span className="ga-bot-sub">
-                  {botState === 'thinking'
-                    ? lang === 'hi'
-                      ? 'सोच रहा हूँ...'
-                      : 'Thinking...'
-                    : botState === 'listening'
-                      ? lang === 'hi'
-                        ? 'सुन रहा हूँ...'
-                        : 'Listening...'
-                      : lang === 'hi'
-                        ? 'ऑनलाइन • मार्गदर्शन के लिए तैयार'
-                        : 'Online • Ready to guide'}
-                </span>
-              </div>
-              {progress ? (
-                <span className="ga-progress-pill">
-                  {lang === 'hi' ? `चरण ${progress.current}/${progress.total}` : `Step ${progress.current} of ${progress.total}`}
-                </span>
-              ) : null}
+        {isWelcome ? (
+          <>
+            <div className="ga-log ga-log--welcome" ref={logRef} aria-live="polite">
+              <WelcomeCard
+                lang={lang}
+                disabled={busy}
+                onSelectIntent={(intent) => void selectIntent(intent)}
+              />
             </div>
-            <div className="ga-topbar-actions">
-              {undoStack.length > 0 ? (
-                <button type="button" className="btn btn-ghost btn-small" onClick={goBack} disabled={busy}>
-                  {lang === 'hi' ? 'पिछला' : 'Back'}
-                </button>
-              ) : null}
-              <button type="button" className="btn btn-ghost btn-small" onClick={resetConversation} disabled={busy}>
-                {lang === 'hi' ? 'नई बातचीत' : 'New chat'}
-              </button>
-            </div>
-          </div>
-        ) : null}
 
-        <div className={`ga-log ${isWelcome ? 'ga-log--welcome' : ''}`} ref={logRef} aria-live="polite">
-          {snap.turns.map((turn: ChatTurn) => {
-            if (turn.role === 'patient') {
-              return (
-                <div className="bubble bubble-user ga-msg-in" key={turn.id}>
-                  <span className="bubble-label">{t('youSaid')}</span>
-                  <p>{lang === 'hi' ? turn.textHi || turn.text : turn.text}</p>
+            <ErrorNote message={error} />
+
+            <form className="chat-form ga-stagger ga-stagger-5" onSubmit={handleFreeTextSubmit}>
+              <label className="sr-only" htmlFor="chat-input">
+                {t('assistantPlaceholder')}
+              </label>
+              {listening ? (
+                <div className="chat-voice-bar" role="status" aria-live="polite">
+                  <div className="chat-wave" aria-hidden="true">
+                    {levels.map((lv, idx) => (
+                      <span
+                        key={idx}
+                        className="chat-wave-bar"
+                        style={{ height: `${Math.round(8 + lv * 22)}px`, animationDelay: `${idx * 70}ms` }}
+                      />
+                    ))}
+                  </div>
+                  <span className="chat-voice-text">
+                    {input.trim() ? input : lang === 'hi' ? 'सुन रहा हूँ... बोलिए' : 'Listening... speak your symptom'}
+                  </span>
                 </div>
-              );
-            }
-
-            if (turn.kind === 'welcome') {
-              return (
-                <WelcomeCard
-                  key={turn.id}
-                  lang={lang}
-                  disabled={busy}
-                  onSelectIntent={(intent) => void selectIntent(intent)}
+              ) : (
+                <input
+                  id="chat-input"
+                  className="input chat-input"
+                  placeholder={t('assistantPlaceholder')}
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  maxLength={1200}
+                  autoComplete="off"
                 />
-              );
-            }
-
-            if (turn.kind === 'triage' && turn.triage) {
-              return (
-                <div className="ga-msg-in" key={turn.id}>
-                  <TriageResultCard
-                    reply={turn.triage}
-                    hospitals={turn.hospitals?.items}
-                    city={turn.hospitals?.city || snap.city}
-                    lang={lang}
-                    t={t}
-                    pick={pick}
-                    onEstimateForSpecialty={() => void selectIntent('cost')}
-                  />
+              )}
+              <button
+                type="button"
+                className={`chat-mic-btn ${listening ? 'is-listening' : ''}`}
+                onClick={toggleVoice}
+                aria-pressed={listening}
+                aria-label={listening ? 'Stop listening' : 'Voice input'}
+                title={listening ? 'Stop listening' : 'Voice input'}
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                  <line x1="12" x2="12" y1="19" y2="22" />
+                </svg>
+              </button>
+              <button type="submit" className="btn btn-primary chat-send-btn" disabled={busy || input.trim().length < 2}>
+                {t('send')}
+              </button>
+            </form>
+          </>
+        ) : (
+          <div className={`ga-chat-box ${closingChat ? 'is-closing' : 'is-opening'}`}>
+            <div className="ga-topbar">
+              <div className="ga-topbar-left">
+                <HealthcareBot state={botState} size="sm" />
+                <div className="ga-topbar-title">
+                  <strong>{lang === 'hi' ? 'TRACE स्वास्थ्य सहायक' : 'TRACE Healthcare Assistant'}</strong>
+                  <span className="ga-bot-sub">
+                    {botState === 'thinking'
+                      ? lang === 'hi'
+                        ? 'सोच रहा हूँ...'
+                        : 'Thinking...'
+                      : botState === 'listening'
+                        ? lang === 'hi'
+                          ? 'सुन रहा हूँ...'
+                          : 'Listening...'
+                        : lang === 'hi'
+                          ? 'ऑनलाइन • मार्गदर्शन के लिए तैयार'
+                          : 'Online • Ready to guide'}
+                  </span>
                 </div>
-              );
-            }
-
-            if (turn.kind === 'hospitals' && turn.hospitals) {
-              return (
-                <div className="ga-msg-in" key={turn.id}>
-                  <HospitalListCard
-                    items={turn.hospitals.items}
-                    city={turn.hospitals.city}
-                    specialty={turn.hospitals.specialty}
-                    lang={lang}
-                    t={t}
-                  />
-                </div>
-              );
-            }
-
-            if (turn.kind === 'cost' && turn.estimate) {
-              return (
-                <div className="ga-msg-in" key={turn.id}>
-                  <CostResultCard estimate={turn.estimate} lang={lang} t={t} pick={pick} />
-                </div>
-              );
-            }
-
-            if (turn.kind === 'report' && turn.report) {
-              return (
-                <div className="ga-msg-in" key={turn.id}>
-                  <ReportResultCard report={turn.report} lang={lang} t={t} pick={pick} />
-                </div>
-              );
-            }
-
-            return (
-              <div className="bubble bubble-bot ga-question-bubble ga-msg-in" key={turn.id}>
-                <p>{lang === 'hi' ? turn.textHi || turn.text : turn.text}</p>
+                {progress ? (
+                  <span className="ga-progress-pill">
+                    {lang === 'hi' ? `चरण ${progress.current}/${progress.total}` : `Step ${progress.current} of ${progress.total}`}
+                  </span>
+                ) : null}
               </div>
-            );
-          })}
-
-          {busy ? (
-            <div className="bubble bubble-bot ga-typing-bubble ga-msg-in" role="status" aria-label={t('loading')}>
-              <span className="ga-dots" aria-hidden="true">
-                <i />
-                <i />
-                <i />
-              </span>
-              <span>{lang === 'hi' ? 'सोच रहा हूँ...' : 'Reviewing...'}</span>
-            </div>
-          ) : null}
-        </div>
-
-        <div className="ga-quick-wrap" key={snap.step}>
-          {renderQuickReplies(snap.step)}
-        </div>
-
-        <ErrorNote message={error} />
-
-        <form className={`chat-form ${isWelcome ? 'ga-stagger ga-stagger-5' : ''}`} onSubmit={handleFreeTextSubmit}>
-          <label className="sr-only" htmlFor="chat-input">
-            {t('assistantPlaceholder')}
-          </label>
-          {listening ? (
-            <div className="chat-voice-bar" role="status" aria-live="polite">
-              <div className="chat-wave" aria-hidden="true">
-                {levels.map((lv, idx) => (
-                  <span
-                    key={idx}
-                    className="chat-wave-bar"
-                    style={{ height: `${Math.round(8 + lv * 22)}px`, animationDelay: `${idx * 70}ms` }}
-                  />
-                ))}
+              <div className="ga-topbar-actions">
+                {undoStack.length > 0 ? (
+                  <button type="button" className="btn btn-ghost btn-small" onClick={goBack} disabled={busy || closingChat}>
+                    {lang === 'hi' ? 'पिछला' : 'Back'}
+                  </button>
+                ) : null}
+                <button type="button" className="btn btn-ghost btn-small" onClick={resetConversation} disabled={busy || closingChat}>
+                  {isResultStep
+                    ? lang === 'hi'
+                      ? 'पूर्ण / बंद करें'
+                      : 'Done / Close'
+                    : lang === 'hi'
+                      ? 'नई बातचीत'
+                      : 'New chat'}
+                </button>
               </div>
-              <span className="chat-voice-text">
-                {input.trim() ? input : lang === 'hi' ? 'सुन रहा हूँ... बोलिए' : 'Listening... speak your symptom'}
-              </span>
             </div>
-          ) : (
-            <input
-              id="chat-input"
-              className="input chat-input"
-              placeholder={
-                snap.step === 'report_input'
-                  ? lang === 'hi'
-                    ? 'यहाँ लैब रिपोर्ट पेस्ट करें...'
-                    : 'Paste lab report text here...'
-                  : t('assistantPlaceholder')
-              }
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              maxLength={1200}
-              autoComplete="off"
-            />
-          )}
-          <button
-            type="button"
-            className={`chat-mic-btn ${listening ? 'is-listening' : ''}`}
-            onClick={toggleVoice}
-            aria-pressed={listening}
-            aria-label={listening ? 'Stop listening' : 'Voice input'}
-            title={listening ? 'Stop listening' : 'Voice input'}
-          >
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
-              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-              <line x1="12" x2="12" y1="19" y2="22" />
-            </svg>
-          </button>
-          <button type="submit" className="btn btn-primary chat-send-btn" disabled={busy || input.trim().length < 2}>
-            {t('send')}
-          </button>
-        </form>
+
+            <div className="ga-log" ref={logRef} aria-live="polite">
+              {snap.turns
+                .filter((turn: ChatTurn) => turn.kind !== 'welcome')
+                .map((turn: ChatTurn) => {
+                  if (turn.role === 'patient') {
+                    return (
+                      <div className="bubble bubble-user ga-msg-in" key={turn.id}>
+                        <span className="bubble-label">{t('youSaid')}</span>
+                        <p>{lang === 'hi' ? turn.textHi || turn.text : turn.text}</p>
+                      </div>
+                    );
+                  }
+
+                  if (turn.kind === 'triage' && turn.triage) {
+                    return (
+                      <div className="ga-msg-in" key={turn.id}>
+                        <TriageResultCard
+                          reply={turn.triage}
+                          hospitals={turn.hospitals?.items}
+                          city={turn.hospitals?.city || snap.city}
+                          lang={lang}
+                          t={t}
+                          pick={pick}
+                          onEstimateForSpecialty={() => void selectIntent('cost')}
+                        />
+                      </div>
+                    );
+                  }
+
+                  if (turn.kind === 'hospitals' && turn.hospitals) {
+                    return (
+                      <div className="ga-msg-in" key={turn.id}>
+                        <HospitalListCard
+                          items={turn.hospitals.items}
+                          city={turn.hospitals.city}
+                          specialty={turn.hospitals.specialty}
+                          lang={lang}
+                          t={t}
+                        />
+                      </div>
+                    );
+                  }
+
+                  if (turn.kind === 'cost' && turn.estimate) {
+                    return (
+                      <div className="ga-msg-in" key={turn.id}>
+                        <CostResultCard estimate={turn.estimate} lang={lang} t={t} pick={pick} />
+                      </div>
+                    );
+                  }
+
+                  if (turn.kind === 'report' && turn.report) {
+                    return (
+                      <div className="ga-msg-in" key={turn.id}>
+                        <ReportResultCard report={turn.report} lang={lang} t={t} pick={pick} />
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <div className="bubble bubble-bot ga-question-bubble ga-msg-in" key={turn.id}>
+                      <p>{lang === 'hi' ? turn.textHi || turn.text : turn.text}</p>
+                    </div>
+                  );
+                })}
+
+              {busy ? (
+                <div className="bubble bubble-bot ga-typing-bubble ga-msg-in" role="status" aria-label={t('loading')}>
+                  <span className="ga-dots" aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                  <span>{lang === 'hi' ? 'सोच रहा हूँ...' : 'Reviewing...'}</span>
+                </div>
+              ) : null}
+            </div>
+
+            <div className="ga-quick-wrap" key={snap.step}>
+              {renderQuickReplies(snap.step)}
+            </div>
+
+            <ErrorNote message={error} />
+
+            <form className="chat-form" onSubmit={handleFreeTextSubmit}>
+              <label className="sr-only" htmlFor="chat-input">
+                {t('assistantPlaceholder')}
+              </label>
+              {listening ? (
+                <div className="chat-voice-bar" role="status" aria-live="polite">
+                  <div className="chat-wave" aria-hidden="true">
+                    {levels.map((lv, idx) => (
+                      <span
+                        key={idx}
+                        className="chat-wave-bar"
+                        style={{ height: `${Math.round(8 + lv * 22)}px`, animationDelay: `${idx * 70}ms` }}
+                      />
+                    ))}
+                  </div>
+                  <span className="chat-voice-text">
+                    {input.trim() ? input : lang === 'hi' ? 'सुन रहा हूँ... बोलिए' : 'Listening... speak your symptom'}
+                  </span>
+                </div>
+              ) : (
+                <input
+                  id="chat-input"
+                  className="input chat-input"
+                  placeholder={
+                    snap.step === 'report_input'
+                      ? lang === 'hi'
+                        ? 'यहाँ लैब रिपोर्ट पेस्ट करें...'
+                        : 'Paste lab report text here...'
+                      : t('assistantPlaceholder')
+                  }
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  maxLength={1200}
+                  autoComplete="off"
+                />
+              )}
+              <button
+                type="button"
+                className={`chat-mic-btn ${listening ? 'is-listening' : ''}`}
+                onClick={toggleVoice}
+                aria-pressed={listening}
+                aria-label={listening ? 'Stop listening' : 'Voice input'}
+                title={listening ? 'Stop listening' : 'Voice input'}
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                  <line x1="12" x2="12" y1="19" y2="22" />
+                </svg>
+              </button>
+              <button type="submit" className="btn btn-primary chat-send-btn" disabled={busy || input.trim().length < 2}>
+                {t('send')}
+              </button>
+            </form>
+          </div>
+        )}
       </div>
     </div>
   );
