@@ -94,9 +94,6 @@ for router in (meta.router, auth.router, assistant.router, estimate.router, hosp
     app.include_router(router)
 
 
-# ---------------------------------------------------------------------------
-# Serve the built React app (single service deploy on Render)
-# ---------------------------------------------------------------------------
 if WEB_DIST.exists():
     assets_dir = WEB_DIST / "assets"
     if assets_dir.exists():
