@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from ..database import SessionLocal, get_db
 from ..models import DocumentAccessLog, FamilyMember, MedicalDocument, User
+from ..rate_limit import rate_limit
 from ..security import get_current_user, require_user
 from ..services.document_intelligence import (
     ALLOWED_EXTENSIONS,
@@ -166,7 +167,7 @@ def list_documents(
     return {"documents": [serialize_document(d) for d in docs]}
 
 
-@router.post("/upload", status_code=status.HTTP_201_CREATED)
+@router.post("/upload", status_code=status.HTTP_201_CREATED, dependencies=[Depends(rate_limit("doc_upload", 20, 60))])
 async def upload_document(
     background_tasks: BackgroundTasks,
     file: UploadFile = File(...),
@@ -300,7 +301,7 @@ class DocumentAskIn(BaseModel):
     question: str = Field(min_length=2, max_length=600)
 
 
-@router.post("/{doc_id}/ask")
+@router.post("/{doc_id}/ask", dependencies=[Depends(rate_limit("doc_ask", 30, 60))])
 def ask_document(
     doc_id: int,
     payload: DocumentAskIn,

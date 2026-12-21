@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from collections import Counter
+import re
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
@@ -370,11 +371,16 @@ def admin_analytics(db: Session = Depends(get_db), admin: User = Depends(require
     triage_rows = list(db.scalars(select(TriageLog)))
     feedback_rows = list(db.scalars(select(AssistantFeedback)))
 
+    def _redact_pii(text: str) -> str:
+        text = re.sub(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", "[email]", text or "")
+        text = re.sub(r"\b(?:\+?\d[\d\s-]{7,}\d)\b", "[phone]", text)
+        return text[:160]
+
     band_widths = [((e.high - e.low) / e.mid * 100.0) for e in estimates if e.mid and e.mid > 0]
     avg_band_width = round(sum(band_widths) / len(band_widths), 1) if band_widths else 0.0
-    low_conf_queries = [t.query for t in triage_rows if not t.emergency and (t.confidence or 0) < 0.32][:10]
+    low_conf_queries = [_redact_pii(t.query) for t in triage_rows if not t.emergency and (t.confidence or 0) < 0.32][:10]
     negative_feedback = [
-        {"id": f.id, "question": f.question, "comment": f.comment, "created_at": f.created_at.isoformat() if f.created_at else None}
+        {"id": f.id, "question": _redact_pii(f.question), "comment": _redact_pii(f.comment), "created_at": f.created_at.isoformat() if f.created_at else None}
         for f in feedback_rows
         if f.vote == "down"
     ]

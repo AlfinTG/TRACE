@@ -721,6 +721,14 @@ def upload_document(journey_id: int, payload: DocumentUploadIn, db: Session = De
         raise HTTPException(status_code=422, detail="Invalid base64 file content.")
     if len(raw) == 0 or len(raw) > MAX_UPLOAD_BYTES:
         raise HTTPException(status_code=422, detail="File size must be between 1 byte and 2 MB.")
+    if ext == ".pdf" and not raw.lstrip().startswith(b"%PDF-"):
+        raise HTTPException(status_code=422, detail="File signature does not match a valid PDF.")
+    if ext in (".jpg", ".jpeg") and not raw.startswith(b"\xff\xd8\xff"):
+        raise HTTPException(status_code=422, detail="File signature does not match a valid JPEG.")
+    if ext == ".png" and not raw.startswith(b"\x89PNG\r\n\x1a\n"):
+        raise HTTPException(status_code=422, detail="File signature does not match a valid PNG.")
+    if any(sig in raw[:32768] for sig in (b"/JavaScript", b"<script", b"MZ\x90\x00")):
+        raise HTTPException(status_code=422, detail="Unsafe active content rejected.")
 
     user_dir = (UPLOAD_ROOT / str(user.id)).resolve()
     user_dir.mkdir(parents=True, exist_ok=True)
@@ -760,7 +768,12 @@ def download_document(journey_id: int, doc_id: int, db: Session = Depends(get_db
         raise HTTPException(status_code=403, detail="Invalid document path.")
     if not file_path.is_file():
         raise HTTPException(status_code=404, detail="Document file missing.")
-    return FileResponse(file_path, media_type=doc.mime_type or "application/octet-stream", filename=doc.file_name or file_path.name)
+    return FileResponse(
+        file_path,
+        media_type=doc.mime_type or "application/octet-stream",
+        filename=doc.file_name or file_path.name,
+        headers={"Cache-Control": "private, no-store"},
+    )
 
 
 @router.delete("/{journey_id}/documents/{doc_id}")

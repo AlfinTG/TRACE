@@ -10,6 +10,7 @@ import ai
 
 from ..database import get_db
 from ..models import AssistantFeedback, Facility, HealthProfile, PriceEntry, TriageLog, User
+from ..rate_limit import rate_limit
 from ..security import get_current_user, require_user
 
 router = APIRouter(prefix="/api/assistant", tags=["assistant"])
@@ -22,7 +23,7 @@ class ChatIn(BaseModel):
     history: list[dict] | None = None
 
 
-@router.post("/chat")
+@router.post("/chat", dependencies=[Depends(rate_limit("assistant_chat", 40, 60))])
 def chat(payload: ChatIn, db: Session = Depends(get_db), user: User | None = Depends(get_current_user)):
     message = payload.message.strip()
     lang = payload.lang if payload.lang in ("en", "hi") else None

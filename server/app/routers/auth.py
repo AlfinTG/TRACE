@@ -2,12 +2,13 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..models import AuthSession, User
+from ..models import AdminAuditLog, AuthSession, User
+from ..rate_limit import rate_limit
 from ..security import clear_session_cookie, create_session, get_current_user, hash_password, set_session_cookie, verify_password
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
@@ -17,6 +18,13 @@ class RegisterIn(BaseModel):
     name: str = Field(min_length=2, max_length=120)
     email: EmailStr
     password: str = Field(min_length=8, max_length=128)
+
+    @field_validator("password")
+    @classmethod
+    def password_strength(cls, v: str) -> str:
+        if not any(c.isalpha() for c in v) or not any(c.isdigit() for c in v):
+            raise ValueError("Password must contain at least one letter and one number.")
+        return v
 
 
 class LoginIn(BaseModel):
@@ -36,7 +44,7 @@ def user_public(user: User) -> dict:
     }
 
 
-@router.post("/register", status_code=status.HTTP_201_CREATED)
+@router.post("/register", status_code=status.HTTP_201_CREATED, dependencies=[Depends(rate_limit("auth_register", 10, 60))])
 def register(payload: RegisterIn, request: Request, response: Response, db: Session = Depends(get_db)):
     email = payload.email.strip().lower()
     if db.scalar(select(User).where(User.email == email)) is not None:
@@ -50,11 +58,22 @@ def register(payload: RegisterIn, request: Request, response: Response, db: Sess
     return {"user": user_public(user)}
 
 
-@router.post("/login")
+@router.post("/login", dependencies=[Depends(rate_limit("auth_login", 20, 60))])
 def login(payload: LoginIn, request: Request, response: Response, db: Session = Depends(get_db)):
     email = payload.email.strip().lower()
     user = db.scalar(select(User).where(User.email == email))
     if user is None or not verify_password(payload.password, user.password_hash):
+        db.add(
+            AdminAuditLog(
+                admin_email=email[:120],
+                modified_table="auth",
+                record_id=str(user.id) if user else "unknown",
+                operation="login_failed",
+                previous_value=None,
+                new_value={"client": request.client.host if request.client else "unknown"},
+            )
+        )
+        db.commit()
         raise HTTPException(status_code=401, detail="Email or password is not correct.")
     token = create_session(db, user)
     set_session_cookie(response, request, token)

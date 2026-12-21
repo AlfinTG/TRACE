@@ -46,18 +46,37 @@ app = FastAPI(
     openapi_url="/openapi.json",
 )
 
-_origins = [o.strip() for o in os.environ.get("TRACE_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",") if o.strip()]
+_origins = [o.strip() for o in os.environ.get("TRACE_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3003,http://127.0.0.1:3003").split(",") if o.strip()]
+MAX_REQUEST_BODY_BYTES = int(os.environ.get("TRACE_MAX_BODY_BYTES", str(12 * 1024 * 1024)))
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=_origins,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type", "Accept", "Authorization"],
 )
 
 
 @app.middleware("http")
 async def security_headers(request: Request, call_next):
+    # Reject oversized payloads before body buffering
+    content_length = request.headers.get("content-length")
+    if content_length:
+        try:
+            if int(content_length) > MAX_REQUEST_BODY_BYTES:
+                return JSONResponse(status_code=413, content={"detail": "Request payload is too large."})
+        except ValueError:
+            return JSONResponse(status_code=400, content={"detail": "Invalid Content-Length header."})
+
+    # Basic Origin check on state-changing requests when an Origin header is sent
+    if request.method in ("POST", "PUT", "PATCH", "DELETE"):
+        origin = request.headers.get("origin")
+        if origin:
+            host_origin = f"{request.url.scheme}://{request.headers.get('host', '')}"
+            if origin not in _origins and origin != host_origin:
+                return JSONResponse(status_code=403, content={"detail": "Cross-origin request rejected."})
+
     response = await call_next(request)
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
