@@ -141,9 +141,10 @@ export default function Landing() {
       const yEnd = relY(ctaRef.current, 0.20);
 
       if (isMobile) {
-        const railX = 16;
+        const railX = 14;
         const pts = [
           { id: 'hero', x: railX, y: heroStartY },
+          { id: 'dash', x: railX, y: dashY },
           { id: 'assistant', x: railX, y: y1 },
           { id: 'estimator', x: railX, y: y2 },
           { id: 'hospitals', x: railX, y: y3 },
@@ -151,8 +152,16 @@ export default function Landing() {
           { id: 'more', x: railX, y: y5 },
           { id: 'cta', x: railX, y: yEnd },
         ];
-        const d = `M ${railX} ${heroStartY} L ${railX} ${yEnd.toFixed(1)}`;
-        setThreadGeom({ width: w, height: h, d, milestones: pts });
+        // Subtle horizontal curve so SVG bounding box width > 0 (required by WebKit drop-shadow)
+        const segs: string[] = [`M ${railX} ${heroStartY.toFixed(1)}`];
+        for (let i = 0; i < pts.length - 1; i++) {
+          const a = pts[i];
+          const b = pts[i + 1];
+          const midY = (a.y + b.y) * 0.5;
+          const curveX = i % 2 === 0 ? railX + 7 : railX - 5;
+          segs.push(`Q ${curveX} ${midY.toFixed(1)}, ${b.x} ${b.y.toFixed(1)}`);
+        }
+        setThreadGeom({ width: w, height: h, d: segs.join(' '), milestones: pts });
         return;
       }
 

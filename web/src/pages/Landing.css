@@ -980,7 +980,11 @@
 /* Mobile */
 @media (max-width: 768px) {
   .lp-hero {
-    padding: 106px 16px 0;
+    padding: 106px 16px 0 34px;
+  }
+
+  .lp-final-cta {
+    padding: 88px 16px 80px 34px;
   }
 
   .lp-dash-body {
