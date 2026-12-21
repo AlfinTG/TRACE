@@ -35,5 +35,6 @@ def test_admin_feedback_counts(client):
 
 
 def test_anonymous_feedback_allowed(client):
-    r = client.post("/api/assistant/feedback", json={"reply_text": "anon", "rating": "up", "model_version": "m"})
+    c = client
+    r = c.post("/api/assistant/feedback", json={"reply_text": "anon", "rating": "up", "model_version": "m"})
     assert r.status_code == 201
