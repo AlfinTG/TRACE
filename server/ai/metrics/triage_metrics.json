@@ -1,1 +1,1 @@
-FULL_TRIAGE_METRICS_JSON
+{"model": "TF-IDF (word 1 to 2 grams + character 2 to 4 grams) plus 12 specialty signal counts, with Logistic Regression", "rows": 462, "train_rows": 369, "test_rows": 93, "classes": ["general_medicine", "cardiology", "orthopedics", "dermatology", "pediatrics", "gynecology", "neurology", "ent", "ophthalmology", "gastroenterology", "pulmonology", "psychiatry"], "test_accuracy": 0.7957, "macro_f1": 0.801, "trained_at": "2026-12-20 23:54 UTC"}
