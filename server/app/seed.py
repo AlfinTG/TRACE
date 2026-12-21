@@ -150,7 +150,6 @@ def migrate_roles(db: Session) -> int:
         if not user.role:
             user.role = "patient"
             count += 1
-    # Keep demo accounts' roles correct even if they were changed.
     for email, role in [(DEMO_PATIENT_EMAIL, "patient"), (DEMO_ADMIN_EMAIL, "admin")]:
         u = db.scalar(select(User).where(User.email == email))
         if u is not None and u.role != role:
