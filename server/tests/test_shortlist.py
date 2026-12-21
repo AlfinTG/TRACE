@@ -14,6 +14,7 @@ def test_shortlist_save_then_read(client):
     assert token
     assert saved.json()["url"] == f"/shortlist/{token}"
 
+    # Anyone can read it back, including a fresh client with no session.
     reader = TestClient(app)
     try:
         read = reader.get(f"/api/shortlist/{token}")
@@ -27,10 +28,12 @@ def test_shortlist_save_then_read(client):
 
 
 def test_shortlist_feedback_and_admin_counts(client):
+    # feedback stored with model version and reply text hash
     r = client.post("/api/assistant/feedback", json={"reply_text": "hello reply", "rating": "up", "model_version": "triage-v1"})
     assert r.status_code == 201, r.text
     assert r.json()["ok"] is True
 
+    # admin sees counts
     from conftest import DEMO_ADMIN
     assert client.post("/api/auth/login", json=DEMO_ADMIN).status_code == 200
     fb = client.get("/api/admin/feedback")
