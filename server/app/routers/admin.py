@@ -2,9 +2,10 @@
 from __future__ import annotations
 
 from collections import Counter
+from pathlib import Path
 import re
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -12,8 +13,30 @@ from sqlalchemy.orm import Session
 import ai
 
 from ..database import get_db
-from ..models import AdminAuditLog, AssistantFeedback, BillCheckLog, CarePlan, EstimateLog, Facility, PriceEntry, TriageLog, User
+from ..models import (
+    AdminAuditLog,
+    AssistantFeedback,
+    BillCheckLog,
+    CarePlan,
+    EstimateLog,
+    Facility,
+    PriceEntry,
+    QuestionImportLog,
+    QuestionLibraryEntry,
+    QuestionLibraryVersion,
+    QuestionQueryTelemetry,
+    TriageLog,
+    User,
+)
 from ..security import require_admin
+from ..services.question_intelligence import (
+    commit_import_entries,
+    create_library_version,
+    interpret_query,
+    parse_import_file,
+    preview_import_entries,
+    rollback_library_version,
+)
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
 
@@ -391,4 +414,240 @@ def admin_analytics(db: Session = Depends(get_db), admin: User = Depends(require
         "negative_feedback_count": len(negative_feedback),
         "negative_feedback": negative_feedback[:20],
         "average_estimate_band_width_percent": avg_band_width,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Admin Question Intelligence Management
+# ---------------------------------------------------------------------------
+
+class QuestionEntryIn(BaseModel):
+    category: str = Field(min_length=2, max_length=120)
+    intent: str = Field(min_length=2, max_length=60)
+    sub_intent: str = ""
+    question_text: str = Field(min_length=5, max_length=600)
+    language: str = "en"
+    variations: list[str] = Field(default_factory=list)
+    entities: list[str] = Field(default_factory=list)
+    required_info: list[str] = Field(default_factory=list)
+    optional_info: list[str] = Field(default_factory=list)
+    follow_up_strategy: str = ""
+    expected_outcome: str = ""
+    capability: str = "guided_navigation"
+    safety_note: str = ""
+    enabled: bool = True
+
+
+class QuestionEntryPatch(BaseModel):
+    category: str | None = None
+    intent: str | None = None
+    sub_intent: str | None = None
+    question_text: str | None = None
+    language: str | None = None
+    variations: list[str] | None = None
+    follow_up_strategy: str | None = None
+    capability: str | None = None
+    enabled: bool | None = None
+
+
+class ImportCommitIn(BaseModel):
+    filename: str = "upload.json"
+    file_format: str = "json"
+    entries: list[dict]
+    skipped_duplicates: int = 0
+    error_count: int = 0
+
+
+class QuestionTestIn(BaseModel):
+    query: str = Field(min_length=2, max_length=600)
+
+
+def _serialize_question(r: QuestionLibraryEntry) -> dict:
+    return {
+        "id": r.id,
+        "question_id": r.question_id,
+        "category": r.category,
+        "intent": r.intent,
+        "sub_intent": r.sub_intent,
+        "question_text": r.question_text,
+        "language": r.language,
+        "variations": r.variations or [],
+        "entities": r.entities or [],
+        "required_info": r.required_info or [],
+        "optional_info": r.optional_info or [],
+        "follow_up_strategy": r.follow_up_strategy,
+        "expected_outcome": r.expected_outcome,
+        "capability": r.capability,
+        "safety_note": r.safety_note,
+        "enabled": r.enabled,
+        "version_number": r.version_number,
+    }
+
+
+@router.get("/question-library")
+def admin_list_questions(
+    q: str = "",
+    category: str = "",
+    intent: str = "",
+    language: str = "",
+    enabled: str = "",
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin),
+):
+    rows = db.query(QuestionLibraryEntry).order_by(QuestionLibraryEntry.id.asc()).all()
+    categories = sorted({r.category for r in rows})
+    intents = sorted({r.intent for r in rows})
+
+    filtered = []
+    q_low = q.strip().lower()
+    for r in rows:
+        if category and r.category != category:
+            continue
+        if intent and r.intent != intent:
+            continue
+        if language and r.language != language:
+            continue
+        if enabled == "true" and not r.enabled:
+            continue
+        if enabled == "false" and r.enabled:
+            continue
+        if q_low and q_low not in r.question_text.lower() and q_low not in r.question_id.lower() and not any(q_low in v.lower() for v in (r.variations or [])):
+            continue
+        filtered.append(_serialize_question(r))
+
+    return {
+        "items": filtered,
+        "total": len(rows),
+        "filtered_count": len(filtered),
+        "categories": categories,
+        "intents": intents,
+    }
+
+
+@router.post("/question-library", status_code=201)
+def admin_create_question(payload: QuestionEntryIn, db: Session = Depends(get_db), admin: User = Depends(require_admin)):
+    dup = db.query(QuestionLibraryEntry).filter(func.lower(QuestionLibraryEntry.question_text) == payload.question_text.strip().lower()).first()
+    if dup:
+        raise HTTPException(status_code=409, detail=f"Duplicate of existing question {dup.question_id}")
+    count = db.scalar(select(func.count(QuestionLibraryEntry.id))) or 0
+    num = count + 1
+    qid = f"Q{num:03d}"
+    while db.query(QuestionLibraryEntry).filter(QuestionLibraryEntry.question_id == qid).first():
+        num += 1
+        qid = f"Q{num:03d}"
+    entry = QuestionLibraryEntry(question_id=qid, **payload.model_dump())
+    db.add(entry)
+    db.commit()
+    db.refresh(entry)
+    create_library_version(db, f"Added {qid}", admin.id)
+    return _serialize_question(entry)
+
+
+@router.patch("/question-library/{entry_id}")
+def admin_update_question(entry_id: int, payload: QuestionEntryPatch, db: Session = Depends(get_db), admin: User = Depends(require_admin)):
+    entry = db.get(QuestionLibraryEntry, entry_id)
+    if not entry:
+        raise HTTPException(status_code=404, detail="Question entry not found")
+    for k, v in payload.model_dump(exclude_none=True).items():
+        setattr(entry, k, v)
+    db.commit()
+    db.refresh(entry)
+    return _serialize_question(entry)
+
+
+@router.post("/question-library/upload-preview")
+async def admin_upload_preview(file: UploadFile = File(...), db: Session = Depends(get_db), admin: User = Depends(require_admin)):
+    content = await file.read()
+    if len(content) > 5 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="File exceeds 5 MB limit")
+    try:
+        raw_entries = parse_import_file(file.filename or "upload.json", content)
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    preview = preview_import_entries(raw_entries, db)
+    return {
+        "filename": file.filename or "upload",
+        "file_format": Path(file.filename or ".json").suffix.lstrip(".").lower() or "json",
+        **preview,
+    }
+
+
+@router.post("/question-library/upload-commit")
+def admin_upload_commit(payload: ImportCommitIn, db: Session = Depends(get_db), admin: User = Depends(require_admin)):
+    res = commit_import_entries(
+        db=db,
+        valid_entries=payload.entries,
+        filename=payload.filename,
+        file_format=payload.file_format,
+        skipped_duplicates=payload.skipped_duplicates,
+        error_count=payload.error_count,
+        user_id=admin.id,
+    )
+    return res
+
+
+@router.get("/question-library/versions")
+def admin_library_versions(db: Session = Depends(get_db), admin: User = Depends(require_admin)):
+    vers = db.query(QuestionLibraryVersion).order_by(QuestionLibraryVersion.version_number.desc()).limit(25).all()
+    imports = db.query(QuestionImportLog).order_by(QuestionImportLog.id.desc()).limit(25).all()
+    return {
+        "versions": [
+            {
+                "version_number": v.version_number,
+                "note": v.note,
+                "entry_count": v.entry_count,
+                "created_at": v.created_at.isoformat() if v.created_at else None,
+            }
+            for v in vers
+        ],
+        "imports": [
+            {
+                "id": im.id,
+                "filename": im.filename,
+                "file_format": im.file_format,
+                "added_count": im.added_count,
+                "skipped_duplicates": im.skipped_duplicates,
+                "error_count": im.error_count,
+                "created_at": im.created_at.isoformat() if im.created_at else None,
+            }
+            for im in imports
+        ],
+    }
+
+
+@router.post("/question-library/rollback/{version_number}")
+def admin_rollback_library(version_number: int, db: Session = Depends(get_db), admin: User = Depends(require_admin)):
+    try:
+        new_ver = rollback_library_version(db, version_number, admin.id)
+        return {"rolled_back_to": version_number, "new_version": new_ver.version_number, "entry_count": new_ver.entry_count}
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@router.post("/question-library/test")
+def admin_test_question(payload: QuestionTestIn, db: Session = Depends(get_db), admin: User = Depends(require_admin)):
+    return interpret_query(payload.query, db, surface="admin_test", log_telemetry=False)
+
+
+@router.get("/question-library/telemetry")
+def admin_question_telemetry(db: Session = Depends(get_db), admin: User = Depends(require_admin)):
+    rows = db.query(QuestionQueryTelemetry).order_by(QuestionQueryTelemetry.count.desc()).limit(50).all()
+    unrecognized = [r for r in rows if not r.was_recognized][:15]
+    return {
+        "top_queries": [
+            {
+                "query": r.normalized_query,
+                "surface": r.surface,
+                "matched_question_id": r.matched_question_id,
+                "matched_intent": r.matched_intent,
+                "similarity_score": r.similarity_score,
+                "was_recognized": r.was_recognized,
+                "count": r.count,
+            }
+            for r in rows[:20]
+        ],
+        "unrecognized": [
+            {"query": r.normalized_query, "surface": r.surface, "count": r.count, "score": r.similarity_score}
+            for r in unrecognized
+        ],
     }

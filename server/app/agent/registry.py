@@ -12,12 +12,16 @@ from sqlalchemy.orm import Session
 import ai
 
 from ..models import (
+    Appointment,
+    AppointmentReminder,
     CarePlan,
     Facility,
+    FamilyMember,
     GovernmentScheme,
     JourneyAppointment,
     JourneyMilestone,
     MedicalDocument,
+    MedicalHistoryEntry,
     PlanItem,
     ProviderEnquiry,
     TreatmentJourney,
@@ -100,6 +104,18 @@ class QueryUserDocumentsInput(BaseModel):
     compare_latest: bool = False
 
 
+class TriageSymptomInput(BaseModel):
+    query: str = Field(min_length=2, max_length=1200)
+    lang: str = Field(default="en", max_length=5)
+
+
+class CompareHospitalsInput(BaseModel):
+    treatment_id: str = Field(default="knee_replacement", max_length=80)
+    city: str = Field(default="Indore", max_length=60)
+    room_class: str = Field(default="semi_private", max_length=20)
+    limit: int = Field(default=3, ge=2, le=4)
+
+
 def _run_search_hospitals(params: dict[str, Any], db: Session, user: User) -> dict[str, Any]:
     city_clean = "Bhopal" if params["city"].strip().lower() == "bhopal" else "Indore"
     rows = list(db.scalars(select(Facility).where(Facility.city == city_clean).order_by(Facility.name)))
@@ -111,7 +127,16 @@ def _run_search_hospitals(params: dict[str, Any], db: Session, user: User) -> di
         "city": city_clean,
         "count": len(rows),
         "hospitals": [
-            {"id": f.id, "name": f.name, "area": f.area, "city": f.city, "type": f.type, "price_band": f.price_band, "emergency": f.emergency}
+            {
+                "id": f.id,
+                "name": f.name,
+                "area": f.area,
+                "city": f.city,
+                "type": f.type,
+                "price_band": f.price_band,
+                "emergency": f.emergency,
+                "doctors": (f.doctors or [])[:2],
+            }
             for f in rows
         ],
     }
@@ -308,6 +333,213 @@ def _run_query_user_documents(params: dict[str, Any], db: Session, user: User) -
     }
 
 
+def _run_triage_symptom(params: dict[str, Any], db: Session, user: User) -> dict[str, Any]:
+    data = TriageSymptomInput(**params)
+    res = ai.predict_specialty(data.query, lang=data.lang if data.lang in ("en", "hi") else "en")
+    return {
+        "triage": True,
+        "emergency": bool(res.get("emergency")),
+        "specialty": res.get("specialty") or "general_medicine",
+        "specialty_label": res.get("specialty_label") or "General Medicine",
+        "guidance": res.get("guidance") or "Guidance only — TRACE never provides a medical diagnosis. Please consult a qualified doctor.",
+        "emergency_message": res.get("emergency_message"),
+        "confidence": float(res.get("confidence") or 0.0),
+    }
+
+
+def _run_compare_hospitals(params: dict[str, Any], db: Session, user: User) -> dict[str, Any]:
+    from ..routers.estimate import CompareIn, compare
+
+    data = CompareHospitalsInput(**params)
+    city_clean = "Bhopal" if data.city.strip().lower() == "bhopal" else "Indore"
+    facs = list(db.scalars(select(Facility).where(Facility.city == city_clean).order_by(Facility.id.asc()).limit(data.limit)))
+    if len(facs) < 2:
+        return {"comparison": True, "city": city_clean, "rows": [], "summary": f"Not enough indexed hospitals in {city_clean} to compare."}
+    payload = CompareIn(
+        treatment_id=data.treatment_id,
+        hospital_ids=[f.id for f in facs],
+        city=city_clean.lower(),
+        room_class=data.room_class,
+        priority="best_match",
+    )
+    res = compare(payload, db)
+    rows = res.get("rows") or res.get("items") or []
+    return {
+        "comparison": True,
+        "city": city_clean,
+        "treatment_name": res.get("treatment", {}).get("name") or res.get("treatment_name") or data.treatment_id.replace("_", " ").title(),
+        "rows": [
+            {
+                "hospital_id": r.get("facility", {}).get("id") or r.get("hospital_id") or 0,
+                "hospital_name": r.get("facility", {}).get("name") or r.get("hospital_name") or "Hospital",
+                "price_band": r.get("facility", {}).get("price_band") or r.get("price_band") or "standard",
+                "low": r.get("estimate", {}).get("low") or r.get("low") or 0,
+                "mid": r.get("estimate", {}).get("mid") or r.get("mid") or 0,
+                "high": r.get("estimate", {}).get("high") or r.get("high") or 0,
+            }
+            for r in rows
+        ],
+    }
+
+
+class FamilyPhrInput(BaseModel):
+    relation_hint: str = "self"
+
+
+class RequestAppointmentInput(BaseModel):
+    family_member_id: int | None = None
+    hospital_id: int | None = None
+    hospital_name: str = ""
+    doctor_name: str = "Consulting Specialist"
+    specialty: str = "general_medicine"
+    preferred_date: str = ""
+    preferred_time: str = "10:00"
+    notes: str = ""
+
+
+class RescheduleAppointmentInput(BaseModel):
+    appointment_id: int
+    preferred_date: str
+    preferred_time: str = "10:00"
+
+
+class CancelAppointmentInput(BaseModel):
+    appointment_id: int
+
+
+def _resolve_family_member(db: Session, user: User, relation_hint: str) -> FamilyMember | None:
+    low = (relation_hint or "").lower()
+    if not low or low == "self":
+        return None
+    members = db.scalars(select(FamilyMember).where(FamilyMember.user_id == user.id).order_by(FamilyMember.id.asc())).all()
+    aliases = {
+        "father": ("father", "papa", "dad"),
+        "mother": ("mother", "mummy", "mom", "maa"),
+        "spouse": ("spouse", "wife", "husband"),
+        "child": ("child", "son", "daughter", "baby"),
+    }
+    for m in members:
+        rel_low = (m.relation or "").lower()
+        name_low = (m.full_name or "").lower()
+        if rel_low in low or name_low in low:
+            return m
+        for key, words in aliases.items():
+            if any(w in low for w in words) and (key in rel_low or any(w in rel_low for w in words)):
+                return m
+    return None
+
+
+def _run_get_family_phr(params: dict[str, Any], db: Session, user: User) -> dict[str, Any]:
+    data = FamilyPhrInput(**params)
+    member = _resolve_family_member(db, user, data.relation_hint)
+    if member is not None and not getattr(member, "consent_granted", True):
+        return {
+            "phr_summary": True,
+            "blocked": True,
+            "profile_name": member.full_name,
+            "relation": member.relation,
+            "message": f"Access to {member.full_name}'s health records is paused because consent was revoked.",
+            "documents": [],
+            "history": [],
+            "appointments": [],
+        }
+
+    doc_stmt = select(MedicalDocument).where(MedicalDocument.user_id == user.id)
+    hist_stmt = select(MedicalHistoryEntry).where(MedicalHistoryEntry.user_id == user.id)
+    appt_stmt = select(Appointment).where(Appointment.user_id == user.id, Appointment.status != "cancelled")
+    if member is not None:
+        doc_stmt = doc_stmt.where(MedicalDocument.family_member_id == member.id)
+        hist_stmt = hist_stmt.where(MedicalHistoryEntry.family_member_id == member.id)
+        appt_stmt = appt_stmt.where(Appointment.family_member_id == member.id)
+    elif (data.relation_hint or "").lower() == "self":
+        doc_stmt = doc_stmt.where(MedicalDocument.family_member_id.is_(None))
+        hist_stmt = hist_stmt.where(MedicalHistoryEntry.family_member_id.is_(None))
+
+    docs = db.scalars(doc_stmt.order_by(MedicalDocument.created_at.desc()).limit(5)).all()
+    hist = db.scalars(hist_stmt.order_by(MedicalHistoryEntry.created_at.desc()).limit(5)).all()
+    appts = db.scalars(appt_stmt.order_by(Appointment.preferred_date.asc()).limit(5)).all()
+    return {
+        "phr_summary": True,
+        "blocked": False,
+        "family_member_id": member.id if member else None,
+        "profile_name": member.full_name if member else user.name,
+        "relation": member.relation if member else "Self",
+        "documents": [{"id": d.id, "title": d.title, "category": d.category, "document_date": d.document_date} for d in docs],
+        "history": [{"id": h.id, "entry_type": h.entry_type, "title": h.title, "source_type": h.source_type} for h in hist],
+        "appointments": [{"id": a.id, "doctor_name": a.doctor_name, "hospital_name": a.hospital_name, "preferred_date": a.preferred_date, "status": a.status} for a in appts],
+    }
+
+
+def _run_request_appointment(params: dict[str, Any], db: Session, user: User) -> dict[str, Any]:
+    data = RequestAppointmentInput(**params)
+    pref_date = data.preferred_date or (date.today() + timedelta(days=2)).isoformat()
+    hosp_name = data.hospital_name
+    ext_contact = ""
+    if data.hospital_id:
+        fac = db.get(Facility, data.hospital_id)
+        if fac:
+            hosp_name = fac.name
+            ext_contact = f"{fac.address}, {fac.area}, {fac.city}"
+    appt = Appointment(
+        user_id=user.id,
+        family_member_id=data.family_member_id,
+        hospital_id=data.hospital_id,
+        hospital_name=hosp_name or "Selected Hospital",
+        doctor_name=data.doctor_name,
+        specialty=data.specialty,
+        preferred_date=pref_date,
+        preferred_time=data.preferred_time,
+        appointment_type="in_person",
+        status="requested",
+        booking_mode="manual_request",
+        preparation_questions=["What tests or reports should I bring?", "What are the expected consultation steps?"],
+        notes=data.notes,
+        external_contact=ext_contact,
+    )
+    db.add(appt)
+    db.flush()
+    db.add(
+        AppointmentReminder(
+            appointment_id=appt.id,
+            user_id=user.id,
+            remind_at=f"{pref_date} 08:00",
+            channel="in_app",
+            status="pending",
+            message=f"Upcoming healthcare appointment on {pref_date} at {data.preferred_time}",
+        )
+    )
+    db.commit()
+    db.refresh(appt)
+    return {
+        "appointment_id": appt.id,
+        "title": f"Appointment request at {appt.hospital_name} ({pref_date})",
+        "status": appt.status,
+        "link": "/appointments",
+    }
+
+
+def _run_reschedule_appointment(params: dict[str, Any], db: Session, user: User) -> dict[str, Any]:
+    data = RescheduleAppointmentInput(**params)
+    appt = db.get(Appointment, data.appointment_id)
+    if appt is None or appt.user_id != user.id:
+        raise ValueError("Appointment not found")
+    appt.preferred_date = data.preferred_date
+    appt.preferred_time = data.preferred_time
+    appt.status = "rescheduled"
+    db.commit()
+    return {"appointment_id": appt.id, "title": f"Rescheduled appointment #{appt.id} to {data.preferred_date}", "link": "/appointments"}
+
+
+def _run_cancel_appointment(params: dict[str, Any], db: Session, user: User) -> dict[str, Any]:
+    data = CancelAppointmentInput(**params)
+    appt = db.get(Appointment, data.appointment_id)
+    if appt is None or appt.user_id != user.id:
+        raise ValueError("Appointment not found")
+    appt.status = "cancelled"
+    db.commit()
+    return {"appointment_id": appt.id, "title": f"Cancelled appointment #{appt.id}", "link": "/appointments"}
+
+
 TOOL_REGISTRY: dict[str, ToolSpec] = {
     "search_hospitals": ToolSpec(
         name="search_hospitals",
@@ -408,5 +640,65 @@ TOOL_REGISTRY: dict[str, ToolSpec] = {
         has_external_side_effects=False,
         schema=QueryUserDocumentsInput,
         handler=_run_query_user_documents,
+    ),
+    "triage_symptom": ToolSpec(
+        name="triage_symptom",
+        description="Screen symptoms for emergency red flags and suggest a relevant specialty without diagnosing",
+        allowed_roles={"patient", "admin"},
+        mode="read",
+        requires_approval=False,
+        has_external_side_effects=False,
+        schema=TriageSymptomInput,
+        handler=_run_triage_symptom,
+    ),
+    "compare_hospitals": ToolSpec(
+        name="compare_hospitals",
+        description="Compare indexed hospitals side by side for a treatment and city",
+        allowed_roles={"patient", "admin"},
+        mode="read",
+        requires_approval=False,
+        has_external_side_effects=False,
+        schema=CompareHospitalsInput,
+        handler=_run_compare_hospitals,
+    ),
+    "get_family_phr_summary": ToolSpec(
+        name="get_family_phr_summary",
+        description="Retrieve authorized Personal Health Records, medical history, and appointments for self or a consented family member",
+        allowed_roles={"patient", "admin"},
+        mode="read",
+        requires_approval=False,
+        has_external_side_effects=False,
+        schema=FamilyPhrInput,
+        handler=_run_get_family_phr,
+    ),
+    "request_appointment": ToolSpec(
+        name="request_appointment",
+        description="Create an appointment request with pre-visit checklist and reminder (requires user approval)",
+        allowed_roles={"patient", "admin"},
+        mode="write",
+        requires_approval=True,
+        has_external_side_effects=True,
+        schema=RequestAppointmentInput,
+        handler=_run_request_appointment,
+    ),
+    "reschedule_appointment": ToolSpec(
+        name="reschedule_appointment",
+        description="Reschedule an existing appointment (requires user approval)",
+        allowed_roles={"patient", "admin"},
+        mode="write",
+        requires_approval=True,
+        has_external_side_effects=False,
+        schema=RescheduleAppointmentInput,
+        handler=_run_reschedule_appointment,
+    ),
+    "cancel_appointment": ToolSpec(
+        name="cancel_appointment",
+        description="Cancel an existing appointment (requires user approval)",
+        allowed_roles={"patient", "admin"},
+        mode="write",
+        requires_approval=True,
+        has_external_side_effects=False,
+        schema=CancelAppointmentInput,
+        handler=_run_cancel_appointment,
     ),
 }

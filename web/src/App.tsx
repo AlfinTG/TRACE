@@ -1,5 +1,7 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AppShell } from './components/Shell';
+import { Loading } from './components/ui';
+import { useAuth } from './state';
 import Admin from './pages/Admin';
 import Assistant from './pages/Assistant';
 import AuthPage from './pages/Auth';
@@ -8,6 +10,8 @@ import Compare from './pages/Compare';
 import DocumentIntelligence from './pages/DocumentIntelligence';
 import Emergency from './pages/Emergency';
 import Estimator from './pages/Estimator';
+import HealthRecords from './pages/HealthRecords';
+import Appointments from './pages/Appointments';
 import HospitalDetail from './pages/HospitalDetail';
 import Hospitals from './pages/Hospitals';
 import JourneyDetail from './pages/JourneyDetail';
@@ -25,6 +29,23 @@ import Sources from './pages/Sources';
 
 function Shell({ children }: { children: React.ReactNode }) {
   const location = useLocation();
+  const { user, loading } = useAuth();
+  const isPublicShare = location.pathname === '/compare' && new URLSearchParams(location.search).has('share');
+
+  if (!isPublicShare) {
+    if (loading) {
+      return (
+        <div className="page" style={{ padding: '60px 20px', textAlign: 'center' }}>
+          <Loading label="Checking session..." />
+        </div>
+      );
+    }
+    if (!user) {
+      const next = encodeURIComponent(location.pathname + location.search);
+      return <Navigate to={`/login?next=${next}`} replace />;
+    }
+  }
+
   return (
     <AppShell>
       <div key={location.pathname} className="route-view">
@@ -56,6 +77,8 @@ export default function App() {
       <Route path="/schemes/:slug" element={<Shell><SchemeDetail /></Shell>} />
       <Route path="/reports" element={<Shell><Reports /></Shell>} />
       <Route path="/documents" element={<Shell><DocumentIntelligence /></Shell>} />
+      <Route path="/records" element={<Shell><HealthRecords /></Shell>} />
+      <Route path="/appointments" element={<Shell><Appointments /></Shell>} />
       <Route path="/profile" element={<Shell><Profile /></Shell>} />
       <Route path="/provider" element={<Shell><ProviderAgent /></Shell>} />
       <Route path="/sources" element={<Shell><Sources /></Shell>} />

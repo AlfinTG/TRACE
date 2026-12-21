@@ -266,3 +266,114 @@ def test_agent_conversational_clarification_and_inline_approval():
     assert fresh.status_code == 200
     assert fresh.json()["session_id"] is None
     assert fresh.json()["messages"] == []
+
+
+def test_conversational_scenarios_cardiologist_doc_bill_cost_symptom():
+    c = _login("agent_scenarios@example.com", "Scenario Patient", role="patient", tier="premium")
+
+    # A. Hospital discovery with city clarification -> cardiology search
+    a1 = client.post("/api/agent/message", cookies=c, json={"surface": "patient", "message": "I need a good cardiologist."}).json()
+    assert a1["clarification"] is True
+    a2 = client.post("/api/agent/message", cookies=c, json={"session_id": a1["session_id"], "surface": "patient", "message": "Indore"}).json()
+    assert any(card["type"] == "hospitals" for card in a2["messages"][-1]["cards"])
+
+    # B. Medical document invitation
+    b1 = client.post("/api/agent/message", cookies=c, json={"surface": "patient", "message": "I received my blood test report."}).json()
+    assert b1["clarification"] is True
+    assert "attach" in b1["messages"][-1]["content"].lower()
+
+    # C. Bill verification with treatment clarification
+    c1 = client.post("/api/agent/message", cookies=c, json={"surface": "patient", "message": "My hospital charged me 85000."}).json()
+    assert c1["clarification"] is True
+    c2 = client.post("/api/agent/message", cookies=c, json={"session_id": c1["session_id"], "surface": "patient", "message": "Cataract surgery"}).json()
+    assert any(card["type"] == "bill_check" for card in c2["messages"][-1]["cards"])
+
+    # D. Treatment cost estimation
+    d1 = client.post("/api/agent/message", cookies=c, json={"surface": "patient", "message": "How much does knee replacement cost in Indore?"}).json()
+    assert any(card["type"] == "estimate" for card in d1["messages"][-1]["cards"])
+
+    # E. General symptom guidance -> duration/severity follow-up -> triage + hospitals
+    e1 = client.post("/api/agent/message", cookies=c, json={"surface": "patient", "message": "I have been experiencing a headache."}).json()
+    assert e1["clarification"] is True
+    e2 = client.post("/api/agent/message", cookies=c, json={"session_id": e1["session_id"], "surface": "patient", "message": "2-3 days • Moderate"}).json()
+    assert any(card["type"] == "triage" for card in e2["messages"][-1]["cards"])
+
+    # F. Side-by-side hospital comparison
+    f1 = client.post("/api/agent/message", cookies=c, json={"surface": "patient", "message": "Compare hospitals for knee replacement in Indore"}).json()
+    assert any(card["type"] == "comparison" for card in f1["messages"][-1]["cards"])
+
+    # G. Progressive scheme discovery + mid-conversation intent switch
+    g1 = client.post("/api/agent/message", cookies=c, json={"surface": "patient", "message": "Will you help me find a scheme?"}).json()
+    assert g1["clarification"] is True
+    assert "support" in g1["messages"][-1]["content"].lower()
+    g2 = client.post("/api/agent/message", cookies=c, json={"session_id": g1["session_id"], "surface": "patient", "message": "Financial assistance"}).json()
+    assert g2["clarification"] is True
+    assert "state" in g2["messages"][-1]["content"].lower()
+    g3 = client.post("/api/agent/message", cookies=c, json={"session_id": g1["session_id"], "surface": "patient", "message": "Madhya Pradesh"}).json()
+    assert any(card["type"] == "schemes" for card in g3["messages"][-1]["cards"])
+    g4 = client.post("/api/agent/message", cookies=c, json={"session_id": g1["session_id"], "surface": "patient", "message": "Actually, I want to find a hospital in Indore instead."}).json()
+    assert any(card["type"] == "hospitals" for card in g4["messages"][-1]["cards"])
+
+
+def test_login_welcome_session_id_and_first_login_flag():
+    email = "welcome_flow@example.com"
+    with SessionLocal() as db:
+        old = db.query(User).filter(User.email == email).first()
+        if old is not None:
+            db.delete(old)
+            db.commit()
+    reg = client.post("/api/auth/register", json={"name": "Welcome User", "email": email, "password": "StrongPassword123!"})
+    assert reg.status_code in (200, 201)
+    u1 = reg.json()["user"]
+    assert u1["is_first_login"] is True
+    sid1 = u1["auth_session_id"]
+    assert isinstance(sid1, str) and len(sid1) > 0
+
+    # Refresh (/me) returns the same auth_session_id (so frontend won't replay greeting)
+    me1 = client.get("/api/auth/me", cookies=dict(reg.cookies)).json()["user"]
+    assert me1["auth_session_id"] == sid1
+
+    # Logout & subsequent login issues a new auth_session_id and marks is_first_login = False
+    client.post("/api/auth/logout", cookies=dict(reg.cookies))
+    relogin = client.post("/api/auth/login", json={"email": email, "password": "StrongPassword123!"})
+    assert relogin.status_code == 200
+    u2 = relogin.json()["user"]
+    assert u2["is_first_login"] is False
+    assert u2["auth_session_id"] != sid1
+
+
+def test_intelligent_follow_up_and_context_preservation():
+    c = _login("agent_followup@example.com", "Followup Patient", role="patient", tier="premium")
+
+    # 1. Scheme surgery follow-up + context-preserving switch
+    s1 = client.post("/api/agent/message", cookies=c, json={"surface": "patient", "message": "Help me find a healthcare scheme"}).json()
+    assert s1["clarification"] is True
+    s2 = client.post("/api/agent/message", cookies=c, json={"session_id": s1["session_id"], "surface": "patient", "message": "Financial assistance for surgery"}).json()
+    assert s2["clarification"] is True
+    assert "state" in s2["messages"][-1]["content"].lower()
+    s3 = client.post("/api/agent/message", cookies=c, json={"session_id": s1["session_id"], "surface": "patient", "message": "Madhya Pradesh"}).json()
+    assert s3["clarification"] is True
+    assert "surgery" in s3["messages"][-1]["content"].lower()
+    s4 = client.post("/api/agent/message", cookies=c, json={"session_id": s1["session_id"], "surface": "patient", "message": "Heart surgery"}).json()
+    assert any(card["type"] == "schemes" for card in s4["messages"][-1]["cards"])
+    s5 = client.post("/api/agent/message", cookies=c, json={"session_id": s1["session_id"], "surface": "patient", "message": "Actually, help me find a hospital"}).json()
+    assert s5["clarification"] is True
+    assert "city" in s5["messages"][-1]["content"].lower()
+    s6 = client.post("/api/agent/message", cookies=c, json={"session_id": s1["session_id"], "surface": "patient", "message": "Indore"}).json()
+    assert any(card["type"] == "hospitals" for card in s6["messages"][-1]["cards"])
+
+    # 2. Cost without procedure -> progressive follow-up -> estimate card
+    c1 = client.post("/api/agent/message", cookies=c, json={"surface": "patient", "message": "How much does surgery cost?"}).json()
+    assert c1["clarification"] is True
+    assert "treatment" in c1["messages"][-1]["content"].lower()
+    c2 = client.post("/api/agent/message", cookies=c, json={"session_id": c1["session_id"], "surface": "patient", "message": "Knee replacement in Indore"}).json()
+    assert any(card["type"] == "estimate" for card in c2["messages"][-1]["cards"])
+
+    # 3. Bill without treatment or amount -> progressive follow-ups -> bill_check card
+    b1 = client.post("/api/agent/message", cookies=c, json={"surface": "patient", "message": "Can you check my hospital bill?"}).json()
+    assert b1["clarification"] is True
+    b2 = client.post("/api/agent/message", cookies=c, json={"session_id": b1["session_id"], "surface": "patient", "message": "Cataract surgery"}).json()
+    assert b2["clarification"] is True
+    assert "amount" in b2["messages"][-1]["content"].lower()
+    b3 = client.post("/api/agent/message", cookies=c, json={"session_id": b1["session_id"], "surface": "patient", "message": "85000"}).json()
+    assert any(card["type"] == "bill_check" for card in b3["messages"][-1]["cards"])

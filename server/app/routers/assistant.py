@@ -12,8 +12,19 @@ from ..database import get_db
 from ..models import AssistantFeedback, Facility, HealthProfile, PriceEntry, TriageLog, User
 from ..rate_limit import rate_limit
 from ..security import get_current_user, require_user
+from ..services.question_intelligence import interpret_query
 
 router = APIRouter(prefix="/api/assistant", tags=["assistant"])
+
+
+class InterpretIn(BaseModel):
+    message: str = Field(min_length=2, max_length=1200)
+
+
+@router.post("/interpret", dependencies=[Depends(rate_limit("assistant_interpret", 60, 60))])
+def interpret_assistant_query(payload: InterpretIn, db: Session = Depends(get_db)):
+    """Semantic Question Library interpretation for Guided Assistant (free & guest-safe)."""
+    return interpret_query(payload.message.strip(), db, surface="guided_assistant", log_telemetry=True)
 
 
 class ChatIn(BaseModel):

@@ -58,6 +58,14 @@ export type AgentCard =
     }
   | { type: 'emergency'; message: string }
   | {
+      type: 'phr_summary';
+      profile_name: string;
+      relation: string;
+      documents: { id: number; title: string; category: string; document_date?: string }[];
+      history: { id: number; entry_type: string; title: string }[];
+      appointments: { id: number; doctor_name: string; hospital_name: string; preferred_date: string; status: string }[];
+    }
+  | {
       type: 'document_qa';
       document_id?: number | null;
       document_title?: string | null;
@@ -80,6 +88,25 @@ export type AgentCard =
       }[];
       summary: string;
       disclaimer: string;
+    }
+  | {
+      type: 'triage';
+      specialty_label: string;
+      guidance: string;
+      emergency?: boolean;
+    }
+  | {
+      type: 'comparison';
+      city: string;
+      treatment_name: string;
+      rows: {
+        hospital_id: number;
+        hospital_name: string;
+        price_band: string;
+        low: number;
+        mid: number;
+        high: number;
+      }[];
     };
 
 export type AgentChatMessage = {
@@ -496,6 +523,100 @@ export const AgentChatCards: React.FC<Props> = ({
                 </div>
               )}
               <div className="muted" style={{ fontSize: '0.75rem' }}>{card.disclaimer}</div>
+            </div>
+          );
+        }
+
+        if (card.type === 'triage') {
+          return (
+            <div key={idx} style={cardStyle}>
+              <div style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--ink)', marginBottom: '4px' }}>
+                Suggested Specialty: {card.specialty_label}
+              </div>
+              <div className="muted" style={{ fontSize: '0.82rem', lineHeight: 1.45 }}>
+                {card.guidance}
+              </div>
+            </div>
+          );
+        }
+
+        if (card.type === 'comparison') {
+          return (
+            <div key={idx} style={cardStyle}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginBottom: '8px', flexWrap: 'wrap' }}>
+                <strong style={{ fontSize: '0.9rem', color: 'var(--ink)' }}>
+                  Hospital Comparison — {card.treatment_name} ({card.city})
+                </strong>
+                <Link to="/compare" style={{ fontSize: '0.8rem', color: 'var(--ink)', textDecoration: 'underline' }}>
+                  Open Compare
+                </Link>
+              </div>
+              <div style={{ display: 'grid', gap: '6px' }}>
+                {card.rows.map((r) => (
+                  <Link
+                    key={r.hospital_id}
+                    to={`/hospitals/${r.hospital_id}`}
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      gap: '10px',
+                      padding: '8px 10px',
+                      borderRadius: '10px',
+                      background: 'var(--bg)',
+                      border: '1px solid var(--line)',
+                      textDecoration: 'none',
+                      color: 'var(--ink)',
+                    }}
+                  >
+                    <div>
+                      <div style={{ fontWeight: 600, fontSize: '0.86rem' }}>{r.hospital_name}</div>
+                      <div className="muted" style={{ fontSize: '0.76rem', textTransform: 'capitalize' }}>
+                        {r.price_band} band
+                      </div>
+                    </div>
+                    <div style={{ textAlign: 'right', fontSize: '0.82rem', fontWeight: 700 }}>
+                      {formatInr(r.low)} – {formatInr(r.high)}
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          );
+        }
+
+        if (card.type === 'phr_summary') {
+          const docs = (card.documents || []) as { id: number; title: string; category: string; document_date?: string }[];
+          const hist = (card.history || []) as { id: number; entry_type: string; title: string }[];
+          const appts = (card.appointments || []) as { id: number; doctor_name: string; hospital_name: string; preferred_date: string; status: string }[];
+          return (
+            <div key={idx} style={cardStyle}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px', gap: '8px', flexWrap: 'wrap' }}>
+                <strong style={{ fontSize: '0.9rem' }}>
+                  Health Records — {card.profile_name} ({card.relation})
+                </strong>
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <Link to="/records" style={{ fontSize: '0.8rem', color: 'var(--ink)', textDecoration: 'underline' }}>
+                    Open Health Records
+                  </Link>
+                  <Link to="/appointments" style={{ fontSize: '0.8rem', color: 'var(--ink)', textDecoration: 'underline' }}>
+                    Appointments
+                  </Link>
+                </div>
+              </div>
+              <div className="muted" style={{ fontSize: '0.82rem' }}>
+                Documents: {docs.length} • History items: {hist.length} • Appointments: {appts.length}
+              </div>
+              {docs.slice(0, 3).map((d) => (
+                <div key={d.id} style={{ fontSize: '0.82rem', marginTop: '4px' }}>
+                  • {d.title} ({d.category}{d.document_date ? ` • ${d.document_date}` : ''})
+                </div>
+              ))}
+              {appts.slice(0, 2).map((a) => (
+                <div key={a.id} style={{ fontSize: '0.82rem', marginTop: '4px' }}>
+                  • {a.doctor_name} at {a.hospital_name} on {a.preferred_date} ({a.status})
+                </div>
+              ))}
             </div>
           );
         }

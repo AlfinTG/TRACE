@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import AdminQuestionLibrary from '../components/AdminQuestionLibrary';
 import { Brand, LangToggle } from '../components/Shell';
 import { ErrorNote, Loading } from '../components/ui';
 import { useI18n } from '../i18n';
@@ -83,7 +84,7 @@ export default function Admin() {
   const { t, pick, lang } = useI18n();
   const { user, loading: authLoading, logout } = useAuth();
   const navigate = useNavigate();
-  const [tab, setTab] = useState<'overview' | 'facilities' | 'treatments' | 'users' | 'feedback' | 'analytics' | 'audit' | 'demand' | 'models'>('overview');
+  const [tab, setTab] = useState<'overview' | 'facilities' | 'treatments' | 'users' | 'feedback' | 'analytics' | 'audit' | 'demand' | 'models' | 'questions'>('overview');
   const [stats, setStats] = useState<Stats | null>(null);
   const [facilities, setFacilities] = useState<AdminFacility[]>([]);
   const [treatments, setTreatments] = useState<{ id: string; name: string; name_hi?: string; specialty?: string }[]>([]);
@@ -302,6 +303,7 @@ export default function Admin() {
               ['audit', lang === 'hi' ? 'ऑडिट लॉग' : 'Audit Log'],
               ['demand', t('adminDemand')],
               ['models', t('adminModels')],
+              ['questions', lang === 'hi' ? 'प्रश्न लाइब्रेरी' : 'Question Intelligence'],
             ] as const
           ).map(([key, label]) => (
             <button key={key} type="button" className={`admin-tab ${tab === key ? 'admin-tab-active' : ''}`} onClick={() => setTab(key)}>
@@ -754,6 +756,8 @@ export default function Admin() {
             ) : <p className="empty-note">{t('noneYet')}</p>}
           </section>
         ) : null}
+
+        {tab === 'questions' ? <AdminQuestionLibrary /> : null}
       </main>
     </div>
   );

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import re
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
@@ -11,7 +12,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .config import SEED_ON_START, WEB_DIST
 from .database import SessionLocal, init_db
-from .routers import admin, agent, assistant, auth, billcheck, documents, estimate, hospitals, journeys, meta, plans, profile, reports, schemes, shortlist
+from .routers import admin, agent, appointments, assistant, auth, billcheck, documents, estimate, hospitals, journeys, meta, phr, plans, profile, reports, schemes, shortlist
 from .seed import seed_database
 
 
@@ -69,12 +70,18 @@ async def security_headers(request: Request, call_next):
         except ValueError:
             return JSONResponse(status_code=400, content={"detail": "Invalid Content-Length header."})
 
-    # Basic Origin check on state-changing requests when an Origin header is sent
+    # Origin check on state-changing requests when an Origin header is sent
     if request.method in ("POST", "PUT", "PATCH", "DELETE"):
         origin = request.headers.get("origin")
         if origin:
-            host_origin = f"{request.url.scheme}://{request.headers.get('host', '')}"
-            if origin not in _origins and origin != host_origin:
+            proto = request.headers.get("x-forwarded-proto", request.url.scheme).split(",")[0].strip()
+            host = request.headers.get("x-forwarded-host", request.headers.get("host", "")).split(",")[0].strip()
+            host_origin = f"{proto}://{host}"
+            is_local_loopback = bool(
+                re.match(r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$", origin)
+                and (host.startswith("localhost") or host.startswith("127.0.0.1") or host == "testserver")
+            )
+            if origin not in _origins and origin != host_origin and not is_local_loopback:
                 return JSONResponse(status_code=403, content={"detail": "Cross-origin request rejected."})
 
     response = await call_next(request)
@@ -90,7 +97,7 @@ async def unhandled_exception_handler(request: Request, exc: Exception):
     return JSONResponse(status_code=500, content={"detail": "Something went wrong on the server. Please try again."})
 
 
-for router in (meta.router, auth.router, assistant.router, agent.router, documents.router, estimate.router, hospitals.router, billcheck.router, reports.router, plans.router, journeys.router, schemes.router, profile.router, shortlist.router, admin.router):
+for router in (meta.router, auth.router, assistant.router, agent.router, documents.router, estimate.router, hospitals.router, billcheck.router, reports.router, plans.router, journeys.router, schemes.router, profile.router, phr.router, appointments.router, shortlist.router, admin.router):
     app.include_router(router)
 
 

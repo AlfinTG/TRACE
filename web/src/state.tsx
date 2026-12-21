@@ -1,7 +1,16 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api } from './lib/api';
 
-export type User = { id: number; name: string; email: string; role: 'patient' | 'staff' | 'admin'; organization_id?: number | null };
+export type User = {
+  id: number;
+  name: string;
+  email: string;
+  role: 'patient' | 'staff' | 'admin';
+  subscription_tier?: string;
+  organization_id?: number | null;
+  auth_session_id?: string | null;
+  is_first_login?: boolean;
+};
 export type Theme = 'light' | 'dark';
 
 const THEME_STORAGE_KEY = 'trace-theme';
@@ -73,6 +82,8 @@ export function useTheme(): ThemeValue {
 type AuthValue = {
   user: User | null;
   loading: boolean;
+  welcomePending: boolean;
+  markWelcomeDone: () => void;
   setUser: (user: User | null) => void;
   refresh: () => Promise<void>;
   logout: () => Promise<void>;
@@ -83,6 +94,28 @@ const AuthContext = createContext<AuthValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUserState] = useState<User | null>(null);
   const [loading, setLoading] = useState<boolean>(() => hasAuthHint());
+  const [welcomedSid, setWelcomedSid] = useState<string | null>(() => {
+    try {
+      return window.localStorage.getItem('trace_welcomed_auth_sid');
+    } catch {
+      return null;
+    }
+  });
+
+  const markWelcomeDone = useCallback(() => {
+    const sid = user?.auth_session_id ? String(user.auth_session_id) : null;
+    if (!sid) return;
+    try {
+      window.localStorage.setItem('trace_welcomed_auth_sid', sid);
+    } catch {
+      /* ignore storage errors */
+    }
+    setWelcomedSid(sid);
+  }, [user?.auth_session_id]);
+
+  const welcomePending = Boolean(
+    user?.auth_session_id && welcomedSid !== String(user.auth_session_id)
+  );
 
   const setUser = useCallback((next: User | null) => {
     try {
@@ -122,13 +155,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     try {
       window.sessionStorage.removeItem('trace_guided_assistant_v1');
+      window.localStorage.removeItem('trace_welcomed_auth_sid');
     } catch {
       /* ignore storage errors */
     }
+    setWelcomedSid(null);
     setUser(null);
   }, [setUser]);
 
-  const value = useMemo<AuthValue>(() => ({ user, loading, setUser, refresh, logout }), [user, loading, setUser, refresh, logout]);
+  const value = useMemo<AuthValue>(
+    () => ({ user, loading, welcomePending, markWelcomeDone, setUser, refresh, logout }),
+    [user, loading, welcomePending, markWelcomeDone, setUser, refresh, logout]
+  );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

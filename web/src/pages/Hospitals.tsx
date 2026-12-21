@@ -103,15 +103,17 @@ export function FacilityCardView({
 export default function Hospitals() {
   const { t, lang, pick } = useI18n();
   const [params, setParams] = useSearchParams();
-  const initialCity = params.get('city') === 'Bhopal' ? 'Bhopal' : 'Indore';
+  const rawCity = (params.get('city') || '').toLowerCase();
+  const initialCity = rawCity === 'bhopal' ? 'Bhopal' : 'Indore';
+  const initialBand = params.get('band') || (params.get('hospital_type') === 'government' ? 'budget' : '');
   const [city, setCity] = useState<string>(initialCity);
   const [specialty, setSpecialty] = useState(params.get('specialty') || '');
   const [area, setArea] = useState(initialCity === 'Bhopal' ? 'bhopal-mp-nagar' : 'indore-vijay-nagar');
   const [maxDistance, setMaxDistance] = useState('');
-  const [band, setBand] = useState('');
+  const [band, setBand] = useState(initialBand);
   const [service, setService] = useState('');
   const [emergency, setEmergency] = useState(false);
-  const [treatmentId, setTreatmentId] = useState('');
+  const [treatmentId, setTreatmentId] = useState(params.get('treatment') || '');
   const [areas, setAreas] = useState<Area[]>([]);
   const [treatments, setTreatments] = useState<Treatment[]>([]);
   const [items, setItems] = useState<FacilityCard[]>([]);
@@ -133,11 +135,16 @@ export default function Hospitals() {
   useEffect(() => {
     const fromUrl = params.get('specialty');
     if (fromUrl !== null && fromUrl !== specialty) setSpecialty(fromUrl);
-    const fromCity = params.get('city');
-    if (fromCity && (fromCity === 'Indore' || fromCity === 'Bhopal') && fromCity !== city) {
+    const fromCityRaw = (params.get('city') || '').toLowerCase();
+    const fromCity = fromCityRaw === 'bhopal' ? 'Bhopal' : fromCityRaw === 'indore' ? 'Indore' : null;
+    if (fromCity && fromCity !== city) {
       setCity(fromCity);
       setArea(fromCity === 'Bhopal' ? 'bhopal-mp-nagar' : 'indore-vijay-nagar');
     }
+    const fromTreatment = params.get('treatment');
+    if (fromTreatment && fromTreatment !== treatmentId) setTreatmentId(fromTreatment);
+    const fromBand = params.get('band') || (params.get('hospital_type') === 'government' ? 'budget' : '');
+    if (fromBand && fromBand !== band) setBand(fromBand);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params]);
 

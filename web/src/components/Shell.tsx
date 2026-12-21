@@ -148,6 +148,8 @@ const desktopLinks = [
 ];
 
 const deckLinks = [
+  { to: '/records', key: 'navRecords' },
+  { to: '/appointments', key: 'navAppointments' },
   { to: '/documents', key: 'navDocuments' },
   { to: '/schemes', key: 'navSchemes' },
   { to: '/compare', key: 'navCompare' },
@@ -232,6 +234,26 @@ export function AppHeader() {
                     {t(item.key)}
                   </NavLink>
                 ))}
+                {user?.role === 'staff' || user?.role === 'admin' ? (
+                  <NavLink
+                    to="/provider"
+                    role="menuitem"
+                    className={({ isActive }) => `nav-deck-item ${isActive ? 'is-active' : ''}`}
+                    onClick={() => setDeckOpen(false)}
+                  >
+                    Provider
+                  </NavLink>
+                ) : null}
+                {user?.role === 'admin' ? (
+                  <NavLink
+                    to="/admin"
+                    role="menuitem"
+                    className={({ isActive }) => `nav-deck-item ${isActive ? 'is-active' : ''}`}
+                    onClick={() => setDeckOpen(false)}
+                  >
+                    {t('admin')}
+                  </NavLink>
+                ) : null}
               </div>
             ) : null}
           </div>
@@ -253,16 +275,6 @@ export function AppHeader() {
           <ThemeToggle />
           {user ? (
             <>
-              {user.role === 'admin' ? (
-                <Link to="/admin" className="navlink navlink-admin">
-                  {t('admin')}
-                </Link>
-              ) : null}
-              {user.role === 'staff' || user.role === 'admin' ? (
-                <Link to="/provider" className="navlink">
-                  Provider
-                </Link>
-              ) : null}
               <span className="user-chip" title={user.email}>
                 {user.name}
               </span>
@@ -464,6 +476,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, []);
 
   const moreLinks = [
+    { to: '/records', key: 'navRecords' },
+    { to: '/appointments', key: 'navAppointments' },
     { to: '/compare', key: 'navCompare' },
     { to: '/schemes', key: 'navSchemes' },
     { to: '/bill-check', key: 'navBillCheck' },

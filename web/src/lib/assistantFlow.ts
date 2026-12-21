@@ -1,7 +1,8 @@
-export type IntentType = 'health' | 'hospitals' | 'cost' | 'report';
+export type IntentType = 'health' | 'hospitals' | 'cost' | 'report' | 'scheme' | 'bill' | 'clarify';
 
 export type StepId =
   | 'welcome'
+  | 'clarify_intent'
   | 'health_symptoms'
   | 'health_duration'
   | 'health_severity'
@@ -15,7 +16,15 @@ export type StepId =
   | 'cost_type'
   | 'cost_result'
   | 'report_input'
-  | 'report_result';
+  | 'report_result'
+  | 'scheme_support'
+  | 'scheme_state'
+  | 'scheme_treatment'
+  | 'scheme_eligibility'
+  | 'scheme_result'
+  | 'bill_treatment'
+  | 'bill_amount'
+  | 'bill_result';
 
 export type Alternate = { specialty: string; specialty_hi: string; name: string; confidence: number };
 
@@ -92,16 +101,38 @@ export type QuickOption = {
   skippable?: boolean;
 };
 
+export type SchemePreview = {
+  slug: string;
+  name: string;
+  category: string;
+  authority: string;
+  summary: string;
+  applicable_states: string[];
+};
+
+export type BillCheckPreview = {
+  treatment_name: string;
+  city: string;
+  quoted_total: number;
+  benchmark_low: number;
+  benchmark_mid: number;
+  benchmark_high: number;
+  verdict: string;
+  summary: string;
+};
+
 export type ChatTurn = {
   id: number;
   role: 'assistant' | 'patient';
   text?: string;
   textHi?: string;
-  kind?: 'welcome' | 'question' | 'triage' | 'hospitals' | 'cost' | 'report';
+  kind?: 'welcome' | 'question' | 'triage' | 'hospitals' | 'cost' | 'report' | 'schemes' | 'bill';
   triage?: ChatReply;
   hospitals?: { items: HospitalPreview[]; city: string; specialty: string };
   estimate?: EstimateResult;
   report?: ReportResult;
+  schemes?: { items: SchemePreview[]; state: string; supportType: string };
+  bill?: BillCheckPreview;
 };
 
 export type HealthContext = {
@@ -196,19 +227,74 @@ export const HOSPITAL_TYPE_OPTIONS: QuickOption[] = [
   { id: 'government', label: 'Government hospital', labelHi: 'सरकारी अस्पताल', value: 'government' },
 ];
 
-/** Detect user intent when they type free text on the welcome screen. */
+export const SCHEME_SUPPORT_OPTIONS: QuickOption[] = [
+  { id: 'insurance', label: 'Government health insurance schemes', labelHi: 'सरकारी स्वास्थ्य बीमा योजनाएँ', value: 'insurance' },
+  { id: 'financial', label: 'Financial assistance for treatment', labelHi: 'इलाज के लिए आर्थिक सहायता', value: 'financial' },
+  { id: 'free', label: 'Free or subsidised healthcare', labelHi: 'मुफ़्त या रियायती स्वास्थ्य सेवा', value: 'subsidised' },
+  { id: 'eligibility', label: 'Check eligibility for schemes', labelHi: 'योजनाओं की पात्रता जांचें', value: 'eligibility' },
+];
+
+export const SCHEME_STATE_OPTIONS: QuickOption[] = [
+  { id: 'mp', label: 'Madhya Pradesh', labelHi: 'मध्य प्रदेश', value: 'Madhya Pradesh' },
+  { id: 'other', label: 'Other state / All India', labelHi: 'अन्य राज्य / अखिल भारतीय', value: 'All India' },
+];
+
+export const SCHEME_TREATMENT_OPTIONS: QuickOption[] = [
+  { id: 'heart', label: 'Heart surgery / Angioplasty', labelHi: 'हृदय शल्य चिकित्सा / एंजियोप्लास्टी', value: 'heart surgery' },
+  { id: 'knee', label: 'Knee replacement', labelHi: 'घुटना प्रत्यारोपण', value: 'knee replacement' },
+  { id: 'cataract', label: 'Cataract surgery', labelHi: 'मोतियाबिंद सर्जरी', value: 'cataract surgery' },
+  { id: 'general', label: 'General medical treatment', labelHi: 'सामान्य चिकित्सा उपचार', value: 'general treatment' },
+];
+
+export const SCHEME_ELIGIBILITY_OPTIONS: QuickOption[] = [
+  { id: 'bpl', label: 'BPL / Ration card holder', labelHi: 'बीपीएल / राशन कार्ड धारक', value: 'BPL' },
+  { id: 'senior', label: 'Senior citizen (70+)', labelHi: 'वरिष्ठ नागरिक (70+)', value: 'senior' },
+  { id: 'skip', label: 'Not sure / Skip', labelHi: 'पता नहीं / छोड़ें', value: 'skip', skippable: true },
+];
+
+export const BILL_AMOUNT_OPTIONS: QuickOption[] = [
+  { id: '50k', label: '₹50,000', labelHi: '₹50,000', value: '50000' },
+  { id: '120k', label: '₹1,20,000', labelHi: '₹1,20,000', value: '120000' },
+  { id: '250k', label: '₹2,50,000', labelHi: '₹2,50,000', value: '250000' },
+];
+
+export const CLARIFY_INTENT_OPTIONS: { id: IntentType; label: string; labelHi: string }[] = [
+  { id: 'scheme', label: 'Find a healthcare scheme', labelHi: 'सरकारी स्वास्थ्य योजना खोजें' },
+  { id: 'hospitals', label: 'Find a doctor or hospital', labelHi: 'डॉक्टर या अस्पताल खोजें' },
+  { id: 'cost', label: 'Estimate treatment costs', labelHi: 'इलाज का खर्च जानें' },
+  { id: 'bill', label: 'Check my hospital bill', labelHi: 'अस्पताल का बिल जांचें' },
+  { id: 'report', label: 'Explain my medical report', labelHi: 'मेडिकल रिपोर्ट समझें' },
+  { id: 'health', label: 'Check health symptoms', labelHi: 'स्वास्थ्य लक्षण जांचें' },
+];
+
+/** Detect user intent accurately without defaulting unrelated requests to symptom assessment. */
 export function detectIntentFromText(text: string): IntentType {
   const low = text.toLowerCase();
-  if (/\b(report|lab|cbc|hba1c|haemoglobin|hemoglobin|thyroid|tsh|cholesterol|sugar test|रिपोर्ट|जांच)\b/.test(low)) {
+  if (/\b(scheme|schemes|yojana|ayushman|pmjay|pm-jay|niramayam|subsidy|subsidised|financial help|financial assistance|free treatment|government health|health insurance|eligible|eligibility|benefit|benefits|योजना|आयुष्मान|सरकारी|बीमा|सहायता)\b/.test(low)) {
+    return 'scheme';
+  }
+  if (/\b(bill|charged|invoice|overcharg|discrepancy|बिल)\b/.test(low) && !/\b(how much|estimate|cost of)\b/.test(low)) {
+    return 'bill';
+  }
+  if (/\b(report|lab|blood test|cbc|hba1c|haemoglobin|hemoglobin|thyroid|tsh|cholesterol|sugar test|prescription|discharge summary|रिपोर्ट|जांच)\b/.test(low)) {
     return 'report';
   }
-  if (/\b(cost|price|estimate|charge|bill|fees|expense|kitna|kharch|खर्च|अनुमान|फीस|दाम)\b/.test(low)) {
+  if (/\b(cost|price|estimate|fees|expense|how much|kitna|kharch|खर्च|अनुमान|फीस|दाम)\b/.test(low)) {
     return 'cost';
   }
-  if (/\b(hospital|doctor|clinic|near me|compare|specialist near|अस्पताल|डॉक्टर|नज़दीकी)\b/.test(low)) {
+  if (/\b(hospital|doctor|cardiologist|orthopedic|specialist|clinic|near me|compare|अस्पताल|डॉक्टर|नज़दीकी)\b/.test(low)) {
     return 'hospitals';
   }
-  return 'health';
+  if (/\b(pain|fever|headache|cough|cold|dizzy|dizziness|chest|stomach|nausea|vomit|rash|ache|symptom|symptoms|hurt|swelling|breath|bleeding|बुखार|दर्द|सिरदर्द|खांसी|चक्कर)\b/.test(low)) {
+    return 'health';
+  }
+  return 'clarify';
+}
+
+export function extractAmountFromText(text: string): number | null {
+  const cleaned = text.replace(/,/g, '');
+  const m = cleaned.match(/\b(\d{3,7})\b/);
+  return m ? Number(m[1]) : null;
 }
 
 /** Combine collected health answers into a single clean symptom query for /api/assistant/chat. */

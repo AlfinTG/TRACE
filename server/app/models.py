@@ -22,6 +22,7 @@ class User(Base):
     role: Mapped[str] = mapped_column(String(20), default="patient")  # patient | staff | admin
     subscription_tier: Mapped[str] = mapped_column(String(20), default="free")  # free | premium
     organization_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
+    login_count: Mapped[int] = mapped_column(Integer, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 
@@ -246,7 +247,13 @@ class FamilyMember(Base):
     sex: Mapped[str] = mapped_column(String(20), default="")
     city: Mapped[str] = mapped_column(String(60), default="Indore")
     conditions: Mapped[str] = mapped_column(String(300), default="")
+    blood_group: Mapped[str] = mapped_column(String(10), default="")
+    allergies: Mapped[str] = mapped_column(String(300), default="")
+    is_minor: Mapped[bool] = mapped_column(Boolean, default=False)
+    consent_granted: Mapped[bool] = mapped_column(Boolean, default=True)
+    consent_revoked_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
 
 
 class TreatmentJourney(Base):
@@ -605,3 +612,119 @@ class DocumentAccessLog(Base):
     action: Mapped[str] = mapped_column(String(40), index=True)
     detail: Mapped[str] = mapped_column(String(240), default="")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
+
+
+class QuestionLibraryEntry(Base):
+    __tablename__ = "question_library_entries"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    question_id: Mapped[str] = mapped_column(String(40), unique=True, index=True)
+    category: Mapped[str] = mapped_column(String(120), index=True)
+    intent: Mapped[str] = mapped_column(String(60), index=True)
+    sub_intent: Mapped[str] = mapped_column(String(80), default="")
+    question_text: Mapped[str] = mapped_column(Text)
+    language: Mapped[str] = mapped_column(String(20), default="en", index=True)
+    variations: Mapped[list] = mapped_column(JSON, default=list)
+    entities: Mapped[list] = mapped_column(JSON, default=list)
+    required_info: Mapped[list] = mapped_column(JSON, default=list)
+    optional_info: Mapped[list] = mapped_column(JSON, default=list)
+    follow_up_strategy: Mapped[str] = mapped_column(Text, default="")
+    expected_outcome: Mapped[str] = mapped_column(Text, default="")
+    capability: Mapped[str] = mapped_column(String(80), default="")
+    safety_note: Mapped[str] = mapped_column(Text, default="")
+    enabled: Mapped[bool] = mapped_column(Boolean, default=True, index=True)
+    version_number: Mapped[int] = mapped_column(Integer, default=1)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
+
+
+class QuestionLibraryVersion(Base):
+    __tablename__ = "question_library_versions"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    version_number: Mapped[int] = mapped_column(Integer, index=True)
+    note: Mapped[str] = mapped_column(String(240), default="")
+    created_by_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    snapshot: Mapped[list] = mapped_column(JSON, default=list)
+    entry_count: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class QuestionImportLog(Base):
+    __tablename__ = "question_import_logs"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    filename: Mapped[str] = mapped_column(String(200), default="")
+    file_format: Mapped[str] = mapped_column(String(20), default="json")
+    imported_by_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    added_count: Mapped[int] = mapped_column(Integer, default=0)
+    skipped_duplicates: Mapped[int] = mapped_column(Integer, default=0)
+    error_count: Mapped[int] = mapped_column(Integer, default=0)
+    notes: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class QuestionQueryTelemetry(Base):
+    __tablename__ = "question_query_telemetry"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    surface: Mapped[str] = mapped_column(String(30), default="guided_assistant", index=True)
+    normalized_query: Mapped[str] = mapped_column(String(240), index=True)
+    matched_question_id: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    matched_intent: Mapped[str] = mapped_column(String(60), default="navigation", index=True)
+    similarity_score: Mapped[float] = mapped_column(Float, default=0.0)
+    was_recognized: Mapped[bool] = mapped_column(Boolean, default=True, index=True)
+    was_resolved: Mapped[bool] = mapped_column(Boolean, default=True)
+    count: Mapped[int] = mapped_column(Integer, default=1)
+    last_seen_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
+
+
+class MedicalHistoryEntry(Base):
+    __tablename__ = "medical_history_entries"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    family_member_id: Mapped[int | None] = mapped_column(ForeignKey("family_members.id", ondelete="CASCADE"), nullable=True, index=True)
+    document_id: Mapped[int | None] = mapped_column(ForeignKey("medical_documents.id", ondelete="SET NULL"), nullable=True, index=True)
+    entry_type: Mapped[str] = mapped_column(String(40), index=True)  # condition | allergy | diagnosis | prescription | procedure | hospitalisation | test_result | follow_up
+    title: Mapped[str] = mapped_column(String(180))
+    detail: Mapped[str] = mapped_column(Text, default="")
+    recorded_date: Mapped[str] = mapped_column(String(30), default="")
+    provider_name: Mapped[str] = mapped_column(String(160), default="")
+    source_type: Mapped[str] = mapped_column(String(30), default="user_entered")  # user_entered | ai_extracted | clinician_confirmed
+    verified_by_user: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
+
+
+class Appointment(Base):
+    __tablename__ = "appointments"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    family_member_id: Mapped[int | None] = mapped_column(ForeignKey("family_members.id", ondelete="SET NULL"), nullable=True, index=True)
+    hospital_id: Mapped[int | None] = mapped_column(ForeignKey("facilities.id", ondelete="SET NULL"), nullable=True, index=True)
+    hospital_name: Mapped[str] = mapped_column(String(160), default="")
+    doctor_name: Mapped[str] = mapped_column(String(120), default="Consulting Specialist")
+    specialty: Mapped[str] = mapped_column(String(80), default="general_medicine")
+    preferred_date: Mapped[str] = mapped_column(String(20), index=True)
+    preferred_time: Mapped[str] = mapped_column(String(20), default="10:00")
+    appointment_type: Mapped[str] = mapped_column(String(30), default="in_person")
+    status: Mapped[str] = mapped_column(String(30), default="requested", index=True)  # requested | pending_confirmation | confirmed | rescheduled | cancelled | completed
+    booking_mode: Mapped[str] = mapped_column(String(30), default="manual_request")
+    idempotency_key: Mapped[str | None] = mapped_column(String(80), nullable=True, index=True)
+    preparation_questions: Mapped[list] = mapped_column(JSON, default=list)
+    notes: Mapped[str] = mapped_column(Text, default="")
+    external_contact: Mapped[str] = mapped_column(String(160), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
+
+    reminders: Mapped[list["AppointmentReminder"]] = relationship(back_populates="appointment", cascade="all, delete-orphan")
+
+
+class AppointmentReminder(Base):
+    __tablename__ = "appointment_reminders"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    appointment_id: Mapped[int] = mapped_column(ForeignKey("appointments.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    remind_at: Mapped[str] = mapped_column(String(40), index=True)
+    channel: Mapped[str] = mapped_column(String(20), default="in_app")
+    status: Mapped[str] = mapped_column(String(20), default="pending", index=True)
+    message: Mapped[str] = mapped_column(String(240), default="Upcoming healthcare appointment reminder")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+    appointment: Mapped[Appointment] = relationship(back_populates="reminders")

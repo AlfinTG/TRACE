@@ -32,7 +32,7 @@ class LoginIn(BaseModel):
     password: str = Field(min_length=1, max_length=128)
 
 
-def user_public(user: User) -> dict:
+def user_public(user: User, auth_session_id: str | None = None, is_first_login: bool = False) -> dict:
     return {
         "id": user.id,
         "name": user.name,
@@ -40,8 +40,19 @@ def user_public(user: User) -> dict:
         "role": user.role,
         "subscription_tier": getattr(user, "subscription_tier", "free"),
         "organization_id": user.organization_id,
+        "auth_session_id": auth_session_id,
+        "is_first_login": is_first_login,
         "created_at": user.created_at.isoformat() if user.created_at else None,
     }
+
+
+def _session_id_for_token(db: Session, token: str | None) -> str | None:
+    if not token:
+        return None
+    import hashlib
+
+    row = db.scalar(select(AuthSession).where(AuthSession.token_hash == hashlib.sha256(token.encode()).hexdigest()))
+    return row.token_hash[:16] if row else None
 
 
 @router.post("/register", status_code=status.HTTP_201_CREATED, dependencies=[Depends(rate_limit("auth_register", 10, 60))])
@@ -49,13 +60,13 @@ def register(payload: RegisterIn, request: Request, response: Response, db: Sess
     email = payload.email.strip().lower()
     if db.scalar(select(User).where(User.email == email)) is not None:
         raise HTTPException(status_code=409, detail="An account with this email already exists. Sign in instead.")
-    user = User(email=email, name=payload.name.strip(), password_hash=hash_password(payload.password), role="patient")
+    user = User(email=email, name=payload.name.strip(), password_hash=hash_password(payload.password), role="patient", login_count=1)
     db.add(user)
     db.commit()
     db.refresh(user)
     token = create_session(db, user)
     set_session_cookie(response, request, token)
-    return {"user": user_public(user)}
+    return {"user": user_public(user, auth_session_id=_session_id_for_token(db, token), is_first_login=True)}
 
 
 @router.post("/login", dependencies=[Depends(rate_limit("auth_login", 20, 60))])
@@ -75,9 +86,11 @@ def login(payload: LoginIn, request: Request, response: Response, db: Session = 
         )
         db.commit()
         raise HTTPException(status_code=401, detail="Email or password is not correct.")
+    user.login_count = (user.login_count or 0) + 1
+    db.commit()
     token = create_session(db, user)
     set_session_cookie(response, request, token)
-    return {"user": user_public(user)}
+    return {"user": user_public(user, auth_session_id=_session_id_for_token(db, token), is_first_login=(user.login_count <= 1))}
 
 
 @router.post("/logout")
@@ -100,7 +113,10 @@ def logout(request: Request, response: Response, db: Session = Depends(get_db)):
 
 
 @router.get("/me")
-def me(user: User | None = Depends(get_current_user)):
+def me(request: Request, db: Session = Depends(get_db), user: User | None = Depends(get_current_user)):
+    from ..config import SESSION_COOKIE
+
     if user is None:
         raise HTTPException(status_code=401, detail="Not signed in.")
-    return {"user": user_public(user)}
+    sess_id = _session_id_for_token(db, request.cookies.get(SESSION_COOKIE))
+    return {"user": user_public(user, auth_session_id=sess_id, is_first_login=(user.login_count or 0) <= 1)}

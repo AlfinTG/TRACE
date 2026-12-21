@@ -77,7 +77,24 @@ export default function Estimator() {
 
   useEffect(() => {
     const treatment = params.get('treatment');
+    const c = params.get('city');
+    const ht = params.get('hospital_type');
     if (treatment && treatment !== treatmentId) setTreatmentId(treatment);
+    if (c && c !== city) setCity(c);
+    if (ht && ht !== hospitalType) setHospitalType(ht);
+    if (treatment || c || ht) {
+      const targetT = treatment || treatmentId;
+      const targetC = c || city;
+      const targetH = ht || hospitalType;
+      setBusy(true);
+      api<Estimate>('/estimate', {
+        method: 'POST',
+        body: { treatment_id: targetT, city: targetC, hospital_type: targetH, room_class: resolveRoomClass(roomClass, Boolean(selected?.icu_allowed)) },
+      })
+        .then((data) => setResult(data))
+        .catch(() => undefined)
+        .finally(() => setBusy(false));
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params]);
 

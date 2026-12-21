@@ -58,6 +58,8 @@ def init_db() -> None:
                 conn.execute(text("ALTER TABLE users ADD COLUMN organization_id INTEGER"))
             if "subscription_tier" not in user_cols:
                 conn.execute(text("ALTER TABLE users ADD COLUMN subscription_tier VARCHAR(20) DEFAULT 'free'"))
+            if "login_count" not in user_cols:
+                conn.execute(text("ALTER TABLE users ADD COLUMN login_count INTEGER DEFAULT 0"))
     if "agent_task_steps" in inspector.get_table_names():
         step_cols = {col["name"] for col in inspector.get_columns("agent_task_steps")}
         if "expected_output" not in step_cols:
@@ -68,3 +70,17 @@ def init_db() -> None:
         if "status" not in sess_cols:
             with engine.begin() as conn:
                 conn.execute(text("ALTER TABLE agent_sessions ADD COLUMN status VARCHAR(20) DEFAULT 'active'"))
+    if "family_members" in inspector.get_table_names():
+        fam_cols = {col["name"] for col in inspector.get_columns("family_members")}
+        fam_additions = {
+            "blood_group": "VARCHAR(10) DEFAULT ''",
+            "allergies": "VARCHAR(300) DEFAULT ''",
+            "is_minor": "BOOLEAN DEFAULT 0",
+            "consent_granted": "BOOLEAN DEFAULT 1",
+            "consent_revoked_at": "DATETIME",
+            "updated_at": "DATETIME",
+        }
+        with engine.begin() as conn:
+            for col_name, col_type in fam_additions.items():
+                if col_name not in fam_cols:
+                    conn.execute(text(f"ALTER TABLE family_members ADD COLUMN {col_name} {col_type}"))

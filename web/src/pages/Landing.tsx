@@ -53,6 +53,7 @@ type ThreadGeometry = {
 
 export default function Landing() {
   const { user } = useAuth();
+  const appLink = (path: string) => (user ? path : `/login?next=${encodeURIComponent(path)}`);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -286,7 +287,7 @@ export default function Landing() {
             <a href="#top" className="lp-nav-link">Home</a>
             <a href="#assistant" className="lp-nav-link">Features</a>
             <a href="#estimator" className="lp-nav-link">How it works</a>
-            <Link to="/hospitals" className="lp-nav-link">Hospitals</Link>
+            <Link to={appLink('/hospitals')} className="lp-nav-link">Hospitals</Link>
           </div>
 
           <div className="lp-nav-actions">
@@ -317,7 +318,7 @@ export default function Landing() {
             <a href="#top" onClick={() => setMobileOpen(false)}>Home</a>
             <a href="#assistant" onClick={() => setMobileOpen(false)}>Features</a>
             <a href="#estimator" onClick={() => setMobileOpen(false)}>How it works</a>
-            <Link to="/hospitals" onClick={() => setMobileOpen(false)}>Hospitals</Link>
+            <Link to={appLink('/hospitals')} onClick={() => setMobileOpen(false)}>Hospitals</Link>
             {user ? (
               <Link to={user.role === 'admin' ? '/admin' : '/assistant'} onClick={() => setMobileOpen(false)}>
                 Open App
@@ -446,7 +447,7 @@ export default function Landing() {
                         <p style={{ margin: '0 0 16px', fontSize: '0.9rem', color: 'var(--lp-muted)', lineHeight: 1.55 }}>
                           Ask about symptoms, upload medical reports or bills, check government schemes, and get guided to the right specialty without diagnostic claims.
                         </p>
-                        <Link to="/assistant" className="lp-btn-pine">
+                        <Link to={appLink('/assistant')} className="lp-btn-pine">
                           Open TRACE Assistant
                         </Link>
                       </>
@@ -470,7 +471,7 @@ export default function Landing() {
                             <span>High estimate</span>
                           </div>
                         </div>
-                        <Link to="/estimator" className="lp-btn-pine">
+                        <Link to={appLink('/estimator')} className="lp-btn-pine">
                           Open Cost Estimator
                         </Link>
                       </>
@@ -482,13 +483,13 @@ export default function Landing() {
                         <h2 className="lp-serif lp-dash-heading">Explore indexed hospitals.</h2>
                         <div className="lp-dash-cards" style={{ marginBottom: 16 }}>
                           {hospitals.slice(0, 3).map((h) => (
-                            <Link key={h.id} to={`/hospitals/${h.id}`} className="lp-dash-stat" style={{ textDecoration: 'none' }}>
+                            <Link key={h.id} to={appLink(`/hospitals/${h.id}`)} className="lp-dash-stat" style={{ textDecoration: 'none' }}>
                               <strong style={{ fontSize: '0.98rem' }}>{h.name}</strong>
                               <span>{h.area}, {h.city} • {h.price_band}</span>
                             </Link>
                           ))}
                         </div>
-                        <Link to="/hospitals" className="lp-btn-pine">
+                        <Link to={appLink('/hospitals')} className="lp-btn-pine">
                           Browse All {facilitiesCount} Hospitals
                         </Link>
                       </>
@@ -506,7 +507,7 @@ export default function Landing() {
                             </div>
                           ))}
                         </div>
-                        <Link to="/compare" className="lp-btn-pine">
+                        <Link to={appLink('/compare')} className="lp-btn-pine">
                           Compare Hospitals
                         </Link>
                       </>
@@ -519,7 +520,7 @@ export default function Landing() {
                         <p style={{ margin: '0 0 16px', fontSize: '0.9rem', color: 'var(--lp-muted)', lineHeight: 1.55 }}>
                           Save treatment budgets, doctor questions, document checklists, and A4 printable care plans for yourself or family members.
                         </p>
-                        <Link to="/plans" className="lp-btn-pine">
+                        <Link to={appLink('/plans')} className="lp-btn-pine">
                           Open Care Plans
                         </Link>
                       </>
@@ -540,7 +541,7 @@ export default function Landing() {
               <p className="lp-lead">
                 Ask questions in English or Hindi about symptoms, treatment costs, or hospital choices. TRACE checks for emergency red flags first and guides you to the right care tool with transparent sources.
               </p>
-              <Link to="/assistant" className="lp-btn-pine">Open Assistant</Link>
+              <Link to={appLink('/assistant')} className="lp-btn-pine">Open Assistant</Link>
             </div>
 
             <div className="lp-stage lp-reveal">
@@ -662,7 +663,7 @@ export default function Landing() {
               <p className="lp-lead">
                 Browse real indexed facilities across Indore and Bhopal by specialty, locality distance, emergency availability, and cost band with interactive Leaflet maps.
               </p>
-              <Link to="/hospitals" className="lp-btn-pine">Explore Hospitals</Link>
+              <Link to={appLink('/hospitals')} className="lp-btn-pine">Explore Hospitals</Link>
             </div>
 
             <div className="lp-stage lp-reveal">
@@ -734,7 +735,7 @@ export default function Landing() {
               <p className="lp-lead">
                 Put up to three hospitals side by side for any treatment, weigh cost against distance and specialty fit, and share a read-only comparison link with family.
               </p>
-              <Link to="/compare" className="lp-btn-pine">Compare Hospitals</Link>
+              <Link to={appLink('/compare')} className="lp-btn-pine">Compare Hospitals</Link>
             </div>
 
             <div className="lp-stage lp-reveal">
@@ -786,7 +787,7 @@ export default function Landing() {
             </div>
 
             <div className="lp-tools-grid lp-reveal">
-              <Link to="/plans" className="lp-tool-card">
+              <Link to={appLink('/plans')} className="lp-tool-card">
                 <div>
                   <h3>Care Plans</h3>
                   <p>Track budget, hospital checklist, doctor questions, and export A4 PDF summaries.</p>
@@ -794,7 +795,7 @@ export default function Landing() {
                 <span style={{ color: '#FF6B57', fontWeight: 600, fontSize: '0.86rem' }}>Open Care Plans →</span>
               </Link>
 
-              <Link to="/reports" className="lp-tool-card">
+              <Link to={appLink('/reports')} className="lp-tool-card">
                 <div>
                   <h3>Report Reader</h3>
                   <p>Paste lab reports to extract values, reference ranges, and plain-language explanations.</p>
@@ -802,7 +803,7 @@ export default function Landing() {
                 <span style={{ color: '#FF6B57', fontWeight: 600, fontSize: '0.86rem' }}>Open Report Reader →</span>
               </Link>
 
-              <Link to="/bill-check" className="lp-tool-card">
+              <Link to={appLink('/bill-check')} className="lp-tool-card">
                 <div>
                   <h3>Bill Checker</h3>
                   <p>Compare hospital bill line items against city reference benchmarks and spot high charges.</p>
@@ -810,7 +811,7 @@ export default function Landing() {
                 <span style={{ color: '#FF6B57', fontWeight: 600, fontSize: '0.86rem' }}>Open Bill Checker →</span>
               </Link>
 
-              <Link to="/emergency" className="lp-tool-card">
+              <Link to={appLink('/emergency')} className="lp-tool-card">
                 <div>
                   <h3>Emergency Guide</h3>
                   <p>Instant access to 112 / 108 numbers and nearest emergency-capable hospitals.</p>

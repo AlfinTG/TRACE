@@ -29,8 +29,19 @@ export default function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
     else navigate(user.role === 'admin' ? '/admin' : '/assistant');
   }
 
+  function unlockSpeechAudio() {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.resume?.();
+      } catch {
+        // ignore
+      }
+    }
+  }
+
   async function submit(event: FormEvent) {
     event.preventDefault();
+    unlockSpeechAudio();
     setBusy(true);
     setError(null);
     try {
@@ -49,6 +60,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
   }
 
   async function demoLogin(kind: 'patient' | 'admin') {
+    unlockSpeechAudio();
     setBusy(true);
     setError(null);
     try {

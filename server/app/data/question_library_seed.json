@@ -1,0 +1,3510 @@
+[
+  {
+    "question_id": "Q001",
+    "category": "Government schemes & financial assistance",
+    "intent": "scheme",
+    "sub_intent": "scheme_general",
+    "question_text": "Which government health schemes are available in Madhya Pradesh?",
+    "language": "en",
+    "variations": [],
+    "entities": [
+      "madhya pradesh"
+    ],
+    "required_info": [
+      "support_type",
+      "state"
+    ],
+    "optional_info": [
+      "treatment",
+      "age",
+      "ration_card_category"
+    ],
+    "follow_up_strategy": "Ask what kind of scheme support is needed, then state of residence, and any treatment/eligibility details only if needed.",
+    "expected_outcome": "Matching government healthcare schemes, eligibility status, required documents, and official verification links.",
+    "capability": "evaluate_schemes",
+    "safety_note": "Potential matches are informational only and must be verified on official government portals."
+  },
+  {
+    "question_id": "Q002",
+    "category": "Government schemes & financial assistance",
+    "intent": "scheme",
+    "sub_intent": "eligibility_check",
+    "question_text": "Am I eligible for Ayushman Bharat?",
+    "language": "en",
+    "variations": [],
+    "entities": [
+      "ayushman"
+    ],
+    "required_info": [
+      "support_type",
+      "state"
+    ],
+    "optional_info": [
+      "treatment",
+      "age",
+      "ration_card_category"
+    ],
+    "follow_up_strategy": "Ask what kind of scheme support is needed, then state of residence, and any treatment/eligibility details only if needed.",
+    "expected_outcome": "Matching government healthcare schemes, eligibility status, required documents, and official verification links.",
+    "capability": "evaluate_schemes",
+    "safety_note": "Potential matches are informational only and must be verified on official government portals."
+  },
+  {
+    "question_id": "Q003",
+    "category": "Government schemes & financial assistance",
+    "intent": "scheme",
+    "sub_intent": "application_process",
+    "question_text": "How do I apply for an Ayushman card?",
+    "language": "en",
+    "variations": [],
+    "entities": [
+      "ayushman"
+    ],
+    "required_info": [
+      "support_type",
+      "state"
+    ],
+    "optional_info": [
+      "treatment",
+      "age",
+      "ration_card_category"
+    ],
+    "follow_up_strategy": "Ask what kind of scheme support is needed, then state of residence, and any treatment/eligibility details only if needed.",
+    "expected_outcome": "Matching government healthcare schemes, eligibility status, required documents, and official verification links.",
+    "capability": "evaluate_schemes",
+    "safety_note": "Potential matches are informational only and must be verified on official government portals."
+  },
+  {
+    "question_id": "Q004",
+    "category": "Government schemes & financial assistance",
+    "intent": "scheme",
+    "sub_intent": "scheme_general",
+    "question_text": "Can my family get free or subsidised treatment?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "support_type",
+      "state"
+    ],
+    "optional_info": [
+      "treatment",
+      "age",
+      "ration_card_category"
+    ],
+    "follow_up_strategy": "Ask what kind of scheme support is needed, then state of residence, and any treatment/eligibility details only if needed.",
+    "expected_outcome": "Matching government healthcare schemes, eligibility status, required documents, and official verification links.",
+    "capability": "evaluate_schemes",
+    "safety_note": "Potential matches are informational only and must be verified on official government portals."
+  },
+  {
+    "question_id": "Q005",
+    "category": "Government schemes & financial assistance",
+    "intent": "scheme",
+    "sub_intent": "scheme_general",
+    "question_text": "Is there financial assistance for heart surgery?",
+    "language": "en",
+    "variations": [],
+    "entities": [
+      "heart"
+    ],
+    "required_info": [
+      "support_type",
+      "state"
+    ],
+    "optional_info": [
+      "treatment",
+      "age",
+      "ration_card_category"
+    ],
+    "follow_up_strategy": "Ask what kind of scheme support is needed, then state of residence, and any treatment/eligibility details only if needed.",
+    "expected_outcome": "Matching government healthcare schemes, eligibility status, required documents, and official verification links.",
+    "capability": "evaluate_schemes",
+    "safety_note": "Potential matches are informational only and must be verified on official government portals."
+  },
+  {
+    "question_id": "Q006",
+    "category": "Government schemes & financial assistance",
+    "intent": "scheme",
+    "sub_intent": "scheme_general",
+    "question_text": "Are there government schemes for cancer treatment?",
+    "language": "en",
+    "variations": [],
+    "entities": [
+      "cancer"
+    ],
+    "required_info": [
+      "support_type",
+      "state"
+    ],
+    "optional_info": [
+      "treatment",
+      "age",
+      "ration_card_category"
+    ],
+    "follow_up_strategy": "Ask what kind of scheme support is needed, then state of residence, and any treatment/eligibility details only if needed.",
+    "expected_outcome": "Matching government healthcare schemes, eligibility status, required documents, and official verification links.",
+    "capability": "evaluate_schemes",
+    "safety_note": "Potential matches are informational only and must be verified on official government portals."
+  },
+  {
+    "question_id": "Q007",
+    "category": "Government schemes & financial assistance",
+    "intent": "scheme",
+    "sub_intent": "scheme_general",
+    "question_text": "Can I get help paying for kidney dialysis?",
+    "language": "en",
+    "variations": [],
+    "entities": [
+      "dialysis"
+    ],
+    "required_info": [
+      "support_type",
+      "state"
+    ],
+    "optional_info": [
+      "treatment",
+      "age",
+      "ration_card_category"
+    ],
+    "follow_up_strategy": "Ask what kind of scheme support is needed, then state of residence, and any treatment/eligibility details only if needed.",
+    "expected_outcome": "Matching government healthcare schemes, eligibility status, required documents, and official verification links.",
+    "capability": "evaluate_schemes",
+    "safety_note": "Potential matches are informational only and must be verified on official government portals."
+  },
+  {
+    "question_id": "Q008",
+    "category": "Government schemes & financial assistance",
+    "intent": "scheme",
+    "sub_intent": "scheme_general",
+    "question_text": "Which hospitals accept my government health scheme?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "support_type",
+      "state"
+    ],
+    "optional_info": [
+      "treatment",
+      "age",
+      "ration_card_category"
+    ],
+    "follow_up_strategy": "Ask what kind of scheme support is needed, then state of residence, and any treatment/eligibility details only if needed.",
+    "expected_outcome": "Matching government healthcare schemes, eligibility status, required documents, and official verification links.",
+    "capability": "evaluate_schemes",
+    "safety_note": "Potential matches are informational only and must be verified on official government portals."
+  },
+  {
+    "question_id": "Q009",
+    "category": "Government schemes & financial assistance",
+    "intent": "scheme",
+    "sub_intent": "scheme_general",
+    "question_text": "Can I use my health card at a private hospital?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "support_type",
+      "state"
+    ],
+    "optional_info": [
+      "treatment",
+      "age",
+      "ration_card_category"
+    ],
+    "follow_up_strategy": "Ask what kind of scheme support is needed, then state of residence, and any treatment/eligibility details only if needed.",
+    "expected_outcome": "Matching government healthcare schemes, eligibility status, required documents, and official verification links.",
+    "capability": "evaluate_schemes",
+    "safety_note": "Potential matches are informational only and must be verified on official government portals."
+  },
+  {
+    "question_id": "Q010",
+    "category": "Government schemes & financial assistance",
+    "intent": "scheme",
+    "sub_intent": "application_process",
+    "question_text": "What documents are needed to apply for a healthcare scheme?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "support_type",
+      "state"
+    ],
+    "optional_info": [
+      "treatment",
+      "age",
+      "ration_card_category"
+    ],
+    "follow_up_strategy": "Ask what kind of scheme support is needed, then state of residence, and any treatment/eligibility details only if needed.",
+    "expected_outcome": "Matching government healthcare schemes, eligibility status, required documents, and official verification links.",
+    "capability": "evaluate_schemes",
+    "safety_note": "Potential matches are informational only and must be verified on official government portals."
+  },
+  {
+    "question_id": "Q011",
+    "category": "Government schemes & financial assistance",
+    "intent": "scheme",
+    "sub_intent": "eligibility_check",
+    "question_text": "My Ayushman card application was rejected. What should I do?",
+    "language": "en",
+    "variations": [],
+    "entities": [
+      "ayushman"
+    ],
+    "required_info": [
+      "support_type",
+      "state"
+    ],
+    "optional_info": [
+      "treatment",
+      "age",
+      "ration_card_category"
+    ],
+    "follow_up_strategy": "Ask what kind of scheme support is needed, then state of residence, and any treatment/eligibility details only if needed.",
+    "expected_outcome": "Matching government healthcare schemes, eligibility status, required documents, and official verification links.",
+    "capability": "evaluate_schemes",
+    "safety_note": "Potential matches are informational only and must be verified on official government portals."
+  },
+  {
+    "question_id": "Q012",
+    "category": "Government schemes & financial assistance",
+    "intent": "scheme",
+    "sub_intent": "scheme_general",
+    "question_text": "Are there healthcare benefits for senior citizens?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "support_type",
+      "state"
+    ],
+    "optional_info": [
+      "treatment",
+      "age",
+      "ration_card_category"
+    ],
+    "follow_up_strategy": "Ask what kind of scheme support is needed, then state of residence, and any treatment/eligibility details only if needed.",
+    "expected_outcome": "Matching government healthcare schemes, eligibility status, required documents, and official verification links.",
+    "capability": "evaluate_schemes",
+    "safety_note": "Potential matches are informational only and must be verified on official government portals."
+  },
+  {
+    "question_id": "Q013",
+    "category": "Government schemes & financial assistance",
+    "intent": "scheme",
+    "sub_intent": "scheme_general",
+    "question_text": "Is there any financial support for maternity care?",
+    "language": "en",
+    "variations": [],
+    "entities": [
+      "maternity"
+    ],
+    "required_info": [
+      "support_type",
+      "state"
+    ],
+    "optional_info": [
+      "treatment",
+      "age",
+      "ration_card_category"
+    ],
+    "follow_up_strategy": "Ask what kind of scheme support is needed, then state of residence, and any treatment/eligibility details only if needed.",
+    "expected_outcome": "Matching government healthcare schemes, eligibility status, required documents, and official verification links.",
+    "capability": "evaluate_schemes",
+    "safety_note": "Potential matches are informational only and must be verified on official government portals."
+  },
+  {
+    "question_id": "Q014",
+    "category": "Government schemes & financial assistance",
+    "intent": "scheme",
+    "sub_intent": "scheme_general",
+    "question_text": "How can I check whether a scheme covers a particular surgery?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "support_type",
+      "state"
+    ],
+    "optional_info": [
+      "treatment",
+      "age",
+      "ration_card_category"
+    ],
+    "follow_up_strategy": "Ask what kind of scheme support is needed, then state of residence, and any treatment/eligibility details only if needed.",
+    "expected_outcome": "Matching government healthcare schemes, eligibility status, required documents, and official verification links.",
+    "capability": "evaluate_schemes",
+    "safety_note": "Potential matches are informational only and must be verified on official government portals."
+  },
+  {
+    "question_id": "Q015",
+    "category": "Government schemes & financial assistance",
+    "intent": "scheme",
+    "sub_intent": "scheme_general",
+    "question_text": "Can I get help if I do not have health insurance?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "support_type",
+      "state"
+    ],
+    "optional_info": [
+      "treatment",
+      "age",
+      "ration_card_category"
+    ],
+    "follow_up_strategy": "Ask what kind of scheme support is needed, then state of residence, and any treatment/eligibility details only if needed.",
+    "expected_outcome": "Matching government healthcare schemes, eligibility status, required documents, and official verification links.",
+    "capability": "evaluate_schemes",
+    "safety_note": "Potential matches are informational only and must be verified on official government portals."
+  },
+  {
+    "question_id": "Q016",
+    "category": "Government schemes & financial assistance",
+    "intent": "scheme",
+    "sub_intent": "scheme_general",
+    "question_text": "Mujhe sarkari health yojana ke baare mein batao.",
+    "language": "hinglish",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "support_type",
+      "state"
+    ],
+    "optional_info": [
+      "treatment",
+      "age",
+      "ration_card_category"
+    ],
+    "follow_up_strategy": "Ask what kind of scheme support is needed, then state of residence, and any treatment/eligibility details only if needed.",
+    "expected_outcome": "Matching government healthcare schemes, eligibility status, required documents, and official verification links.",
+    "capability": "evaluate_schemes",
+    "safety_note": "Potential matches are informational only and must be verified on official government portals."
+  },
+  {
+    "question_id": "Q017",
+    "category": "Government schemes & financial assistance",
+    "intent": "scheme",
+    "sub_intent": "scheme_general",
+    "question_text": "Ayushman card kahan chalega?",
+    "language": "hinglish",
+    "variations": [],
+    "entities": [
+      "ayushman"
+    ],
+    "required_info": [
+      "support_type",
+      "state"
+    ],
+    "optional_info": [
+      "treatment",
+      "age",
+      "ration_card_category"
+    ],
+    "follow_up_strategy": "Ask what kind of scheme support is needed, then state of residence, and any treatment/eligibility details only if needed.",
+    "expected_outcome": "Matching government healthcare schemes, eligibility status, required documents, and official verification links.",
+    "capability": "evaluate_schemes",
+    "safety_note": "Potential matches are informational only and must be verified on official government portals."
+  },
+  {
+    "question_id": "Q018",
+    "category": "Government schemes & financial assistance",
+    "intent": "scheme",
+    "sub_intent": "scheme_general",
+    "question_text": "Papa ke operation ke liye sarkar se madad mil sakti hai?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "support_type",
+      "state"
+    ],
+    "optional_info": [
+      "treatment",
+      "age",
+      "ration_card_category"
+    ],
+    "follow_up_strategy": "Ask what kind of scheme support is needed, then state of residence, and any treatment/eligibility details only if needed.",
+    "expected_outcome": "Matching government healthcare schemes, eligibility status, required documents, and official verification links.",
+    "capability": "evaluate_schemes",
+    "safety_note": "Potential matches are informational only and must be verified on official government portals."
+  },
+  {
+    "question_id": "Q019",
+    "category": "Government schemes & financial assistance",
+    "intent": "scheme",
+    "sub_intent": "scheme_general",
+    "question_text": "Madhya Pradesh mein free ilaaj ki kaunsi yojana hai?",
+    "language": "hinglish",
+    "variations": [],
+    "entities": [
+      "madhya pradesh"
+    ],
+    "required_info": [
+      "support_type",
+      "state"
+    ],
+    "optional_info": [
+      "treatment",
+      "age",
+      "ration_card_category"
+    ],
+    "follow_up_strategy": "Ask what kind of scheme support is needed, then state of residence, and any treatment/eligibility details only if needed.",
+    "expected_outcome": "Matching government healthcare schemes, eligibility status, required documents, and official verification links.",
+    "capability": "evaluate_schemes",
+    "safety_note": "Potential matches are informational only and must be verified on official government portals."
+  },
+  {
+    "question_id": "Q020",
+    "category": "Hospital discovery & comparison",
+    "intent": "hospitals",
+    "sub_intent": "hospitals_general",
+    "question_text": "Which is a good hospital for heart treatment in Indore?",
+    "language": "en",
+    "variations": [],
+    "entities": [
+      "indore",
+      "heart"
+    ],
+    "required_info": [
+      "city"
+    ],
+    "optional_info": [
+      "specialty",
+      "hospital_type",
+      "area",
+      "treatment"
+    ],
+    "follow_up_strategy": "Ask city (Indore or Bhopal) if missing, then specialty or hospital type preference if broad.",
+    "expected_outcome": "Verified indexed hospitals in TRACE with city, area, facility type, price band, or side-by-side comparison.",
+    "capability": "search_hospitals",
+    "safety_note": "Check hospital empanelment and bed availability directly with the facility."
+  },
+  {
+    "question_id": "Q021",
+    "category": "Hospital discovery & comparison",
+    "intent": "hospitals",
+    "sub_intent": "affordable_search",
+    "question_text": "Find an affordable hospital near Vijay Nagar, Indore.",
+    "language": "en",
+    "variations": [],
+    "entities": [
+      "indore",
+      "vijay nagar"
+    ],
+    "required_info": [
+      "city"
+    ],
+    "optional_info": [
+      "specialty",
+      "hospital_type",
+      "area",
+      "treatment"
+    ],
+    "follow_up_strategy": "Ask city (Indore or Bhopal) if missing, then specialty or hospital type preference if broad.",
+    "expected_outcome": "Verified indexed hospitals in TRACE with city, area, facility type, price band, or side-by-side comparison.",
+    "capability": "search_hospitals",
+    "safety_note": "Check hospital empanelment and bed availability directly with the facility."
+  },
+  {
+    "question_id": "Q022",
+    "category": "Hospital discovery & comparison",
+    "intent": "hospitals",
+    "sub_intent": "hospitals_general",
+    "question_text": "Which hospitals in Bhopal provide maternity services?",
+    "language": "en",
+    "variations": [],
+    "entities": [
+      "bhopal",
+      "maternity"
+    ],
+    "required_info": [
+      "city"
+    ],
+    "optional_info": [
+      "specialty",
+      "hospital_type",
+      "area",
+      "treatment"
+    ],
+    "follow_up_strategy": "Ask city (Indore or Bhopal) if missing, then specialty or hospital type preference if broad.",
+    "expected_outcome": "Verified indexed hospitals in TRACE with city, area, facility type, price band, or side-by-side comparison.",
+    "capability": "search_hospitals",
+    "safety_note": "Check hospital empanelment and bed availability directly with the facility."
+  },
+  {
+    "question_id": "Q023",
+    "category": "Hospital discovery & comparison",
+    "intent": "hospitals",
+    "sub_intent": "hospitals_general",
+    "question_text": "Find a hospital for my father's knee replacement.",
+    "language": "en",
+    "variations": [],
+    "entities": [
+      "knee replacement"
+    ],
+    "required_info": [
+      "city"
+    ],
+    "optional_info": [
+      "specialty",
+      "hospital_type",
+      "area",
+      "treatment"
+    ],
+    "follow_up_strategy": "Ask city (Indore or Bhopal) if missing, then specialty or hospital type preference if broad.",
+    "expected_outcome": "Verified indexed hospitals in TRACE with city, area, facility type, price band, or side-by-side comparison.",
+    "capability": "search_hospitals",
+    "safety_note": "Check hospital empanelment and bed availability directly with the facility."
+  },
+  {
+    "question_id": "Q024",
+    "category": "Hospital discovery & comparison",
+    "intent": "hospitals",
+    "sub_intent": "hospitals_general",
+    "question_text": "Which hospitals accept Ayushman Bharat in Indore?",
+    "language": "en",
+    "variations": [],
+    "entities": [
+      "indore",
+      "ayushman"
+    ],
+    "required_info": [
+      "city"
+    ],
+    "optional_info": [
+      "specialty",
+      "hospital_type",
+      "area",
+      "treatment"
+    ],
+    "follow_up_strategy": "Ask city (Indore or Bhopal) if missing, then specialty or hospital type preference if broad.",
+    "expected_outcome": "Verified indexed hospitals in TRACE with city, area, facility type, price band, or side-by-side comparison.",
+    "capability": "search_hospitals",
+    "safety_note": "Check hospital empanelment and bed availability directly with the facility."
+  },
+  {
+    "question_id": "Q025",
+    "category": "Hospital discovery & comparison",
+    "intent": "hospitals",
+    "sub_intent": "comparison",
+    "question_text": "Compare private and government hospitals in Bhopal.",
+    "language": "en",
+    "variations": [],
+    "entities": [
+      "bhopal"
+    ],
+    "required_info": [
+      "city"
+    ],
+    "optional_info": [
+      "specialty",
+      "hospital_type",
+      "area",
+      "treatment"
+    ],
+    "follow_up_strategy": "Ask city (Indore or Bhopal) if missing, then specialty or hospital type preference if broad.",
+    "expected_outcome": "Verified indexed hospitals in TRACE with city, area, facility type, price band, or side-by-side comparison.",
+    "capability": "search_hospitals",
+    "safety_note": "Check hospital empanelment and bed availability directly with the facility."
+  },
+  {
+    "question_id": "Q026",
+    "category": "Hospital discovery & comparison",
+    "intent": "hospitals",
+    "sub_intent": "hospitals_general",
+    "question_text": "Which hospital has an emergency department and ICU?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "city"
+    ],
+    "optional_info": [
+      "specialty",
+      "hospital_type",
+      "area",
+      "treatment"
+    ],
+    "follow_up_strategy": "Ask city (Indore or Bhopal) if missing, then specialty or hospital type preference if broad.",
+    "expected_outcome": "Verified indexed hospitals in TRACE with city, area, facility type, price band, or side-by-side comparison.",
+    "capability": "search_hospitals",
+    "safety_note": "Check hospital empanelment and bed availability directly with the facility."
+  },
+  {
+    "question_id": "Q027",
+    "category": "Hospital discovery & comparison",
+    "intent": "hospitals",
+    "sub_intent": "affordable_search",
+    "question_text": "Where can I get affordable cancer treatment?",
+    "language": "en",
+    "variations": [],
+    "entities": [
+      "cancer"
+    ],
+    "required_info": [
+      "city"
+    ],
+    "optional_info": [
+      "specialty",
+      "hospital_type",
+      "area",
+      "treatment"
+    ],
+    "follow_up_strategy": "Ask city (Indore or Bhopal) if missing, then specialty or hospital type preference if broad.",
+    "expected_outcome": "Verified indexed hospitals in TRACE with city, area, facility type, price band, or side-by-side comparison.",
+    "capability": "search_hospitals",
+    "safety_note": "Check hospital empanelment and bed availability directly with the facility."
+  },
+  {
+    "question_id": "Q028",
+    "category": "Hospital discovery & comparison",
+    "intent": "hospitals",
+    "sub_intent": "hospitals_general",
+    "question_text": "Which hospital is suitable for kidney treatment?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "city"
+    ],
+    "optional_info": [
+      "specialty",
+      "hospital_type",
+      "area",
+      "treatment"
+    ],
+    "follow_up_strategy": "Ask city (Indore or Bhopal) if missing, then specialty or hospital type preference if broad.",
+    "expected_outcome": "Verified indexed hospitals in TRACE with city, area, facility type, price band, or side-by-side comparison.",
+    "capability": "search_hospitals",
+    "safety_note": "Check hospital empanelment and bed availability directly with the facility."
+  },
+  {
+    "question_id": "Q029",
+    "category": "Hospital discovery & comparison",
+    "intent": "hospitals",
+    "sub_intent": "comparison",
+    "question_text": "Can you compare facilities and available treatment prices?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "city"
+    ],
+    "optional_info": [
+      "specialty",
+      "hospital_type",
+      "area",
+      "treatment"
+    ],
+    "follow_up_strategy": "Ask city (Indore or Bhopal) if missing, then specialty or hospital type preference if broad.",
+    "expected_outcome": "Verified indexed hospitals in TRACE with city, area, facility type, price band, or side-by-side comparison.",
+    "capability": "search_hospitals",
+    "safety_note": "Check hospital empanelment and bed availability directly with the facility."
+  },
+  {
+    "question_id": "Q030",
+    "category": "Hospital discovery & comparison",
+    "intent": "hospitals",
+    "sub_intent": "hospitals_general",
+    "question_text": "Is this hospital near my location?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "city"
+    ],
+    "optional_info": [
+      "specialty",
+      "hospital_type",
+      "area",
+      "treatment"
+    ],
+    "follow_up_strategy": "Ask city (Indore or Bhopal) if missing, then specialty or hospital type preference if broad.",
+    "expected_outcome": "Verified indexed hospitals in TRACE with city, area, facility type, price band, or side-by-side comparison.",
+    "capability": "search_hospitals",
+    "safety_note": "Check hospital empanelment and bed availability directly with the facility."
+  },
+  {
+    "question_id": "Q031",
+    "category": "Hospital discovery & comparison",
+    "intent": "hospitals",
+    "sub_intent": "insurance_claim_guidance",
+    "question_text": "Does this hospital provide cashless insurance treatment?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "city"
+    ],
+    "optional_info": [
+      "specialty",
+      "hospital_type",
+      "area",
+      "treatment"
+    ],
+    "follow_up_strategy": "Ask city (Indore or Bhopal) if missing, then specialty or hospital type preference if broad.",
+    "expected_outcome": "Verified indexed hospitals in TRACE with city, area, facility type, price band, or side-by-side comparison.",
+    "capability": "search_hospitals",
+    "safety_note": "Check hospital empanelment and bed availability directly with the facility."
+  },
+  {
+    "question_id": "Q032",
+    "category": "Hospital discovery & comparison",
+    "intent": "hospitals",
+    "sub_intent": "affordable_search",
+    "question_text": "Indore mein achha aur sasta hospital batao.",
+    "language": "hinglish",
+    "variations": [],
+    "entities": [
+      "indore"
+    ],
+    "required_info": [
+      "city"
+    ],
+    "optional_info": [
+      "specialty",
+      "hospital_type",
+      "area",
+      "treatment"
+    ],
+    "follow_up_strategy": "Ask city (Indore or Bhopal) if missing, then specialty or hospital type preference if broad.",
+    "expected_outcome": "Verified indexed hospitals in TRACE with city, area, facility type, price band, or side-by-side comparison.",
+    "capability": "search_hospitals",
+    "safety_note": "Check hospital empanelment and bed availability directly with the facility."
+  },
+  {
+    "question_id": "Q033",
+    "category": "Hospital discovery & comparison",
+    "intent": "hospitals",
+    "sub_intent": "hospitals_general",
+    "question_text": "Bhopal mein heart ka hospital kahan milega?",
+    "language": "hinglish",
+    "variations": [],
+    "entities": [
+      "bhopal",
+      "heart"
+    ],
+    "required_info": [
+      "city"
+    ],
+    "optional_info": [
+      "specialty",
+      "hospital_type",
+      "area",
+      "treatment"
+    ],
+    "follow_up_strategy": "Ask city (Indore or Bhopal) if missing, then specialty or hospital type preference if broad.",
+    "expected_outcome": "Verified indexed hospitals in TRACE with city, area, facility type, price band, or side-by-side comparison.",
+    "capability": "search_hospitals",
+    "safety_note": "Check hospital empanelment and bed availability directly with the facility."
+  },
+  {
+    "question_id": "Q034",
+    "category": "Hospital discovery & comparison",
+    "intent": "hospitals",
+    "sub_intent": "hospitals_general",
+    "question_text": "Vijay Nagar ke paas hospital dhoondo.",
+    "language": "hinglish",
+    "variations": [],
+    "entities": [
+      "vijay nagar"
+    ],
+    "required_info": [
+      "city"
+    ],
+    "optional_info": [
+      "specialty",
+      "hospital_type",
+      "area",
+      "treatment"
+    ],
+    "follow_up_strategy": "Ask city (Indore or Bhopal) if missing, then specialty or hospital type preference if broad.",
+    "expected_outcome": "Verified indexed hospitals in TRACE with city, area, facility type, price band, or side-by-side comparison.",
+    "capability": "search_hospitals",
+    "safety_note": "Check hospital empanelment and bed availability directly with the facility."
+  },
+  {
+    "question_id": "Q035",
+    "category": "Doctors & specialists",
+    "intent": "doctors",
+    "sub_intent": "doctors_general",
+    "question_text": "Which doctor should I consult for frequent headaches?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "city",
+      "specialty_or_symptom"
+    ],
+    "optional_info": [
+      "area",
+      "hospital_type"
+    ],
+    "follow_up_strategy": "Identify the relevant medical specialty from symptoms or request, then ask city if missing.",
+    "expected_outcome": "Recommended medical specialty and matching hospitals/departments in TRACE.",
+    "capability": "triage_and_hospitals",
+    "safety_note": "Specialist suggestions are informational and not a substitute for an in-person clinical evaluation."
+  },
+  {
+    "question_id": "Q036",
+    "category": "Doctors & specialists",
+    "intent": "doctors",
+    "sub_intent": "doctors_general",
+    "question_text": "Find a cardiologist in Indore.",
+    "language": "en",
+    "variations": [],
+    "entities": [
+      "indore"
+    ],
+    "required_info": [
+      "city",
+      "specialty_or_symptom"
+    ],
+    "optional_info": [
+      "area",
+      "hospital_type"
+    ],
+    "follow_up_strategy": "Identify the relevant medical specialty from symptoms or request, then ask city if missing.",
+    "expected_outcome": "Recommended medical specialty and matching hospitals/departments in TRACE.",
+    "capability": "triage_and_hospitals",
+    "safety_note": "Specialist suggestions are informational and not a substitute for an in-person clinical evaluation."
+  },
+  {
+    "question_id": "Q037",
+    "category": "Doctors & specialists",
+    "intent": "doctors",
+    "sub_intent": "doctors_general",
+    "question_text": "Find a dermatologist in Bhopal.",
+    "language": "en",
+    "variations": [],
+    "entities": [
+      "bhopal"
+    ],
+    "required_info": [
+      "city",
+      "specialty_or_symptom"
+    ],
+    "optional_info": [
+      "area",
+      "hospital_type"
+    ],
+    "follow_up_strategy": "Identify the relevant medical specialty from symptoms or request, then ask city if missing.",
+    "expected_outcome": "Recommended medical specialty and matching hospitals/departments in TRACE.",
+    "capability": "triage_and_hospitals",
+    "safety_note": "Specialist suggestions are informational and not a substitute for an in-person clinical evaluation."
+  },
+  {
+    "question_id": "Q038",
+    "category": "Doctors & specialists",
+    "intent": "doctors",
+    "sub_intent": "doctors_general",
+    "question_text": "Who treats kidney stones?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "city",
+      "specialty_or_symptom"
+    ],
+    "optional_info": [
+      "area",
+      "hospital_type"
+    ],
+    "follow_up_strategy": "Identify the relevant medical specialty from symptoms or request, then ask city if missing.",
+    "expected_outcome": "Recommended medical specialty and matching hospitals/departments in TRACE.",
+    "capability": "triage_and_hospitals",
+    "safety_note": "Specialist suggestions are informational and not a substitute for an in-person clinical evaluation."
+  },
+  {
+    "question_id": "Q039",
+    "category": "Doctors & specialists",
+    "intent": "doctors",
+    "sub_intent": "doctors_general",
+    "question_text": "Which specialist should I see for knee pain?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "city",
+      "specialty_or_symptom"
+    ],
+    "optional_info": [
+      "area",
+      "hospital_type"
+    ],
+    "follow_up_strategy": "Identify the relevant medical specialty from symptoms or request, then ask city if missing.",
+    "expected_outcome": "Recommended medical specialty and matching hospitals/departments in TRACE.",
+    "capability": "triage_and_hospitals",
+    "safety_note": "Specialist suggestions are informational and not a substitute for an in-person clinical evaluation."
+  },
+  {
+    "question_id": "Q040",
+    "category": "Doctors & specialists",
+    "intent": "doctors",
+    "sub_intent": "doctors_general",
+    "question_text": "Find a paediatrician near me.",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "city",
+      "specialty_or_symptom"
+    ],
+    "optional_info": [
+      "area",
+      "hospital_type"
+    ],
+    "follow_up_strategy": "Identify the relevant medical specialty from symptoms or request, then ask city if missing.",
+    "expected_outcome": "Recommended medical specialty and matching hospitals/departments in TRACE.",
+    "capability": "triage_and_hospitals",
+    "safety_note": "Specialist suggestions are informational and not a substitute for an in-person clinical evaluation."
+  },
+  {
+    "question_id": "Q041",
+    "category": "Doctors & specialists",
+    "intent": "doctors",
+    "sub_intent": "doctors_general",
+    "question_text": "I would prefer a female gynaecologist. Can you help?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "city",
+      "specialty_or_symptom"
+    ],
+    "optional_info": [
+      "area",
+      "hospital_type"
+    ],
+    "follow_up_strategy": "Identify the relevant medical specialty from symptoms or request, then ask city if missing.",
+    "expected_outcome": "Recommended medical specialty and matching hospitals/departments in TRACE.",
+    "capability": "triage_and_hospitals",
+    "safety_note": "Specialist suggestions are informational and not a substitute for an in-person clinical evaluation."
+  },
+  {
+    "question_id": "Q042",
+    "category": "Doctors & specialists",
+    "intent": "doctors",
+    "sub_intent": "doctors_general",
+    "question_text": "Should I consult a neurologist or an orthopaedic doctor?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "city",
+      "specialty_or_symptom"
+    ],
+    "optional_info": [
+      "area",
+      "hospital_type"
+    ],
+    "follow_up_strategy": "Identify the relevant medical specialty from symptoms or request, then ask city if missing.",
+    "expected_outcome": "Recommended medical specialty and matching hospitals/departments in TRACE.",
+    "capability": "triage_and_hospitals",
+    "safety_note": "Specialist suggestions are informational and not a substitute for an in-person clinical evaluation."
+  },
+  {
+    "question_id": "Q043",
+    "category": "Doctors & specialists",
+    "intent": "doctors",
+    "sub_intent": "doctors_general",
+    "question_text": "Which specialist treats thyroid problems?",
+    "language": "en",
+    "variations": [],
+    "entities": [
+      "thyroid"
+    ],
+    "required_info": [
+      "city",
+      "specialty_or_symptom"
+    ],
+    "optional_info": [
+      "area",
+      "hospital_type"
+    ],
+    "follow_up_strategy": "Identify the relevant medical specialty from symptoms or request, then ask city if missing.",
+    "expected_outcome": "Recommended medical specialty and matching hospitals/departments in TRACE.",
+    "capability": "triage_and_hospitals",
+    "safety_note": "Specialist suggestions are informational and not a substitute for an in-person clinical evaluation."
+  },
+  {
+    "question_id": "Q044",
+    "category": "Doctors & specialists",
+    "intent": "doctors",
+    "sub_intent": "doctors_general",
+    "question_text": "Find an orthopaedic doctor near MP Nagar, Bhopal.",
+    "language": "en",
+    "variations": [],
+    "entities": [
+      "bhopal",
+      "mp nagar"
+    ],
+    "required_info": [
+      "city",
+      "specialty_or_symptom"
+    ],
+    "optional_info": [
+      "area",
+      "hospital_type"
+    ],
+    "follow_up_strategy": "Identify the relevant medical specialty from symptoms or request, then ask city if missing.",
+    "expected_outcome": "Recommended medical specialty and matching hospitals/departments in TRACE.",
+    "capability": "triage_and_hospitals",
+    "safety_note": "Specialist suggestions are informational and not a substitute for an in-person clinical evaluation."
+  },
+  {
+    "question_id": "Q045",
+    "category": "Doctors & specialists",
+    "intent": "doctors",
+    "sub_intent": "doctors_general",
+    "question_text": "Indore mein achhe heart doctor kaise dhoondhu?",
+    "language": "hinglish",
+    "variations": [],
+    "entities": [
+      "indore",
+      "heart"
+    ],
+    "required_info": [
+      "city",
+      "specialty_or_symptom"
+    ],
+    "optional_info": [
+      "area",
+      "hospital_type"
+    ],
+    "follow_up_strategy": "Identify the relevant medical specialty from symptoms or request, then ask city if missing.",
+    "expected_outcome": "Recommended medical specialty and matching hospitals/departments in TRACE.",
+    "capability": "triage_and_hospitals",
+    "safety_note": "Specialist suggestions are informational and not a substitute for an in-person clinical evaluation."
+  },
+  {
+    "question_id": "Q046",
+    "category": "Doctors & specialists",
+    "intent": "doctors",
+    "sub_intent": "doctors_general",
+    "question_text": "Back pain ke liye kis specialist ko dikhana chahiye?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "city",
+      "specialty_or_symptom"
+    ],
+    "optional_info": [
+      "area",
+      "hospital_type"
+    ],
+    "follow_up_strategy": "Identify the relevant medical specialty from symptoms or request, then ask city if missing.",
+    "expected_outcome": "Recommended medical specialty and matching hospitals/departments in TRACE.",
+    "capability": "triage_and_hospitals",
+    "safety_note": "Specialist suggestions are informational and not a substitute for an in-person clinical evaluation."
+  },
+  {
+    "question_id": "Q047",
+    "category": "Treatment costs & affordability",
+    "intent": "cost",
+    "sub_intent": "cost_general",
+    "question_text": "How much does knee replacement cost in Indore?",
+    "language": "en",
+    "variations": [],
+    "entities": [
+      "indore",
+      "knee replacement"
+    ],
+    "required_info": [
+      "treatment",
+      "city"
+    ],
+    "optional_info": [
+      "hospital_type",
+      "room_class"
+    ],
+    "follow_up_strategy": "Ask which treatment or procedure is needed if missing, then city (Indore or Bhopal).",
+    "expected_outcome": "Indicative low/mid/high cost range and cost factors from TRACE's estimator.",
+    "capability": "estimate_cost",
+    "safety_note": "Estimates are indicative ranges only, not guaranteed hospital bills."
+  },
+  {
+    "question_id": "Q048",
+    "category": "Treatment costs & affordability",
+    "intent": "cost",
+    "sub_intent": "cost_general",
+    "question_text": "What is the typical cost of a C-section?",
+    "language": "en",
+    "variations": [],
+    "entities": [
+      "c-section"
+    ],
+    "required_info": [
+      "treatment",
+      "city"
+    ],
+    "optional_info": [
+      "hospital_type",
+      "room_class"
+    ],
+    "follow_up_strategy": "Ask which treatment or procedure is needed if missing, then city (Indore or Bhopal).",
+    "expected_outcome": "Indicative low/mid/high cost range and cost factors from TRACE's estimator.",
+    "capability": "estimate_cost",
+    "safety_note": "Estimates are indicative ranges only, not guaranteed hospital bills."
+  },
+  {
+    "question_id": "Q049",
+    "category": "Treatment costs & affordability",
+    "intent": "cost",
+    "sub_intent": "cost_general",
+    "question_text": "How much does cataract surgery cost in Bhopal?",
+    "language": "en",
+    "variations": [],
+    "entities": [
+      "bhopal",
+      "cataract"
+    ],
+    "required_info": [
+      "treatment",
+      "city"
+    ],
+    "optional_info": [
+      "hospital_type",
+      "room_class"
+    ],
+    "follow_up_strategy": "Ask which treatment or procedure is needed if missing, then city (Indore or Bhopal).",
+    "expected_outcome": "Indicative low/mid/high cost range and cost factors from TRACE's estimator.",
+    "capability": "estimate_cost",
+    "safety_note": "Estimates are indicative ranges only, not guaranteed hospital bills."
+  },
+  {
+    "question_id": "Q050",
+    "category": "Treatment costs & affordability",
+    "intent": "cost",
+    "sub_intent": "cost_general",
+    "question_text": "What does angioplasty generally cost?",
+    "language": "en",
+    "variations": [],
+    "entities": [
+      "angioplasty"
+    ],
+    "required_info": [
+      "treatment",
+      "city"
+    ],
+    "optional_info": [
+      "hospital_type",
+      "room_class"
+    ],
+    "follow_up_strategy": "Ask which treatment or procedure is needed if missing, then city (Indore or Bhopal).",
+    "expected_outcome": "Indicative low/mid/high cost range and cost factors from TRACE's estimator.",
+    "capability": "estimate_cost",
+    "safety_note": "Estimates are indicative ranges only, not guaranteed hospital bills."
+  },
+  {
+    "question_id": "Q051",
+    "category": "Treatment costs & affordability",
+    "intent": "cost",
+    "sub_intent": "cost_general",
+    "question_text": "How much does an MRI cost in Indore?",
+    "language": "en",
+    "variations": [],
+    "entities": [
+      "indore",
+      "mri"
+    ],
+    "required_info": [
+      "treatment",
+      "city"
+    ],
+    "optional_info": [
+      "hospital_type",
+      "room_class"
+    ],
+    "follow_up_strategy": "Ask which treatment or procedure is needed if missing, then city (Indore or Bhopal).",
+    "expected_outcome": "Indicative low/mid/high cost range and cost factors from TRACE's estimator.",
+    "capability": "estimate_cost",
+    "safety_note": "Estimates are indicative ranges only, not guaranteed hospital bills."
+  },
+  {
+    "question_id": "Q052",
+    "category": "Treatment costs & affordability",
+    "intent": "cost",
+    "sub_intent": "cost_general",
+    "question_text": "What is the cost of kidney stone surgery?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "treatment",
+      "city"
+    ],
+    "optional_info": [
+      "hospital_type",
+      "room_class"
+    ],
+    "follow_up_strategy": "Ask which treatment or procedure is needed if missing, then city (Indore or Bhopal).",
+    "expected_outcome": "Indicative low/mid/high cost range and cost factors from TRACE's estimator.",
+    "capability": "estimate_cost",
+    "safety_note": "Estimates are indicative ranges only, not guaranteed hospital bills."
+  },
+  {
+    "question_id": "Q053",
+    "category": "Treatment costs & affordability",
+    "intent": "cost",
+    "sub_intent": "cost_general",
+    "question_text": "How much does a normal delivery cost?",
+    "language": "en",
+    "variations": [],
+    "entities": [
+      "delivery"
+    ],
+    "required_info": [
+      "treatment",
+      "city"
+    ],
+    "optional_info": [
+      "hospital_type",
+      "room_class"
+    ],
+    "follow_up_strategy": "Ask which treatment or procedure is needed if missing, then city (Indore or Bhopal).",
+    "expected_outcome": "Indicative low/mid/high cost range and cost factors from TRACE's estimator.",
+    "capability": "estimate_cost",
+    "safety_note": "Estimates are indicative ranges only, not guaranteed hospital bills."
+  },
+  {
+    "question_id": "Q054",
+    "category": "Treatment costs & affordability",
+    "intent": "cost",
+    "sub_intent": "affordable_search",
+    "question_text": "Which hospitals offer affordable treatment?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "treatment",
+      "city"
+    ],
+    "optional_info": [
+      "hospital_type",
+      "room_class"
+    ],
+    "follow_up_strategy": "Ask which treatment or procedure is needed if missing, then city (Indore or Bhopal).",
+    "expected_outcome": "Indicative low/mid/high cost range and cost factors from TRACE's estimator.",
+    "capability": "estimate_cost",
+    "safety_note": "Estimates are indicative ranges only, not guaranteed hospital bills."
+  },
+  {
+    "question_id": "Q055",
+    "category": "Treatment costs & affordability",
+    "intent": "cost",
+    "sub_intent": "comparison",
+    "question_text": "Can you compare the cost of the same procedure across hospitals?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "treatment",
+      "city"
+    ],
+    "optional_info": [
+      "hospital_type",
+      "room_class"
+    ],
+    "follow_up_strategy": "Ask which treatment or procedure is needed if missing, then city (Indore or Bhopal).",
+    "expected_outcome": "Indicative low/mid/high cost range and cost factors from TRACE's estimator.",
+    "capability": "estimate_cost",
+    "safety_note": "Estimates are indicative ranges only, not guaranteed hospital bills."
+  },
+  {
+    "question_id": "Q056",
+    "category": "Treatment costs & affordability",
+    "intent": "cost",
+    "sub_intent": "cost_general",
+    "question_text": "What charges may not be included in a surgery package?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "treatment",
+      "city"
+    ],
+    "optional_info": [
+      "hospital_type",
+      "room_class"
+    ],
+    "follow_up_strategy": "Ask which treatment or procedure is needed if missing, then city (Indore or Bhopal).",
+    "expected_outcome": "Indicative low/mid/high cost range and cost factors from TRACE's estimator.",
+    "capability": "estimate_cost",
+    "safety_note": "Estimates are indicative ranges only, not guaranteed hospital bills."
+  },
+  {
+    "question_id": "Q057",
+    "category": "Treatment costs & affordability",
+    "intent": "cost",
+    "sub_intent": "cost_general",
+    "question_text": "Why do treatment costs differ between hospitals?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "treatment",
+      "city"
+    ],
+    "optional_info": [
+      "hospital_type",
+      "room_class"
+    ],
+    "follow_up_strategy": "Ask which treatment or procedure is needed if missing, then city (Indore or Bhopal).",
+    "expected_outcome": "Indicative low/mid/high cost range and cost factors from TRACE's estimator.",
+    "capability": "estimate_cost",
+    "safety_note": "Estimates are indicative ranges only, not guaranteed hospital bills."
+  },
+  {
+    "question_id": "Q058",
+    "category": "Treatment costs & affordability",
+    "intent": "cost",
+    "sub_intent": "cost_general",
+    "question_text": "Papa ke operation ka kitna kharcha aayega?",
+    "language": "hinglish",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "treatment",
+      "city"
+    ],
+    "optional_info": [
+      "hospital_type",
+      "room_class"
+    ],
+    "follow_up_strategy": "Ask which treatment or procedure is needed if missing, then city (Indore or Bhopal).",
+    "expected_outcome": "Indicative low/mid/high cost range and cost factors from TRACE's estimator.",
+    "capability": "estimate_cost",
+    "safety_note": "Estimates are indicative ranges only, not guaranteed hospital bills."
+  },
+  {
+    "question_id": "Q059",
+    "category": "Treatment costs & affordability",
+    "intent": "cost",
+    "sub_intent": "cost_general",
+    "question_text": "Indore mein MRI ka rate kya hai?",
+    "language": "hinglish",
+    "variations": [],
+    "entities": [
+      "indore",
+      "mri"
+    ],
+    "required_info": [
+      "treatment",
+      "city"
+    ],
+    "optional_info": [
+      "hospital_type",
+      "room_class"
+    ],
+    "follow_up_strategy": "Ask which treatment or procedure is needed if missing, then city (Indore or Bhopal).",
+    "expected_outcome": "Indicative low/mid/high cost range and cost factors from TRACE's estimator.",
+    "capability": "estimate_cost",
+    "safety_note": "Estimates are indicative ranges only, not guaranteed hospital bills."
+  },
+  {
+    "question_id": "Q060",
+    "category": "Treatment costs & affordability",
+    "intent": "cost",
+    "sub_intent": "affordable_search",
+    "question_text": "Sabse affordable knee replacement kahan ho sakta hai?",
+    "language": "hinglish",
+    "variations": [],
+    "entities": [
+      "knee replacement"
+    ],
+    "required_info": [
+      "treatment",
+      "city"
+    ],
+    "optional_info": [
+      "hospital_type",
+      "room_class"
+    ],
+    "follow_up_strategy": "Ask which treatment or procedure is needed if missing, then city (Indore or Bhopal).",
+    "expected_outcome": "Indicative low/mid/high cost range and cost factors from TRACE's estimator.",
+    "capability": "estimate_cost",
+    "safety_note": "Estimates are indicative ranges only, not guaranteed hospital bills."
+  },
+  {
+    "question_id": "Q061",
+    "category": "Medical reports & test results",
+    "intent": "report",
+    "sub_intent": "report_general",
+    "question_text": "Can you explain my CBC report in simple language?",
+    "language": "en",
+    "variations": [],
+    "entities": [
+      "cbc"
+    ],
+    "required_info": [
+      "report_text_or_document"
+    ],
+    "optional_info": [
+      "language",
+      "comparison_document"
+    ],
+    "follow_up_strategy": "Invite uploading the report to Document Intelligence / Report Reader or pasting key lab values.",
+    "expected_outcome": "Plain-language explanation of lab values, out-of-range highlights, and suggested doctor questions.",
+    "capability": "summarize_report",
+    "safety_note": "Report explanations are educational and not a medical diagnosis."
+  },
+  {
+    "question_id": "Q062",
+    "category": "Medical reports & test results",
+    "intent": "report",
+    "sub_intent": "report_general",
+    "question_text": "Is my haemoglobin level outside the report's reference range?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "report_text_or_document"
+    ],
+    "optional_info": [
+      "language",
+      "comparison_document"
+    ],
+    "follow_up_strategy": "Invite uploading the report to Document Intelligence / Report Reader or pasting key lab values.",
+    "expected_outcome": "Plain-language explanation of lab values, out-of-range highlights, and suggested doctor questions.",
+    "capability": "summarize_report",
+    "safety_note": "Report explanations are educational and not a medical diagnosis."
+  },
+  {
+    "question_id": "Q063",
+    "category": "Medical reports & test results",
+    "intent": "report",
+    "sub_intent": "report_general",
+    "question_text": "What does high cholesterol generally mean?",
+    "language": "en",
+    "variations": [],
+    "entities": [
+      "cholesterol"
+    ],
+    "required_info": [
+      "report_text_or_document"
+    ],
+    "optional_info": [
+      "language",
+      "comparison_document"
+    ],
+    "follow_up_strategy": "Invite uploading the report to Document Intelligence / Report Reader or pasting key lab values.",
+    "expected_outcome": "Plain-language explanation of lab values, out-of-range highlights, and suggested doctor questions.",
+    "capability": "summarize_report",
+    "safety_note": "Report explanations are educational and not a medical diagnosis."
+  },
+  {
+    "question_id": "Q064",
+    "category": "Medical reports & test results",
+    "intent": "report",
+    "sub_intent": "report_general",
+    "question_text": "Can you explain my thyroid report?",
+    "language": "en",
+    "variations": [],
+    "entities": [
+      "thyroid"
+    ],
+    "required_info": [
+      "report_text_or_document"
+    ],
+    "optional_info": [
+      "language",
+      "comparison_document"
+    ],
+    "follow_up_strategy": "Invite uploading the report to Document Intelligence / Report Reader or pasting key lab values.",
+    "expected_outcome": "Plain-language explanation of lab values, out-of-range highlights, and suggested doctor questions.",
+    "capability": "summarize_report",
+    "safety_note": "Report explanations are educational and not a medical diagnosis."
+  },
+  {
+    "question_id": "Q065",
+    "category": "Medical reports & test results",
+    "intent": "report",
+    "sub_intent": "report_general",
+    "question_text": "What does my creatinine result indicate?",
+    "language": "en",
+    "variations": [],
+    "entities": [
+      "creatinine"
+    ],
+    "required_info": [
+      "report_text_or_document"
+    ],
+    "optional_info": [
+      "language",
+      "comparison_document"
+    ],
+    "follow_up_strategy": "Invite uploading the report to Document Intelligence / Report Reader or pasting key lab values.",
+    "expected_outcome": "Plain-language explanation of lab values, out-of-range highlights, and suggested doctor questions.",
+    "capability": "summarize_report",
+    "safety_note": "Report explanations are educational and not a medical diagnosis."
+  },
+  {
+    "question_id": "Q066",
+    "category": "Medical reports & test results",
+    "intent": "report",
+    "sub_intent": "report_general",
+    "question_text": "Which values in this report are outside the reference range?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "report_text_or_document"
+    ],
+    "optional_info": [
+      "language",
+      "comparison_document"
+    ],
+    "follow_up_strategy": "Invite uploading the report to Document Intelligence / Report Reader or pasting key lab values.",
+    "expected_outcome": "Plain-language explanation of lab values, out-of-range highlights, and suggested doctor questions.",
+    "capability": "summarize_report",
+    "safety_note": "Report explanations are educational and not a medical diagnosis."
+  },
+  {
+    "question_id": "Q067",
+    "category": "Medical reports & test results",
+    "intent": "report",
+    "sub_intent": "comparison",
+    "question_text": "Can you compare my old and new blood reports?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "report_text_or_document"
+    ],
+    "optional_info": [
+      "language",
+      "comparison_document"
+    ],
+    "follow_up_strategy": "Invite uploading the report to Document Intelligence / Report Reader or pasting key lab values.",
+    "expected_outcome": "Plain-language explanation of lab values, out-of-range highlights, and suggested doctor questions.",
+    "capability": "summarize_report",
+    "safety_note": "Report explanations are educational and not a medical diagnosis."
+  },
+  {
+    "question_id": "Q068",
+    "category": "Medical reports & test results",
+    "intent": "report",
+    "sub_intent": "hindi_explanation",
+    "question_text": "Can you explain this report in Hindi?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "report_text_or_document"
+    ],
+    "optional_info": [
+      "language",
+      "comparison_document"
+    ],
+    "follow_up_strategy": "Invite uploading the report to Document Intelligence / Report Reader or pasting key lab values.",
+    "expected_outcome": "Plain-language explanation of lab values, out-of-range highlights, and suggested doctor questions.",
+    "capability": "summarize_report",
+    "safety_note": "Report explanations are educational and not a medical diagnosis."
+  },
+  {
+    "question_id": "Q069",
+    "category": "Medical reports & test results",
+    "intent": "report",
+    "sub_intent": "report_general",
+    "question_text": "What questions should I ask my doctor about these results?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "report_text_or_document"
+    ],
+    "optional_info": [
+      "language",
+      "comparison_document"
+    ],
+    "follow_up_strategy": "Invite uploading the report to Document Intelligence / Report Reader or pasting key lab values.",
+    "expected_outcome": "Plain-language explanation of lab values, out-of-range highlights, and suggested doctor questions.",
+    "capability": "summarize_report",
+    "safety_note": "Report explanations are educational and not a medical diagnosis."
+  },
+  {
+    "question_id": "Q070",
+    "category": "Medical reports & test results",
+    "intent": "report",
+    "sub_intent": "report_general",
+    "question_text": "Can you explain my father's medical report?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "report_text_or_document"
+    ],
+    "optional_info": [
+      "language",
+      "comparison_document"
+    ],
+    "follow_up_strategy": "Invite uploading the report to Document Intelligence / Report Reader or pasting key lab values.",
+    "expected_outcome": "Plain-language explanation of lab values, out-of-range highlights, and suggested doctor questions.",
+    "capability": "summarize_report",
+    "safety_note": "Report explanations are educational and not a medical diagnosis."
+  },
+  {
+    "question_id": "Q071",
+    "category": "Medical reports & test results",
+    "intent": "report",
+    "sub_intent": "hindi_explanation",
+    "question_text": "Meri blood report samjha do.",
+    "language": "hinglish",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "report_text_or_document"
+    ],
+    "optional_info": [
+      "language",
+      "comparison_document"
+    ],
+    "follow_up_strategy": "Invite uploading the report to Document Intelligence / Report Reader or pasting key lab values.",
+    "expected_outcome": "Plain-language explanation of lab values, out-of-range highlights, and suggested doctor questions.",
+    "capability": "summarize_report",
+    "safety_note": "Report explanations are educational and not a medical diagnosis."
+  },
+  {
+    "question_id": "Q072",
+    "category": "Medical reports & test results",
+    "intent": "report",
+    "sub_intent": "report_general",
+    "question_text": "Is report mein kaun si values normal range se bahar hain?",
+    "language": "hinglish",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "report_text_or_document"
+    ],
+    "optional_info": [
+      "language",
+      "comparison_document"
+    ],
+    "follow_up_strategy": "Invite uploading the report to Document Intelligence / Report Reader or pasting key lab values.",
+    "expected_outcome": "Plain-language explanation of lab values, out-of-range highlights, and suggested doctor questions.",
+    "capability": "summarize_report",
+    "safety_note": "Report explanations are educational and not a medical diagnosis."
+  },
+  {
+    "question_id": "Q073",
+    "category": "Hospital bills & charges",
+    "intent": "bill",
+    "sub_intent": "bill_general",
+    "question_text": "Can you explain every item on my hospital bill?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "treatment",
+      "quoted_amount_or_document"
+    ],
+    "optional_info": [
+      "city",
+      "hospital_type"
+    ],
+    "follow_up_strategy": "Ask which treatment/procedure the bill is for, then the total amount or invite bill upload.",
+    "expected_outcome": "Comparison of quoted bill against TRACE city benchmarks and clarification checklist.",
+    "capability": "bill_check",
+    "safety_note": "Benchmark comparisons are indicative; request an itemised bill from hospital billing for disputes."
+  },
+  {
+    "question_id": "Q074",
+    "category": "Hospital bills & charges",
+    "intent": "bill",
+    "sub_intent": "bill_general",
+    "question_text": "My hospital bill is ₹85,000. Can you help me review it?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "treatment",
+      "quoted_amount_or_document"
+    ],
+    "optional_info": [
+      "city",
+      "hospital_type"
+    ],
+    "follow_up_strategy": "Ask which treatment/procedure the bill is for, then the total amount or invite bill upload.",
+    "expected_outcome": "Comparison of quoted bill against TRACE city benchmarks and clarification checklist.",
+    "capability": "bill_check",
+    "safety_note": "Benchmark comparisons are indicative; request an itemised bill from hospital billing for disputes."
+  },
+  {
+    "question_id": "Q075",
+    "category": "Hospital bills & charges",
+    "intent": "bill",
+    "sub_intent": "bill_general",
+    "question_text": "What is this miscellaneous charge?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "treatment",
+      "quoted_amount_or_document"
+    ],
+    "optional_info": [
+      "city",
+      "hospital_type"
+    ],
+    "follow_up_strategy": "Ask which treatment/procedure the bill is for, then the total amount or invite bill upload.",
+    "expected_outcome": "Comparison of quoted bill against TRACE city benchmarks and clarification checklist.",
+    "capability": "bill_check",
+    "safety_note": "Benchmark comparisons are indicative; request an itemised bill from hospital billing for disputes."
+  },
+  {
+    "question_id": "Q076",
+    "category": "Hospital bills & charges",
+    "intent": "bill",
+    "sub_intent": "bill_general",
+    "question_text": "Why are medicines charged separately?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "treatment",
+      "quoted_amount_or_document"
+    ],
+    "optional_info": [
+      "city",
+      "hospital_type"
+    ],
+    "follow_up_strategy": "Ask which treatment/procedure the bill is for, then the total amount or invite bill upload.",
+    "expected_outcome": "Comparison of quoted bill against TRACE city benchmarks and clarification checklist.",
+    "capability": "bill_check",
+    "safety_note": "Benchmark comparisons are indicative; request an itemised bill from hospital billing for disputes."
+  },
+  {
+    "question_id": "Q077",
+    "category": "Hospital bills & charges",
+    "intent": "bill",
+    "sub_intent": "bill_general",
+    "question_text": "Can you identify charges that need clarification?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "treatment",
+      "quoted_amount_or_document"
+    ],
+    "optional_info": [
+      "city",
+      "hospital_type"
+    ],
+    "follow_up_strategy": "Ask which treatment/procedure the bill is for, then the total amount or invite bill upload.",
+    "expected_outcome": "Comparison of quoted bill against TRACE city benchmarks and clarification checklist.",
+    "capability": "bill_check",
+    "safety_note": "Benchmark comparisons are indicative; request an itemised bill from hospital billing for disputes."
+  },
+  {
+    "question_id": "Q078",
+    "category": "Hospital bills & charges",
+    "intent": "bill",
+    "sub_intent": "bill_general",
+    "question_text": "Is this surgery package reasonably priced?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "treatment",
+      "quoted_amount_or_document"
+    ],
+    "optional_info": [
+      "city",
+      "hospital_type"
+    ],
+    "follow_up_strategy": "Ask which treatment/procedure the bill is for, then the total amount or invite bill upload.",
+    "expected_outcome": "Comparison of quoted bill against TRACE city benchmarks and clarification checklist.",
+    "capability": "bill_check",
+    "safety_note": "Benchmark comparisons are indicative; request an itemised bill from hospital billing for disputes."
+  },
+  {
+    "question_id": "Q079",
+    "category": "Hospital bills & charges",
+    "intent": "bill",
+    "sub_intent": "comparison",
+    "question_text": "Can you compare these charges with available price information?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "treatment",
+      "quoted_amount_or_document"
+    ],
+    "optional_info": [
+      "city",
+      "hospital_type"
+    ],
+    "follow_up_strategy": "Ask which treatment/procedure the bill is for, then the total amount or invite bill upload.",
+    "expected_outcome": "Comparison of quoted bill against TRACE city benchmarks and clarification checklist.",
+    "capability": "bill_check",
+    "safety_note": "Benchmark comparisons are indicative; request an itemised bill from hospital billing for disputes."
+  },
+  {
+    "question_id": "Q080",
+    "category": "Hospital bills & charges",
+    "intent": "bill",
+    "sub_intent": "bill_general",
+    "question_text": "What does room rent capping mean?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "treatment",
+      "quoted_amount_or_document"
+    ],
+    "optional_info": [
+      "city",
+      "hospital_type"
+    ],
+    "follow_up_strategy": "Ask which treatment/procedure the bill is for, then the total amount or invite bill upload.",
+    "expected_outcome": "Comparison of quoted bill against TRACE city benchmarks and clarification checklist.",
+    "capability": "bill_check",
+    "safety_note": "Benchmark comparisons are indicative; request an itemised bill from hospital billing for disputes."
+  },
+  {
+    "question_id": "Q081",
+    "category": "Hospital bills & charges",
+    "intent": "bill",
+    "sub_intent": "bill_general",
+    "question_text": "Can you check whether the bill adds up correctly?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "treatment",
+      "quoted_amount_or_document"
+    ],
+    "optional_info": [
+      "city",
+      "hospital_type"
+    ],
+    "follow_up_strategy": "Ask which treatment/procedure the bill is for, then the total amount or invite bill upload.",
+    "expected_outcome": "Comparison of quoted bill against TRACE city benchmarks and clarification checklist.",
+    "capability": "bill_check",
+    "safety_note": "Benchmark comparisons are indicative; request an itemised bill from hospital billing for disputes."
+  },
+  {
+    "question_id": "Q082",
+    "category": "Hospital bills & charges",
+    "intent": "bill",
+    "sub_intent": "bill_general",
+    "question_text": "Bill mein itna extra charge kyun laga hai?",
+    "language": "hinglish",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "treatment",
+      "quoted_amount_or_document"
+    ],
+    "optional_info": [
+      "city",
+      "hospital_type"
+    ],
+    "follow_up_strategy": "Ask which treatment/procedure the bill is for, then the total amount or invite bill upload.",
+    "expected_outcome": "Comparison of quoted bill against TRACE city benchmarks and clarification checklist.",
+    "capability": "bill_check",
+    "safety_note": "Benchmark comparisons are indicative; request an itemised bill from hospital billing for disputes."
+  },
+  {
+    "question_id": "Q083",
+    "category": "Hospital bills & charges",
+    "intent": "bill",
+    "sub_intent": "bill_general",
+    "question_text": "Mera hospital bill check kar do.",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "treatment",
+      "quoted_amount_or_document"
+    ],
+    "optional_info": [
+      "city",
+      "hospital_type"
+    ],
+    "follow_up_strategy": "Ask which treatment/procedure the bill is for, then the total amount or invite bill upload.",
+    "expected_outcome": "Comparison of quoted bill against TRACE city benchmarks and clarification checklist.",
+    "capability": "bill_check",
+    "safety_note": "Benchmark comparisons are indicative; request an itemised bill from hospital billing for disputes."
+  },
+  {
+    "question_id": "Q084",
+    "category": "Health insurance & claims",
+    "intent": "insurance",
+    "sub_intent": "insurance_claim_guidance",
+    "question_text": "What is the difference between cashless and reimbursement?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "insurance_topic"
+    ],
+    "optional_info": [
+      "uploaded_policy_or_letter",
+      "hospital_name"
+    ],
+    "follow_up_strategy": "Clarify whether they need general claim/policy guidance or want to upload a policy/settlement letter for review.",
+    "expected_outcome": "Clear explanation of cashless/reimbursement rules, room-rent limits, rejection appeal steps, or uploaded letter summary.",
+    "capability": "document_qa_and_guidance",
+    "safety_note": "TRACE does not have live insurer network or claim-status integration; verify policy terms with your insurer/TPA."
+  },
+  {
+    "question_id": "Q085",
+    "category": "Health insurance & claims",
+    "intent": "insurance",
+    "sub_intent": "eligibility_check",
+    "question_text": "My insurance claim was rejected. What can I do?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "insurance_topic"
+    ],
+    "optional_info": [
+      "uploaded_policy_or_letter",
+      "hospital_name"
+    ],
+    "follow_up_strategy": "Clarify whether they need general claim/policy guidance or want to upload a policy/settlement letter for review.",
+    "expected_outcome": "Clear explanation of cashless/reimbursement rules, room-rent limits, rejection appeal steps, or uploaded letter summary.",
+    "capability": "document_qa_and_guidance",
+    "safety_note": "TRACE does not have live insurer network or claim-status integration; verify policy terms with your insurer/TPA."
+  },
+  {
+    "question_id": "Q086",
+    "category": "Health insurance & claims",
+    "intent": "insurance",
+    "sub_intent": "insurance_claim_guidance",
+    "question_text": "Why did my insurer deduct money from the claim?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "insurance_topic"
+    ],
+    "optional_info": [
+      "uploaded_policy_or_letter",
+      "hospital_name"
+    ],
+    "follow_up_strategy": "Clarify whether they need general claim/policy guidance or want to upload a policy/settlement letter for review.",
+    "expected_outcome": "Clear explanation of cashless/reimbursement rules, room-rent limits, rejection appeal steps, or uploaded letter summary.",
+    "capability": "document_qa_and_guidance",
+    "safety_note": "TRACE does not have live insurer network or claim-status integration; verify policy terms with your insurer/TPA."
+  },
+  {
+    "question_id": "Q087",
+    "category": "Health insurance & claims",
+    "intent": "insurance",
+    "sub_intent": "application_process",
+    "question_text": "What documents are needed for reimbursement?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "insurance_topic"
+    ],
+    "optional_info": [
+      "uploaded_policy_or_letter",
+      "hospital_name"
+    ],
+    "follow_up_strategy": "Clarify whether they need general claim/policy guidance or want to upload a policy/settlement letter for review.",
+    "expected_outcome": "Clear explanation of cashless/reimbursement rules, room-rent limits, rejection appeal steps, or uploaded letter summary.",
+    "capability": "document_qa_and_guidance",
+    "safety_note": "TRACE does not have live insurer network or claim-status integration; verify policy terms with your insurer/TPA."
+  },
+  {
+    "question_id": "Q088",
+    "category": "Health insurance & claims",
+    "intent": "insurance",
+    "sub_intent": "insurance_general",
+    "question_text": "Does my policy cover this surgery?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "insurance_topic"
+    ],
+    "optional_info": [
+      "uploaded_policy_or_letter",
+      "hospital_name"
+    ],
+    "follow_up_strategy": "Clarify whether they need general claim/policy guidance or want to upload a policy/settlement letter for review.",
+    "expected_outcome": "Clear explanation of cashless/reimbursement rules, room-rent limits, rejection appeal steps, or uploaded letter summary.",
+    "capability": "document_qa_and_guidance",
+    "safety_note": "TRACE does not have live insurer network or claim-status integration; verify policy terms with your insurer/TPA."
+  },
+  {
+    "question_id": "Q089",
+    "category": "Health insurance & claims",
+    "intent": "insurance",
+    "sub_intent": "insurance_general",
+    "question_text": "How can I understand my policy's waiting period?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "insurance_topic"
+    ],
+    "optional_info": [
+      "uploaded_policy_or_letter",
+      "hospital_name"
+    ],
+    "follow_up_strategy": "Clarify whether they need general claim/policy guidance or want to upload a policy/settlement letter for review.",
+    "expected_outcome": "Clear explanation of cashless/reimbursement rules, room-rent limits, rejection appeal steps, or uploaded letter summary.",
+    "capability": "document_qa_and_guidance",
+    "safety_note": "TRACE does not have live insurer network or claim-status integration; verify policy terms with your insurer/TPA."
+  },
+  {
+    "question_id": "Q090",
+    "category": "Health insurance & claims",
+    "intent": "insurance",
+    "sub_intent": "insurance_general",
+    "question_text": "Can you explain co-payment and room rent limits?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "insurance_topic"
+    ],
+    "optional_info": [
+      "uploaded_policy_or_letter",
+      "hospital_name"
+    ],
+    "follow_up_strategy": "Clarify whether they need general claim/policy guidance or want to upload a policy/settlement letter for review.",
+    "expected_outcome": "Clear explanation of cashless/reimbursement rules, room-rent limits, rejection appeal steps, or uploaded letter summary.",
+    "capability": "document_qa_and_guidance",
+    "safety_note": "TRACE does not have live insurer network or claim-status integration; verify policy terms with your insurer/TPA."
+  },
+  {
+    "question_id": "Q091",
+    "category": "Health insurance & claims",
+    "intent": "insurance",
+    "sub_intent": "insurance_general",
+    "question_text": "Is this hospital in my insurer's network?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "insurance_topic"
+    ],
+    "optional_info": [
+      "uploaded_policy_or_letter",
+      "hospital_name"
+    ],
+    "follow_up_strategy": "Clarify whether they need general claim/policy guidance or want to upload a policy/settlement letter for review.",
+    "expected_outcome": "Clear explanation of cashless/reimbursement rules, room-rent limits, rejection appeal steps, or uploaded letter summary.",
+    "capability": "document_qa_and_guidance",
+    "safety_note": "TRACE does not have live insurer network or claim-status integration; verify policy terms with your insurer/TPA."
+  },
+  {
+    "question_id": "Q092",
+    "category": "Health insurance & claims",
+    "intent": "insurance",
+    "sub_intent": "insurance_claim_guidance",
+    "question_text": "Can you help me understand this claim settlement letter?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "insurance_topic"
+    ],
+    "optional_info": [
+      "uploaded_policy_or_letter",
+      "hospital_name"
+    ],
+    "follow_up_strategy": "Clarify whether they need general claim/policy guidance or want to upload a policy/settlement letter for review.",
+    "expected_outcome": "Clear explanation of cashless/reimbursement rules, room-rent limits, rejection appeal steps, or uploaded letter summary.",
+    "capability": "document_qa_and_guidance",
+    "safety_note": "TRACE does not have live insurer network or claim-status integration; verify policy terms with your insurer/TPA."
+  },
+  {
+    "question_id": "Q093",
+    "category": "Health insurance & claims",
+    "intent": "insurance",
+    "sub_intent": "insurance_claim_guidance",
+    "question_text": "Meri insurance claim reject ho gayi, ab kya karun?",
+    "language": "hinglish",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "insurance_topic"
+    ],
+    "optional_info": [
+      "uploaded_policy_or_letter",
+      "hospital_name"
+    ],
+    "follow_up_strategy": "Clarify whether they need general claim/policy guidance or want to upload a policy/settlement letter for review.",
+    "expected_outcome": "Clear explanation of cashless/reimbursement rules, room-rent limits, rejection appeal steps, or uploaded letter summary.",
+    "capability": "document_qa_and_guidance",
+    "safety_note": "TRACE does not have live insurer network or claim-status integration; verify policy terms with your insurer/TPA."
+  },
+  {
+    "question_id": "Q094",
+    "category": "Diagnostic centres & tests",
+    "intent": "diagnostics",
+    "sub_intent": "diagnostics_general",
+    "question_text": "Where can I get an MRI in Indore?",
+    "language": "en",
+    "variations": [],
+    "entities": [
+      "indore",
+      "mri"
+    ],
+    "required_info": [
+      "test_or_scan_type",
+      "city"
+    ],
+    "optional_info": [
+      "home_collection"
+    ],
+    "follow_up_strategy": "Ask which scan/test is needed and city (Indore or Bhopal), then show indicative costs and nearby hospitals.",
+    "expected_outcome": "Indicative scan/lab cost range (MRI/CT/blood test) and indexed hospitals, noting standalone lab booking is not live.",
+    "capability": "estimate_cost_and_hospitals",
+    "safety_note": "Confirm fasting requirements and exact lab pricing directly with the diagnostic centre."
+  },
+  {
+    "question_id": "Q095",
+    "category": "Diagnostic centres & tests",
+    "intent": "diagnostics",
+    "sub_intent": "affordable_search",
+    "question_text": "Find affordable pathology labs in Bhopal.",
+    "language": "en",
+    "variations": [],
+    "entities": [
+      "bhopal"
+    ],
+    "required_info": [
+      "test_or_scan_type",
+      "city"
+    ],
+    "optional_info": [
+      "home_collection"
+    ],
+    "follow_up_strategy": "Ask which scan/test is needed and city (Indore or Bhopal), then show indicative costs and nearby hospitals.",
+    "expected_outcome": "Indicative scan/lab cost range (MRI/CT/blood test) and indexed hospitals, noting standalone lab booking is not live.",
+    "capability": "estimate_cost_and_hospitals",
+    "safety_note": "Confirm fasting requirements and exact lab pricing directly with the diagnostic centre."
+  },
+  {
+    "question_id": "Q096",
+    "category": "Diagnostic centres & tests",
+    "intent": "diagnostics",
+    "sub_intent": "diagnostics_general",
+    "question_text": "How much does a thyroid test cost?",
+    "language": "en",
+    "variations": [],
+    "entities": [
+      "thyroid"
+    ],
+    "required_info": [
+      "test_or_scan_type",
+      "city"
+    ],
+    "optional_info": [
+      "home_collection"
+    ],
+    "follow_up_strategy": "Ask which scan/test is needed and city (Indore or Bhopal), then show indicative costs and nearby hospitals.",
+    "expected_outcome": "Indicative scan/lab cost range (MRI/CT/blood test) and indexed hospitals, noting standalone lab booking is not live.",
+    "capability": "estimate_cost_and_hospitals",
+    "safety_note": "Confirm fasting requirements and exact lab pricing directly with the diagnostic centre."
+  },
+  {
+    "question_id": "Q097",
+    "category": "Diagnostic centres & tests",
+    "intent": "diagnostics",
+    "sub_intent": "diagnostics_general",
+    "question_text": "Where can I get a full-body health checkup?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "test_or_scan_type",
+      "city"
+    ],
+    "optional_info": [
+      "home_collection"
+    ],
+    "follow_up_strategy": "Ask which scan/test is needed and city (Indore or Bhopal), then show indicative costs and nearby hospitals.",
+    "expected_outcome": "Indicative scan/lab cost range (MRI/CT/blood test) and indexed hospitals, noting standalone lab booking is not live.",
+    "capability": "estimate_cost_and_hospitals",
+    "safety_note": "Confirm fasting requirements and exact lab pricing directly with the diagnostic centre."
+  },
+  {
+    "question_id": "Q098",
+    "category": "Diagnostic centres & tests",
+    "intent": "diagnostics",
+    "sub_intent": "comparison",
+    "question_text": "Compare MRI prices at available diagnostic centres.",
+    "language": "en",
+    "variations": [],
+    "entities": [
+      "mri"
+    ],
+    "required_info": [
+      "test_or_scan_type",
+      "city"
+    ],
+    "optional_info": [
+      "home_collection"
+    ],
+    "follow_up_strategy": "Ask which scan/test is needed and city (Indore or Bhopal), then show indicative costs and nearby hospitals.",
+    "expected_outcome": "Indicative scan/lab cost range (MRI/CT/blood test) and indexed hospitals, noting standalone lab booking is not live.",
+    "capability": "estimate_cost_and_hospitals",
+    "safety_note": "Confirm fasting requirements and exact lab pricing directly with the diagnostic centre."
+  },
+  {
+    "question_id": "Q099",
+    "category": "Diagnostic centres & tests",
+    "intent": "diagnostics",
+    "sub_intent": "diagnostics_general",
+    "question_text": "Where can I get an ultrasound?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "test_or_scan_type",
+      "city"
+    ],
+    "optional_info": [
+      "home_collection"
+    ],
+    "follow_up_strategy": "Ask which scan/test is needed and city (Indore or Bhopal), then show indicative costs and nearby hospitals.",
+    "expected_outcome": "Indicative scan/lab cost range (MRI/CT/blood test) and indexed hospitals, noting standalone lab booking is not live.",
+    "capability": "estimate_cost_and_hospitals",
+    "safety_note": "Confirm fasting requirements and exact lab pricing directly with the diagnostic centre."
+  },
+  {
+    "question_id": "Q100",
+    "category": "Diagnostic centres & tests",
+    "intent": "diagnostics",
+    "sub_intent": "diagnostics_general",
+    "question_text": "Which labs offer home sample collection?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "test_or_scan_type",
+      "city"
+    ],
+    "optional_info": [
+      "home_collection"
+    ],
+    "follow_up_strategy": "Ask which scan/test is needed and city (Indore or Bhopal), then show indicative costs and nearby hospitals.",
+    "expected_outcome": "Indicative scan/lab cost range (MRI/CT/blood test) and indexed hospitals, noting standalone lab booking is not live.",
+    "capability": "estimate_cost_and_hospitals",
+    "safety_note": "Confirm fasting requirements and exact lab pricing directly with the diagnostic centre."
+  },
+  {
+    "question_id": "Q101",
+    "category": "Diagnostic centres & tests",
+    "intent": "diagnostics",
+    "sub_intent": "diagnostics_general",
+    "question_text": "What is the difference between a CT scan and an MRI?",
+    "language": "en",
+    "variations": [],
+    "entities": [
+      "mri",
+      "ct scan"
+    ],
+    "required_info": [
+      "test_or_scan_type",
+      "city"
+    ],
+    "optional_info": [
+      "home_collection"
+    ],
+    "follow_up_strategy": "Ask which scan/test is needed and city (Indore or Bhopal), then show indicative costs and nearby hospitals.",
+    "expected_outcome": "Indicative scan/lab cost range (MRI/CT/blood test) and indexed hospitals, noting standalone lab booking is not live.",
+    "capability": "estimate_cost_and_hospitals",
+    "safety_note": "Confirm fasting requirements and exact lab pricing directly with the diagnostic centre."
+  },
+  {
+    "question_id": "Q102",
+    "category": "Diagnostic centres & tests",
+    "intent": "diagnostics",
+    "sub_intent": "diagnostics_general",
+    "question_text": "Do I need to fast before this blood test?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "test_or_scan_type",
+      "city"
+    ],
+    "optional_info": [
+      "home_collection"
+    ],
+    "follow_up_strategy": "Ask which scan/test is needed and city (Indore or Bhopal), then show indicative costs and nearby hospitals.",
+    "expected_outcome": "Indicative scan/lab cost range (MRI/CT/blood test) and indexed hospitals, noting standalone lab booking is not live.",
+    "capability": "estimate_cost_and_hospitals",
+    "safety_note": "Confirm fasting requirements and exact lab pricing directly with the diagnostic centre."
+  },
+  {
+    "question_id": "Q103",
+    "category": "Diagnostic centres & tests",
+    "intent": "diagnostics",
+    "sub_intent": "diagnostics_general",
+    "question_text": "Can you explain the tests written on this prescription?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "test_or_scan_type",
+      "city"
+    ],
+    "optional_info": [
+      "home_collection"
+    ],
+    "follow_up_strategy": "Ask which scan/test is needed and city (Indore or Bhopal), then show indicative costs and nearby hospitals.",
+    "expected_outcome": "Indicative scan/lab cost range (MRI/CT/blood test) and indexed hospitals, noting standalone lab booking is not live.",
+    "capability": "estimate_cost_and_hospitals",
+    "safety_note": "Confirm fasting requirements and exact lab pricing directly with the diagnostic centre."
+  },
+  {
+    "question_id": "Q104",
+    "category": "Diagnostic centres & tests",
+    "intent": "diagnostics",
+    "sub_intent": "diagnostics_general",
+    "question_text": "Bhopal mein sasti pathology lab kahan hai?",
+    "language": "hinglish",
+    "variations": [],
+    "entities": [
+      "bhopal"
+    ],
+    "required_info": [
+      "test_or_scan_type",
+      "city"
+    ],
+    "optional_info": [
+      "home_collection"
+    ],
+    "follow_up_strategy": "Ask which scan/test is needed and city (Indore or Bhopal), then show indicative costs and nearby hospitals.",
+    "expected_outcome": "Indicative scan/lab cost range (MRI/CT/blood test) and indexed hospitals, noting standalone lab booking is not live.",
+    "capability": "estimate_cost_and_hospitals",
+    "safety_note": "Confirm fasting requirements and exact lab pricing directly with the diagnostic centre."
+  },
+  {
+    "question_id": "Q105",
+    "category": "Diagnostic centres & tests",
+    "intent": "diagnostics",
+    "sub_intent": "diagnostics_general",
+    "question_text": "Indore mein MRI kahan aur kitne mein hoga?",
+    "language": "hinglish",
+    "variations": [],
+    "entities": [
+      "indore",
+      "mri"
+    ],
+    "required_info": [
+      "test_or_scan_type",
+      "city"
+    ],
+    "optional_info": [
+      "home_collection"
+    ],
+    "follow_up_strategy": "Ask which scan/test is needed and city (Indore or Bhopal), then show indicative costs and nearby hospitals.",
+    "expected_outcome": "Indicative scan/lab cost range (MRI/CT/blood test) and indexed hospitals, noting standalone lab booking is not live.",
+    "capability": "estimate_cost_and_hospitals",
+    "safety_note": "Confirm fasting requirements and exact lab pricing directly with the diagnostic centre."
+  },
+  {
+    "question_id": "Q106",
+    "category": "Prescriptions & medicines",
+    "intent": "prescription",
+    "sub_intent": "prescription_general",
+    "question_text": "Can you read and explain my doctor's prescription?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "prescription_or_question"
+    ],
+    "optional_info": [
+      "uploaded_document"
+    ],
+    "follow_up_strategy": "Invite uploading the prescription to Document Intelligence or clarifying the abbreviation/schedule question.",
+    "expected_outcome": "Plain-language explanation of prescription abbreviations (e.g. BD/OD) or extracted uploaded prescription text.",
+    "capability": "document_qa_and_guidance",
+    "safety_note": "TRACE cannot prescribe medicines, verify drug interactions, or replace a doctor/pharmacist."
+  },
+  {
+    "question_id": "Q107",
+    "category": "Prescriptions & medicines",
+    "intent": "prescription",
+    "sub_intent": "prescription_general",
+    "question_text": "What is this medicine generally used for?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "prescription_or_question"
+    ],
+    "optional_info": [
+      "uploaded_document"
+    ],
+    "follow_up_strategy": "Invite uploading the prescription to Document Intelligence or clarifying the abbreviation/schedule question.",
+    "expected_outcome": "Plain-language explanation of prescription abbreviations (e.g. BD/OD) or extracted uploaded prescription text.",
+    "capability": "document_qa_and_guidance",
+    "safety_note": "TRACE cannot prescribe medicines, verify drug interactions, or replace a doctor/pharmacist."
+  },
+  {
+    "question_id": "Q108",
+    "category": "Prescriptions & medicines",
+    "intent": "prescription",
+    "sub_intent": "prescription_general",
+    "question_text": "What does BD mean on my prescription?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "prescription_or_question"
+    ],
+    "optional_info": [
+      "uploaded_document"
+    ],
+    "follow_up_strategy": "Invite uploading the prescription to Document Intelligence or clarifying the abbreviation/schedule question.",
+    "expected_outcome": "Plain-language explanation of prescription abbreviations (e.g. BD/OD) or extracted uploaded prescription text.",
+    "capability": "document_qa_and_guidance",
+    "safety_note": "TRACE cannot prescribe medicines, verify drug interactions, or replace a doctor/pharmacist."
+  },
+  {
+    "question_id": "Q109",
+    "category": "Prescriptions & medicines",
+    "intent": "prescription",
+    "sub_intent": "prescription_general",
+    "question_text": "Can you explain the schedule written by my doctor?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "prescription_or_question"
+    ],
+    "optional_info": [
+      "uploaded_document"
+    ],
+    "follow_up_strategy": "Invite uploading the prescription to Document Intelligence or clarifying the abbreviation/schedule question.",
+    "expected_outcome": "Plain-language explanation of prescription abbreviations (e.g. BD/OD) or extracted uploaded prescription text.",
+    "capability": "document_qa_and_guidance",
+    "safety_note": "TRACE cannot prescribe medicines, verify drug interactions, or replace a doctor/pharmacist."
+  },
+  {
+    "question_id": "Q110",
+    "category": "Prescriptions & medicines",
+    "intent": "prescription",
+    "sub_intent": "prescription_general",
+    "question_text": "What are common side effects listed for this medicine?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "prescription_or_question"
+    ],
+    "optional_info": [
+      "uploaded_document"
+    ],
+    "follow_up_strategy": "Invite uploading the prescription to Document Intelligence or clarifying the abbreviation/schedule question.",
+    "expected_outcome": "Plain-language explanation of prescription abbreviations (e.g. BD/OD) or extracted uploaded prescription text.",
+    "capability": "document_qa_and_guidance",
+    "safety_note": "TRACE cannot prescribe medicines, verify drug interactions, or replace a doctor/pharmacist."
+  },
+  {
+    "question_id": "Q111",
+    "category": "Prescriptions & medicines",
+    "intent": "prescription",
+    "sub_intent": "prescription_general",
+    "question_text": "Are these two medicines the same active ingredient?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "prescription_or_question"
+    ],
+    "optional_info": [
+      "uploaded_document"
+    ],
+    "follow_up_strategy": "Invite uploading the prescription to Document Intelligence or clarifying the abbreviation/schedule question.",
+    "expected_outcome": "Plain-language explanation of prescription abbreviations (e.g. BD/OD) or extracted uploaded prescription text.",
+    "capability": "document_qa_and_guidance",
+    "safety_note": "TRACE cannot prescribe medicines, verify drug interactions, or replace a doctor/pharmacist."
+  },
+  {
+    "question_id": "Q112",
+    "category": "Prescriptions & medicines",
+    "intent": "prescription",
+    "sub_intent": "prescription_general",
+    "question_text": "Can you help me understand my father's medication list?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "prescription_or_question"
+    ],
+    "optional_info": [
+      "uploaded_document"
+    ],
+    "follow_up_strategy": "Invite uploading the prescription to Document Intelligence or clarifying the abbreviation/schedule question.",
+    "expected_outcome": "Plain-language explanation of prescription abbreviations (e.g. BD/OD) or extracted uploaded prescription text.",
+    "capability": "document_qa_and_guidance",
+    "safety_note": "TRACE cannot prescribe medicines, verify drug interactions, or replace a doctor/pharmacist."
+  },
+  {
+    "question_id": "Q113",
+    "category": "Prescriptions & medicines",
+    "intent": "prescription",
+    "sub_intent": "prescription_general",
+    "question_text": "What should I ask my pharmacist about this medicine?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "prescription_or_question"
+    ],
+    "optional_info": [
+      "uploaded_document"
+    ],
+    "follow_up_strategy": "Invite uploading the prescription to Document Intelligence or clarifying the abbreviation/schedule question.",
+    "expected_outcome": "Plain-language explanation of prescription abbreviations (e.g. BD/OD) or extracted uploaded prescription text.",
+    "capability": "document_qa_and_guidance",
+    "safety_note": "TRACE cannot prescribe medicines, verify drug interactions, or replace a doctor/pharmacist."
+  },
+  {
+    "question_id": "Q114",
+    "category": "Prescriptions & medicines",
+    "intent": "prescription",
+    "sub_intent": "prescription_general",
+    "question_text": "Is prescription mein kya likha hai?",
+    "language": "hinglish",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "prescription_or_question"
+    ],
+    "optional_info": [
+      "uploaded_document"
+    ],
+    "follow_up_strategy": "Invite uploading the prescription to Document Intelligence or clarifying the abbreviation/schedule question.",
+    "expected_outcome": "Plain-language explanation of prescription abbreviations (e.g. BD/OD) or extracted uploaded prescription text.",
+    "capability": "document_qa_and_guidance",
+    "safety_note": "TRACE cannot prescribe medicines, verify drug interactions, or replace a doctor/pharmacist."
+  },
+  {
+    "question_id": "Q115",
+    "category": "Prescriptions & medicines",
+    "intent": "prescription",
+    "sub_intent": "hindi_explanation",
+    "question_text": "Doctor ne jo dawa likhi hai, uska matlab samjhao.",
+    "language": "hinglish",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "prescription_or_question"
+    ],
+    "optional_info": [
+      "uploaded_document"
+    ],
+    "follow_up_strategy": "Invite uploading the prescription to Document Intelligence or clarifying the abbreviation/schedule question.",
+    "expected_outcome": "Plain-language explanation of prescription abbreviations (e.g. BD/OD) or extracted uploaded prescription text.",
+    "capability": "document_qa_and_guidance",
+    "safety_note": "TRACE cannot prescribe medicines, verify drug interactions, or replace a doctor/pharmacist."
+  },
+  {
+    "question_id": "Q116",
+    "category": "Family & everyday healthcare",
+    "intent": "family_health",
+    "sub_intent": "family_health_general",
+    "question_text": "My child has a fever. What should I do?",
+    "language": "en",
+    "variations": [],
+    "entities": [
+      "fever"
+    ],
+    "required_info": [
+      "symptoms_or_goal"
+    ],
+    "optional_info": [
+      "patient_relation",
+      "city",
+      "duration"
+    ],
+    "follow_up_strategy": "Clarify who the care is for and main symptom/need, then city for matching hospitals or specialists.",
+    "expected_outcome": "Non-diagnostic guidance, relevant specialty, and matching local hospitals.",
+    "capability": "triage_and_hospitals",
+    "safety_note": "Urgent symptoms in children or seniors require immediate medical evaluation."
+  },
+  {
+    "question_id": "Q117",
+    "category": "Family & everyday healthcare",
+    "intent": "family_health",
+    "sub_intent": "family_health_general",
+    "question_text": "My mother has joint pain. Which specialist should we consult?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "symptoms_or_goal"
+    ],
+    "optional_info": [
+      "patient_relation",
+      "city",
+      "duration"
+    ],
+    "follow_up_strategy": "Clarify who the care is for and main symptom/need, then city for matching hospitals or specialists.",
+    "expected_outcome": "Non-diagnostic guidance, relevant specialty, and matching local hospitals.",
+    "capability": "triage_and_hospitals",
+    "safety_note": "Urgent symptoms in children or seniors require immediate medical evaluation."
+  },
+  {
+    "question_id": "Q118",
+    "category": "Family & everyday healthcare",
+    "intent": "family_health",
+    "sub_intent": "family_health_general",
+    "question_text": "What routine checks should a person with diabetes discuss with their doctor?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "symptoms_or_goal"
+    ],
+    "optional_info": [
+      "patient_relation",
+      "city",
+      "duration"
+    ],
+    "follow_up_strategy": "Clarify who the care is for and main symptom/need, then city for matching hospitals or specialists.",
+    "expected_outcome": "Non-diagnostic guidance, relevant specialty, and matching local hospitals.",
+    "capability": "triage_and_hospitals",
+    "safety_note": "Urgent symptoms in children or seniors require immediate medical evaluation."
+  },
+  {
+    "question_id": "Q119",
+    "category": "Family & everyday healthcare",
+    "intent": "family_health",
+    "sub_intent": "family_health_general",
+    "question_text": "Where can I get vaccinations for my child?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "symptoms_or_goal"
+    ],
+    "optional_info": [
+      "patient_relation",
+      "city",
+      "duration"
+    ],
+    "follow_up_strategy": "Clarify who the care is for and main symptom/need, then city for matching hospitals or specialists.",
+    "expected_outcome": "Non-diagnostic guidance, relevant specialty, and matching local hospitals.",
+    "capability": "triage_and_hospitals",
+    "safety_note": "Urgent symptoms in children or seniors require immediate medical evaluation."
+  },
+  {
+    "question_id": "Q120",
+    "category": "Family & everyday healthcare",
+    "intent": "family_health",
+    "sub_intent": "family_health_general",
+    "question_text": "What health checks may be useful for senior citizens?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "symptoms_or_goal"
+    ],
+    "optional_info": [
+      "patient_relation",
+      "city",
+      "duration"
+    ],
+    "follow_up_strategy": "Clarify who the care is for and main symptom/need, then city for matching hospitals or specialists.",
+    "expected_outcome": "Non-diagnostic guidance, relevant specialty, and matching local hospitals.",
+    "capability": "triage_and_hospitals",
+    "safety_note": "Urgent symptoms in children or seniors require immediate medical evaluation."
+  },
+  {
+    "question_id": "Q121",
+    "category": "Family & everyday healthcare",
+    "intent": "family_health",
+    "sub_intent": "family_health_general",
+    "question_text": "Where can I find pregnancy check-up services?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "symptoms_or_goal"
+    ],
+    "optional_info": [
+      "patient_relation",
+      "city",
+      "duration"
+    ],
+    "follow_up_strategy": "Clarify who the care is for and main symptom/need, then city for matching hospitals or specialists.",
+    "expected_outcome": "Non-diagnostic guidance, relevant specialty, and matching local hospitals.",
+    "capability": "triage_and_hospitals",
+    "safety_note": "Urgent symptoms in children or seniors require immediate medical evaluation."
+  },
+  {
+    "question_id": "Q122",
+    "category": "Family & everyday healthcare",
+    "intent": "family_health",
+    "sub_intent": "family_health_general",
+    "question_text": "What should I ask during my doctor's appointment?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "symptoms_or_goal"
+    ],
+    "optional_info": [
+      "patient_relation",
+      "city",
+      "duration"
+    ],
+    "follow_up_strategy": "Clarify who the care is for and main symptom/need, then city for matching hospitals or specialists.",
+    "expected_outcome": "Non-diagnostic guidance, relevant specialty, and matching local hospitals.",
+    "capability": "triage_and_hospitals",
+    "safety_note": "Urgent symptoms in children or seniors require immediate medical evaluation."
+  },
+  {
+    "question_id": "Q123",
+    "category": "Family & everyday healthcare",
+    "intent": "family_health",
+    "sub_intent": "affordable_search",
+    "question_text": "Where can I find affordable physiotherapy?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "symptoms_or_goal"
+    ],
+    "optional_info": [
+      "patient_relation",
+      "city",
+      "duration"
+    ],
+    "follow_up_strategy": "Clarify who the care is for and main symptom/need, then city for matching hospitals or specialists.",
+    "expected_outcome": "Non-diagnostic guidance, relevant specialty, and matching local hospitals.",
+    "capability": "triage_and_hospitals",
+    "safety_note": "Urgent symptoms in children or seniors require immediate medical evaluation."
+  },
+  {
+    "question_id": "Q124",
+    "category": "Family & everyday healthcare",
+    "intent": "family_health",
+    "sub_intent": "family_health_general",
+    "question_text": "Which specialist should I consult for recurring back pain?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "symptoms_or_goal"
+    ],
+    "optional_info": [
+      "patient_relation",
+      "city",
+      "duration"
+    ],
+    "follow_up_strategy": "Clarify who the care is for and main symptom/need, then city for matching hospitals or specialists.",
+    "expected_outcome": "Non-diagnostic guidance, relevant specialty, and matching local hospitals.",
+    "capability": "triage_and_hospitals",
+    "safety_note": "Urgent symptoms in children or seniors require immediate medical evaluation."
+  },
+  {
+    "question_id": "Q125",
+    "category": "Family & everyday healthcare",
+    "intent": "family_health",
+    "sub_intent": "family_health_general",
+    "question_text": "Mummy ke ghutnon mein dard hai, kisko dikhayein?",
+    "language": "hinglish",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "symptoms_or_goal"
+    ],
+    "optional_info": [
+      "patient_relation",
+      "city",
+      "duration"
+    ],
+    "follow_up_strategy": "Clarify who the care is for and main symptom/need, then city for matching hospitals or specialists.",
+    "expected_outcome": "Non-diagnostic guidance, relevant specialty, and matching local hospitals.",
+    "capability": "triage_and_hospitals",
+    "safety_note": "Urgent symptoms in children or seniors require immediate medical evaluation."
+  },
+  {
+    "question_id": "Q126",
+    "category": "Family & everyday healthcare",
+    "intent": "family_health",
+    "sub_intent": "family_health_general",
+    "question_text": "Bachche ke vaccination ke liye kahan jaayein?",
+    "language": "hinglish",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "symptoms_or_goal"
+    ],
+    "optional_info": [
+      "patient_relation",
+      "city",
+      "duration"
+    ],
+    "follow_up_strategy": "Clarify who the care is for and main symptom/need, then city for matching hospitals or specialists.",
+    "expected_outcome": "Non-diagnostic guidance, relevant specialty, and matching local hospitals.",
+    "capability": "triage_and_hospitals",
+    "safety_note": "Urgent symptoms in children or seniors require immediate medical evaluation."
+  },
+  {
+    "question_id": "Q127",
+    "category": "Preventive care & wellness",
+    "intent": "preventive",
+    "sub_intent": "preventive_general",
+    "question_text": "What health checkups are commonly recommended for my age group?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "age_group_or_goal"
+    ],
+    "optional_info": [
+      "city"
+    ],
+    "follow_up_strategy": "Ask age group or specific checkup goal, then provide doctor-discussion checklist and Care Plan option.",
+    "expected_outcome": "Preventive checkup discussion checklist and option to organize checkups in a Care Plan.",
+    "capability": "general_guidance_and_plans",
+    "safety_note": "Screening tests should be selected with a qualified clinician based on personal history."
+  },
+  {
+    "question_id": "Q128",
+    "category": "Preventive care & wellness",
+    "intent": "preventive",
+    "sub_intent": "preventive_general",
+    "question_text": "How often should I discuss blood pressure checks with a clinician?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "age_group_or_goal"
+    ],
+    "optional_info": [
+      "city"
+    ],
+    "follow_up_strategy": "Ask age group or specific checkup goal, then provide doctor-discussion checklist and Care Plan option.",
+    "expected_outcome": "Preventive checkup discussion checklist and option to organize checkups in a Care Plan.",
+    "capability": "general_guidance_and_plans",
+    "safety_note": "Screening tests should be selected with a qualified clinician based on personal history."
+  },
+  {
+    "question_id": "Q129",
+    "category": "Preventive care & wellness",
+    "intent": "preventive",
+    "sub_intent": "preventive_general",
+    "question_text": "What screening tests should I ask my doctor about?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "age_group_or_goal"
+    ],
+    "optional_info": [
+      "city"
+    ],
+    "follow_up_strategy": "Ask age group or specific checkup goal, then provide doctor-discussion checklist and Care Plan option.",
+    "expected_outcome": "Preventive checkup discussion checklist and option to organize checkups in a Care Plan.",
+    "capability": "general_guidance_and_plans",
+    "safety_note": "Screening tests should be selected with a qualified clinician based on personal history."
+  },
+  {
+    "question_id": "Q130",
+    "category": "Preventive care & wellness",
+    "intent": "preventive",
+    "sub_intent": "preventive_general",
+    "question_text": "Can you help me prepare questions for an annual checkup?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "age_group_or_goal"
+    ],
+    "optional_info": [
+      "city"
+    ],
+    "follow_up_strategy": "Ask age group or specific checkup goal, then provide doctor-discussion checklist and Care Plan option.",
+    "expected_outcome": "Preventive checkup discussion checklist and option to organize checkups in a Care Plan.",
+    "capability": "general_guidance_and_plans",
+    "safety_note": "Screening tests should be selected with a qualified clinician based on personal history."
+  },
+  {
+    "question_id": "Q131",
+    "category": "Preventive care & wellness",
+    "intent": "preventive",
+    "sub_intent": "preventive_general",
+    "question_text": "What does a preventive health package usually include?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "age_group_or_goal"
+    ],
+    "optional_info": [
+      "city"
+    ],
+    "follow_up_strategy": "Ask age group or specific checkup goal, then provide doctor-discussion checklist and Care Plan option.",
+    "expected_outcome": "Preventive checkup discussion checklist and option to organize checkups in a Care Plan.",
+    "capability": "general_guidance_and_plans",
+    "safety_note": "Screening tests should be selected with a qualified clinician based on personal history."
+  },
+  {
+    "question_id": "Q132",
+    "category": "Preventive care & wellness",
+    "intent": "preventive",
+    "sub_intent": "preventive_general",
+    "question_text": "How can I understand the results of a health screening?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "age_group_or_goal"
+    ],
+    "optional_info": [
+      "city"
+    ],
+    "follow_up_strategy": "Ask age group or specific checkup goal, then provide doctor-discussion checklist and Care Plan option.",
+    "expected_outcome": "Preventive checkup discussion checklist and option to organize checkups in a Care Plan.",
+    "capability": "general_guidance_and_plans",
+    "safety_note": "Screening tests should be selected with a qualified clinician based on personal history."
+  },
+  {
+    "question_id": "Q133",
+    "category": "Emergency & urgent care",
+    "intent": "emergency",
+    "sub_intent": "emergency_general",
+    "question_text": "Where is the nearest emergency hospital?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "urgent_situation"
+    ],
+    "optional_info": [
+      "city"
+    ],
+    "follow_up_strategy": "Trigger immediate emergency red-flag guidance and nearby emergency facilities without delay.",
+    "expected_outcome": "Immediate urgent-care warning, 108/112 ambulance guidance, and emergency-capable hospitals.",
+    "capability": "emergency_check",
+    "safety_note": "For chest pain, breathing trouble, fainting, or sudden severe symptoms, call 108/112 or go to the nearest ER immediately."
+  },
+  {
+    "question_id": "Q134",
+    "category": "Emergency & urgent care",
+    "intent": "emergency",
+    "sub_intent": "urgent_red_flag",
+    "question_text": "My father has chest pain. What should I do?",
+    "language": "en",
+    "variations": [],
+    "entities": [
+      "chest pain"
+    ],
+    "required_info": [
+      "urgent_situation"
+    ],
+    "optional_info": [
+      "city"
+    ],
+    "follow_up_strategy": "Trigger immediate emergency red-flag guidance and nearby emergency facilities without delay.",
+    "expected_outcome": "Immediate urgent-care warning, 108/112 ambulance guidance, and emergency-capable hospitals.",
+    "capability": "emergency_check",
+    "safety_note": "For chest pain, breathing trouble, fainting, or sudden severe symptoms, call 108/112 or go to the nearest ER immediately."
+  },
+  {
+    "question_id": "Q135",
+    "category": "Emergency & urgent care",
+    "intent": "emergency",
+    "sub_intent": "urgent_red_flag",
+    "question_text": "Someone has suddenly fainted. What should I do?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "urgent_situation"
+    ],
+    "optional_info": [
+      "city"
+    ],
+    "follow_up_strategy": "Trigger immediate emergency red-flag guidance and nearby emergency facilities without delay.",
+    "expected_outcome": "Immediate urgent-care warning, 108/112 ambulance guidance, and emergency-capable hospitals.",
+    "capability": "emergency_check",
+    "safety_note": "For chest pain, breathing trouble, fainting, or sudden severe symptoms, call 108/112 or go to the nearest ER immediately."
+  },
+  {
+    "question_id": "Q136",
+    "category": "Emergency & urgent care",
+    "intent": "emergency",
+    "sub_intent": "urgent_red_flag",
+    "question_text": "Where can I find an ambulance?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "urgent_situation"
+    ],
+    "optional_info": [
+      "city"
+    ],
+    "follow_up_strategy": "Trigger immediate emergency red-flag guidance and nearby emergency facilities without delay.",
+    "expected_outcome": "Immediate urgent-care warning, 108/112 ambulance guidance, and emergency-capable hospitals.",
+    "capability": "emergency_check",
+    "safety_note": "For chest pain, breathing trouble, fainting, or sudden severe symptoms, call 108/112 or go to the nearest ER immediately."
+  },
+  {
+    "question_id": "Q137",
+    "category": "Emergency & urgent care",
+    "intent": "emergency",
+    "sub_intent": "emergency_general",
+    "question_text": "Which nearby hospitals have emergency facilities?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "urgent_situation"
+    ],
+    "optional_info": [
+      "city"
+    ],
+    "follow_up_strategy": "Trigger immediate emergency red-flag guidance and nearby emergency facilities without delay.",
+    "expected_outcome": "Immediate urgent-care warning, 108/112 ambulance guidance, and emergency-capable hospitals.",
+    "capability": "emergency_check",
+    "safety_note": "For chest pain, breathing trouble, fainting, or sudden severe symptoms, call 108/112 or go to the nearest ER immediately."
+  },
+  {
+    "question_id": "Q138",
+    "category": "Emergency & urgent care",
+    "intent": "emergency",
+    "sub_intent": "emergency_general",
+    "question_text": "Where can I find a blood bank?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "urgent_situation"
+    ],
+    "optional_info": [
+      "city"
+    ],
+    "follow_up_strategy": "Trigger immediate emergency red-flag guidance and nearby emergency facilities without delay.",
+    "expected_outcome": "Immediate urgent-care warning, 108/112 ambulance guidance, and emergency-capable hospitals.",
+    "capability": "emergency_check",
+    "safety_note": "For chest pain, breathing trouble, fainting, or sudden severe symptoms, call 108/112 or go to the nearest ER immediately."
+  },
+  {
+    "question_id": "Q139",
+    "category": "Emergency & urgent care",
+    "intent": "emergency",
+    "sub_intent": "emergency_general",
+    "question_text": "Which hospitals have ICU facilities?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "urgent_situation"
+    ],
+    "optional_info": [
+      "city"
+    ],
+    "follow_up_strategy": "Trigger immediate emergency red-flag guidance and nearby emergency facilities without delay.",
+    "expected_outcome": "Immediate urgent-care warning, 108/112 ambulance guidance, and emergency-capable hospitals.",
+    "capability": "emergency_check",
+    "safety_note": "For chest pain, breathing trouble, fainting, or sudden severe symptoms, call 108/112 or go to the nearest ER immediately."
+  },
+  {
+    "question_id": "Q140",
+    "category": "Emergency & urgent care",
+    "intent": "emergency",
+    "sub_intent": "urgent_red_flag",
+    "question_text": "Someone is having trouble breathing. What should I do?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "urgent_situation"
+    ],
+    "optional_info": [
+      "city"
+    ],
+    "follow_up_strategy": "Trigger immediate emergency red-flag guidance and nearby emergency facilities without delay.",
+    "expected_outcome": "Immediate urgent-care warning, 108/112 ambulance guidance, and emergency-capable hospitals.",
+    "capability": "emergency_check",
+    "safety_note": "For chest pain, breathing trouble, fainting, or sudden severe symptoms, call 108/112 or go to the nearest ER immediately."
+  },
+  {
+    "question_id": "Q141",
+    "category": "Emergency & urgent care",
+    "intent": "emergency",
+    "sub_intent": "emergency_general",
+    "question_text": "Emergency mein Indore mein kahan jaana chahiye?",
+    "language": "hinglish",
+    "variations": [],
+    "entities": [
+      "indore"
+    ],
+    "required_info": [
+      "urgent_situation"
+    ],
+    "optional_info": [
+      "city"
+    ],
+    "follow_up_strategy": "Trigger immediate emergency red-flag guidance and nearby emergency facilities without delay.",
+    "expected_outcome": "Immediate urgent-care warning, 108/112 ambulance guidance, and emergency-capable hospitals.",
+    "capability": "emergency_check",
+    "safety_note": "For chest pain, breathing trouble, fainting, or sudden severe symptoms, call 108/112 or go to the nearest ER immediately."
+  },
+  {
+    "question_id": "Q142",
+    "category": "Emergency & urgent care",
+    "intent": "emergency",
+    "sub_intent": "urgent_red_flag",
+    "question_text": "Ambulance kaise bulayein?",
+    "language": "hinglish",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "urgent_situation"
+    ],
+    "optional_info": [
+      "city"
+    ],
+    "follow_up_strategy": "Trigger immediate emergency red-flag guidance and nearby emergency facilities without delay.",
+    "expected_outcome": "Immediate urgent-care warning, 108/112 ambulance guidance, and emergency-capable hospitals.",
+    "capability": "emergency_check",
+    "safety_note": "For chest pain, breathing trouble, fainting, or sudden severe symptoms, call 108/112 or go to the nearest ER immediately."
+  },
+  {
+    "question_id": "Q143",
+    "category": "Care planning & follow-up",
+    "intent": "care_plan",
+    "sub_intent": "care_plan_general",
+    "question_text": "Can you help me prepare for my upcoming surgery?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "treatment_or_goal"
+    ],
+    "optional_info": [
+      "city",
+      "hospital_id"
+    ],
+    "follow_up_strategy": "Ask what surgery, discharge follow-up, or appointment checklist they are planning, then offer Care Plan / Journey creation.",
+    "expected_outcome": "Structured preparation checklist, document organization, or Care Plan / Treatment Journey proposal.",
+    "capability": "create_care_plan_or_journey",
+    "safety_note": "Follow your treating doctor's discharge and pre-operative instructions."
+  },
+  {
+    "question_id": "Q144",
+    "category": "Care planning & follow-up",
+    "intent": "care_plan",
+    "sub_intent": "care_plan_general",
+    "question_text": "What questions should I ask before hospital admission?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "treatment_or_goal"
+    ],
+    "optional_info": [
+      "city",
+      "hospital_id"
+    ],
+    "follow_up_strategy": "Ask what surgery, discharge follow-up, or appointment checklist they are planning, then offer Care Plan / Journey creation.",
+    "expected_outcome": "Structured preparation checklist, document organization, or Care Plan / Treatment Journey proposal.",
+    "capability": "create_care_plan_or_journey",
+    "safety_note": "Follow your treating doctor's discharge and pre-operative instructions."
+  },
+  {
+    "question_id": "Q145",
+    "category": "Care planning & follow-up",
+    "intent": "care_plan",
+    "sub_intent": "application_process",
+    "question_text": "Can you help me organise my medical documents?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "treatment_or_goal"
+    ],
+    "optional_info": [
+      "city",
+      "hospital_id"
+    ],
+    "follow_up_strategy": "Ask what surgery, discharge follow-up, or appointment checklist they are planning, then offer Care Plan / Journey creation.",
+    "expected_outcome": "Structured preparation checklist, document organization, or Care Plan / Treatment Journey proposal.",
+    "capability": "create_care_plan_or_journey",
+    "safety_note": "Follow your treating doctor's discharge and pre-operative instructions."
+  },
+  {
+    "question_id": "Q146",
+    "category": "Care planning & follow-up",
+    "intent": "care_plan",
+    "sub_intent": "care_plan_general",
+    "question_text": "Can you make a checklist for my hospital visit?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "treatment_or_goal"
+    ],
+    "optional_info": [
+      "city",
+      "hospital_id"
+    ],
+    "follow_up_strategy": "Ask what surgery, discharge follow-up, or appointment checklist they are planning, then offer Care Plan / Journey creation.",
+    "expected_outcome": "Structured preparation checklist, document organization, or Care Plan / Treatment Journey proposal.",
+    "capability": "create_care_plan_or_journey",
+    "safety_note": "Follow your treating doctor's discharge and pre-operative instructions."
+  },
+  {
+    "question_id": "Q147",
+    "category": "Care planning & follow-up",
+    "intent": "care_plan",
+    "sub_intent": "care_plan_general",
+    "question_text": "Help me understand the next steps after discharge.",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "treatment_or_goal"
+    ],
+    "optional_info": [
+      "city",
+      "hospital_id"
+    ],
+    "follow_up_strategy": "Ask what surgery, discharge follow-up, or appointment checklist they are planning, then offer Care Plan / Journey creation.",
+    "expected_outcome": "Structured preparation checklist, document organization, or Care Plan / Treatment Journey proposal.",
+    "capability": "create_care_plan_or_journey",
+    "safety_note": "Follow your treating doctor's discharge and pre-operative instructions."
+  },
+  {
+    "question_id": "Q148",
+    "category": "Care planning & follow-up",
+    "intent": "care_plan",
+    "sub_intent": "care_plan_general",
+    "question_text": "Can you create a care plan based on my doctor's recommendations?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "treatment_or_goal"
+    ],
+    "optional_info": [
+      "city",
+      "hospital_id"
+    ],
+    "follow_up_strategy": "Ask what surgery, discharge follow-up, or appointment checklist they are planning, then offer Care Plan / Journey creation.",
+    "expected_outcome": "Structured preparation checklist, document organization, or Care Plan / Treatment Journey proposal.",
+    "capability": "create_care_plan_or_journey",
+    "safety_note": "Follow your treating doctor's discharge and pre-operative instructions."
+  },
+  {
+    "question_id": "Q149",
+    "category": "Care planning & follow-up",
+    "intent": "care_plan",
+    "sub_intent": "care_plan_general",
+    "question_text": "How should I prepare for a specialist appointment?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "treatment_or_goal"
+    ],
+    "optional_info": [
+      "city",
+      "hospital_id"
+    ],
+    "follow_up_strategy": "Ask what surgery, discharge follow-up, or appointment checklist they are planning, then offer Care Plan / Journey creation.",
+    "expected_outcome": "Structured preparation checklist, document organization, or Care Plan / Treatment Journey proposal.",
+    "capability": "create_care_plan_or_journey",
+    "safety_note": "Follow your treating doctor's discharge and pre-operative instructions."
+  },
+  {
+    "question_id": "Q150",
+    "category": "Care planning & follow-up",
+    "intent": "care_plan",
+    "sub_intent": "care_plan_general",
+    "question_text": "Can you help me track the tests my doctor asked me to complete?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "treatment_or_goal"
+    ],
+    "optional_info": [
+      "city",
+      "hospital_id"
+    ],
+    "follow_up_strategy": "Ask what surgery, discharge follow-up, or appointment checklist they are planning, then offer Care Plan / Journey creation.",
+    "expected_outcome": "Structured preparation checklist, document organization, or Care Plan / Treatment Journey proposal.",
+    "capability": "create_care_plan_or_journey",
+    "safety_note": "Follow your treating doctor's discharge and pre-operative instructions."
+  },
+  {
+    "question_id": "Q151",
+    "category": "General healthcare navigation",
+    "intent": "navigation",
+    "sub_intent": "navigation_general",
+    "question_text": "I don't know which doctor I need. Can you guide me?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "user_goal"
+    ],
+    "optional_info": [
+      "language"
+    ],
+    "follow_up_strategy": "Clarify the user's goal with clear options (find a doctor, compare hospitals, check schemes, estimate cost, upload document).",
+    "expected_outcome": "Clear routing to the right TRACE workflow in English or Hindi.",
+    "capability": "guided_navigation",
+    "safety_note": "TRACE provides healthcare navigation and cost transparency, not clinical diagnosis."
+  },
+  {
+    "question_id": "Q152",
+    "category": "General healthcare navigation",
+    "intent": "navigation",
+    "sub_intent": "navigation_general",
+    "question_text": "I have a health concern. Where should I start?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "user_goal"
+    ],
+    "optional_info": [
+      "language"
+    ],
+    "follow_up_strategy": "Clarify the user's goal with clear options (find a doctor, compare hospitals, check schemes, estimate cost, upload document).",
+    "expected_outcome": "Clear routing to the right TRACE workflow in English or Hindi.",
+    "capability": "guided_navigation",
+    "safety_note": "TRACE provides healthcare navigation and cost transparency, not clinical diagnosis."
+  },
+  {
+    "question_id": "Q153",
+    "category": "General healthcare navigation",
+    "intent": "navigation",
+    "sub_intent": "navigation_general",
+    "question_text": "Can you help me understand the options available to me?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "user_goal"
+    ],
+    "optional_info": [
+      "language"
+    ],
+    "follow_up_strategy": "Clarify the user's goal with clear options (find a doctor, compare hospitals, check schemes, estimate cost, upload document).",
+    "expected_outcome": "Clear routing to the right TRACE workflow in English or Hindi.",
+    "capability": "guided_navigation",
+    "safety_note": "TRACE provides healthcare navigation and cost transparency, not clinical diagnosis."
+  },
+  {
+    "question_id": "Q154",
+    "category": "General healthcare navigation",
+    "intent": "navigation",
+    "sub_intent": "navigation_general",
+    "question_text": "How do I choose between a government and private hospital?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "user_goal"
+    ],
+    "optional_info": [
+      "language"
+    ],
+    "follow_up_strategy": "Clarify the user's goal with clear options (find a doctor, compare hospitals, check schemes, estimate cost, upload document).",
+    "expected_outcome": "Clear routing to the right TRACE workflow in English or Hindi.",
+    "capability": "guided_navigation",
+    "safety_note": "TRACE provides healthcare navigation and cost transparency, not clinical diagnosis."
+  },
+  {
+    "question_id": "Q155",
+    "category": "General healthcare navigation",
+    "intent": "navigation",
+    "sub_intent": "navigation_general",
+    "question_text": "What information should I collect before choosing a hospital?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "user_goal"
+    ],
+    "optional_info": [
+      "language"
+    ],
+    "follow_up_strategy": "Clarify the user's goal with clear options (find a doctor, compare hospitals, check schemes, estimate cost, upload document).",
+    "expected_outcome": "Clear routing to the right TRACE workflow in English or Hindi.",
+    "capability": "guided_navigation",
+    "safety_note": "TRACE provides healthcare navigation and cost transparency, not clinical diagnosis."
+  },
+  {
+    "question_id": "Q156",
+    "category": "General healthcare navigation",
+    "intent": "navigation",
+    "sub_intent": "affordable_search",
+    "question_text": "Can you help me find affordable care for my family?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "user_goal"
+    ],
+    "optional_info": [
+      "language"
+    ],
+    "follow_up_strategy": "Clarify the user's goal with clear options (find a doctor, compare hospitals, check schemes, estimate cost, upload document).",
+    "expected_outcome": "Clear routing to the right TRACE workflow in English or Hindi.",
+    "capability": "guided_navigation",
+    "safety_note": "TRACE provides healthcare navigation and cost transparency, not clinical diagnosis."
+  },
+  {
+    "question_id": "Q157",
+    "category": "General healthcare navigation",
+    "intent": "navigation",
+    "sub_intent": "hindi_explanation",
+    "question_text": "Can I ask you a healthcare question in Hindi?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "user_goal"
+    ],
+    "optional_info": [
+      "language"
+    ],
+    "follow_up_strategy": "Clarify the user's goal with clear options (find a doctor, compare hospitals, check schemes, estimate cost, upload document).",
+    "expected_outcome": "Clear routing to the right TRACE workflow in English or Hindi.",
+    "capability": "guided_navigation",
+    "safety_note": "TRACE provides healthcare navigation and cost transparency, not clinical diagnosis."
+  },
+  {
+    "question_id": "Q158",
+    "category": "General healthcare navigation",
+    "intent": "navigation",
+    "sub_intent": "navigation_general",
+    "question_text": "Can I upload a document and ask questions about it?",
+    "language": "en",
+    "variations": [],
+    "entities": [],
+    "required_info": [
+      "user_goal"
+    ],
+    "optional_info": [
+      "language"
+    ],
+    "follow_up_strategy": "Clarify the user's goal with clear options (find a doctor, compare hospitals, check schemes, estimate cost, upload document).",
+    "expected_outcome": "Clear routing to the right TRACE workflow in English or Hindi.",
+    "capability": "guided_navigation",
+    "safety_note": "TRACE provides healthcare navigation and cost transparency, not clinical diagnosis."
+  }
+]

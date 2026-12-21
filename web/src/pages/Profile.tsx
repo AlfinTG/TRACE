@@ -273,7 +273,7 @@ export default function Profile() {
           >
             {lang === 'hi' ? 'स्वयं (मुख्य)' : 'Self (Primary)'}
           </button>
-          {family.map((m) => (
+          {family.map((m: any) => (
             <div key={m.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
               <button
                 type="button"
@@ -283,7 +283,18 @@ export default function Profile() {
                   localStorage.setItem('trace_active_member', String(m.id));
                 }}
               >
-                {m.full_name} ({m.relation})
+                {m.full_name} ({m.relation}){m.is_minor ? ' • Minor' : ''}{m.consent_granted === false ? ' • Revoked' : ''}
+              </button>
+              <button
+                type="button"
+                className="btn btn-ghost btn-small"
+                onClick={async () => {
+                  const action = m.consent_granted === false ? 'consent' : 'revoke';
+                  const res = await api<{ member: any }>(`/profile/family/${m.id}/${action}`, { method: 'POST' });
+                  setFamily((prev) => prev.map((item) => (item.id === m.id ? res.member : item)));
+                }}
+              >
+                {m.consent_granted === false ? 'Grant Consent' : 'Revoke'}
               </button>
               <button
                 type="button"

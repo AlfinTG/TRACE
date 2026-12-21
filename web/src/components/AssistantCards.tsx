@@ -11,16 +11,32 @@ import {
 } from '../lib/assistantFlow';
 import { confidencePercent, formatINR } from '../lib/logic';
 
-export type BotState = 'idle' | 'greeting' | 'listening' | 'thinking' | 'responding' | 'completed';
+export type BotState =
+  | 'idle'
+  | 'greeting'
+  | 'listening'
+  | 'thinking'
+  | 'speaking'
+  | 'responding'
+  | 'error'
+  | 'completed';
 
 export function HealthcareBot({
   state = 'idle',
   size = 'lg',
+  mouthOpen = 0,
 }: {
   state?: BotState;
   size?: 'sm' | 'lg';
+  mouthOpen?: number;
 }) {
-  const px = size === 'lg' ? 104 : 42;
+  const px = size === 'lg' ? 112 : 42;
+  const clampedMouth = Math.max(0, Math.min(1, mouthOpen));
+  const isSpeaking = state === 'speaking';
+  const isListening = state === 'listening';
+  const isThinking = state === 'thinking';
+  const isError = state === 'error';
+
   return (
     <div className={`ga-bot ga-bot--${size} ga-bot--${state}`} aria-hidden="true">
       <span className="ga-bot-halo" />
@@ -51,7 +67,12 @@ export function HealthcareBot({
 
         {/* Antenna */}
         <path d="M60 22V32" stroke="#153D35" strokeWidth="2.6" strokeLinecap="round" />
-        <circle cx="60" cy="18" r="5.5" fill="#F47763" />
+        <circle
+          cx="60"
+          cy="18"
+          r={isListening ? 6.5 : 5.5}
+          fill={isError ? '#E05A47' : '#F47763'}
+        />
 
         {/* Ear cups */}
         <rect x="21" y="47" width="8" height="16" rx="4" fill="#FFFFFF" />
@@ -61,10 +82,45 @@ export function HealthcareBot({
         <rect x="27" y="31" width="66" height="47" rx="22" fill="#FFFFFF" />
         <rect x="34" y="38" width="52" height="33" rx="15" fill="#153D35" />
 
-        {/* Happy eyes & smile */}
-        <path d="M43 52C44.5 48.5 50 48.5 51.5 52" stroke="#FFFFFF" strokeWidth="2.8" strokeLinecap="round" />
-        <path d="M68.5 52C70 48.5 75.5 48.5 77 52" stroke="#FFFFFF" strokeWidth="2.8" strokeLinecap="round" />
-        <path d="M55 59C57 62 63 62 65 59" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" />
+        {/* Eyes by state */}
+        {isListening ? (
+          <g>
+            <circle cx="47.5" cy="51" r="3.4" fill="#FFFFFF" />
+            <circle cx="72.5" cy="51" r="3.4" fill="#FFFFFF" />
+          </g>
+        ) : isThinking ? (
+          <g>
+            <circle cx="48" cy="51" r="2.2" fill="#D5E4DC" />
+            <circle cx="60" cy="51" r="2.2" fill="#FFFFFF" />
+            <circle cx="72" cy="51" r="2.2" fill="#F47763" />
+          </g>
+        ) : isError ? (
+          <g>
+            <path d="M43 53L51 49" stroke="#FFFFFF" strokeWidth="2.6" strokeLinecap="round" />
+            <path d="M77 53L69 49" stroke="#FFFFFF" strokeWidth="2.6" strokeLinecap="round" />
+          </g>
+        ) : (
+          <g className="ga-bot-eyes">
+            <path d="M43 52C44.5 48.5 50 48.5 51.5 52" stroke="#FFFFFF" strokeWidth="2.8" strokeLinecap="round" />
+            <path d="M68.5 52C70 48.5 75.5 48.5 77 52" stroke="#FFFFFF" strokeWidth="2.8" strokeLinecap="round" />
+          </g>
+        )}
+
+        {/* Mouth: speech-synced oval when speaking, gentle reassuring curve on error, friendly smile otherwise */}
+        {isSpeaking ? (
+          <ellipse
+            cx="60"
+            cy="61"
+            rx={4.5 + clampedMouth * 1.5}
+            ry={1.6 + clampedMouth * 4.2}
+            fill="#FFFFFF"
+            style={{ transition: 'ry 75ms ease-out, rx 75ms ease-out' }}
+          />
+        ) : isError ? (
+          <path d="M55 62C57 59.5 63 59.5 65 62" stroke="#F47763" strokeWidth="2.5" strokeLinecap="round" />
+        ) : (
+          <path d="M55 59C57 62 63 62 65 59" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" />
+        )}
 
         {/* Floating speech bubble with coral cross */}
         <path
@@ -76,6 +132,7 @@ export function HealthcareBot({
         <path d="M93.5 33.5H102.5M98 29V38" stroke="#F47763" strokeWidth="3.2" strokeLinecap="round" />
       </svg>
       {state === 'completed' ? <span className="ga-bot-check">✓</span> : null}
+      {state === 'error' ? <span className="ga-bot-err">!</span> : null}
     </div>
   );
 }
@@ -84,29 +141,66 @@ export function WelcomeCard({
   lang,
   disabled,
   onSelectIntent,
+  botState = 'greeting',
+  mouthOpen = 0,
+  welcomeText,
+  autoplayBlocked = false,
+  onEnableSound,
+  onSkipWelcome,
 }: {
   lang: string;
   disabled: boolean;
   onSelectIntent: (intent: IntentType) => void;
+  botState?: BotState;
+  mouthOpen?: number;
+  welcomeText?: string | null;
+  autoplayBlocked?: boolean;
+  onEnableSound?: () => void;
+  onSkipWelcome?: () => void;
 }) {
   return (
     <div className="ga-welcome-hero">
-      <div className="ga-stagger ga-stagger-1">
-        <HealthcareBot state="greeting" size="lg" />
+      <div className="ga-mascot-stage ga-stagger ga-stagger-1">
+        <HealthcareBot state={botState} size="lg" mouthOpen={mouthOpen} />
+        {welcomeText ? (
+          <div className="ga-head-bubble" role="status" aria-live="polite">
+            <p>{welcomeText}</p>
+          </div>
+        ) : null}
       </div>
 
       <h1 className="ga-welcome-heading ga-stagger ga-stagger-2">
-        {lang === 'hi' ? 'नमस्ते! TRACE में आपका स्वागत है।' : 'Hello! Welcome to TRACE.'}
+        {lang === 'hi' ? 'नमस्ते! मैं TRACE हूँ।' : "Hello! I'm TRACE."}
       </h1>
 
       <p className="ga-welcome-intro ga-stagger ga-stagger-3">
         {lang === 'hi'
-          ? 'मैं आपकी स्वास्थ्य यात्रा को आसान बनाने में मदद करने के लिए यहाँ हूँ, चाहे कोई स्वास्थ्य समस्या हो, डॉक्टर खोजना हो, खर्च का अनुमान लगाना हो या मेडिकल रिपोर्ट समझनी हो।'
-          : "I'm here to help you navigate your healthcare journey. Whether you're experiencing a health concern, looking for a doctor, exploring treatment costs, or trying to understand a medical report."}
+          ? 'आपका स्वास्थ्य साथी। मुझे बताएं क्या हो रहा है, और मैं अगला सही कदम तय करने में मदद करूँगा।'
+          : "Your healthcare companion. Tell me what's happening, and I'll help you figure out the next step."}
       </p>
 
+      <div className="ga-clouds-wrap" style={{ marginBottom: '10px' }}>
+        {[
+          { en: 'Need help finding a hospital?', hi: 'अस्पताल खोजने में मदद चाहिए?', intent: 'hospitals' as IntentType },
+          { en: 'Want to understand your medical report?', hi: 'अपनी मेडिकल रिपोर्ट समझनी है?', intent: 'report' as IntentType },
+          { en: 'Looking for treatment costs?', hi: 'इलाज का खर्च जानना चाहते हैं?', intent: 'cost' as IntentType },
+          { en: 'Not sure where to start? I can help.', hi: 'कहाँ से शुरू करें समझ नहीं आ रहा?', intent: 'health' as IntentType },
+        ].map((cloud, idx) => (
+          <button
+            key={cloud.en}
+            type="button"
+            className="ga-cloud"
+            style={{ animationDelay: `${260 + idx * 75}ms, ${idx * 350}ms` }}
+            disabled={disabled}
+            onClick={() => onSelectIntent(cloud.intent)}
+          >
+            {lang === 'hi' ? cloud.hi : cloud.en}
+          </button>
+        ))}
+      </div>
+
       <p className="ga-welcome-question ga-stagger ga-stagger-4">
-        {lang === 'hi' ? 'आज मैं आपकी क्या मदद कर सकता हूँ?' : 'How can I help you today?'}
+        {lang === 'hi' ? 'या नीचे से एक विकल्प चुनें:' : 'Or choose a guided option below:'}
       </p>
 
       <div className="ga-intent-grid">
@@ -369,7 +463,10 @@ export function CostResultCard({
         >
           {lang === 'hi' ? 'पूरा विवरण देखें' : 'View full breakdown'}
         </Link>
-        <Link className="btn btn-ghost btn-small" to={`/hospitals?city=${estimate.city}`}>
+        <Link
+          className="btn btn-ghost btn-small"
+          to={`/hospitals?city=${encodeURIComponent(estimate.city)}&treatment=${encodeURIComponent(estimate.treatment_id)}&hospital_type=${encodeURIComponent(estimate.hospital_type)}`}
+        >
           {t('findHospitals')}
         </Link>
         <Link

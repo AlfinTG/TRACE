@@ -133,7 +133,7 @@ export default function HospitalDetail() {
             <p>{facility.description}</p>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 10 }}>
               <a
-                className="btn btn-ghost btn-small"
+                className="btn btn-primary btn-small"
                 href={`https://www.google.com/maps/search/?api=1&query=${facility.lat},${facility.lon}`}
                 target="_blank"
                 rel="noopener noreferrer"

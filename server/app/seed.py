@@ -369,12 +369,15 @@ def seed_provider_workspace(db: Session) -> int:
 
 
 def seed_database(db: Session) -> dict:
+    from .services.question_intelligence import seed_question_library
+
     users = seed_users(db)
     facilities = seed_facilities(db)
     prices = seed_prices(db)
     demo_plan = seed_demo_plan(db)
     schemes = seed_schemes(db)
     enquiries = seed_provider_workspace(db)
+    questions = seed_question_library(db)
     return {
         "users_created": users,
         "facilities_created": facilities,
@@ -382,6 +385,7 @@ def seed_database(db: Session) -> dict:
         "demo_plan_created": demo_plan,
         "schemes_created": schemes,
         "enquiries_created": enquiries,
+        "questions_created": questions,
     }
 
 

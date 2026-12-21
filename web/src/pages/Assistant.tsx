@@ -16,17 +16,25 @@ import { api, ApiError, queryString, uploadDocumentFile } from '../lib/api';
 import { useAuth } from '../state';
 import {
   AGE_OPTIONS,
+  BILL_AMOUNT_OPTIONS,
   CITY_OPTIONS,
+  CLARIFY_INTENT_OPTIONS,
   DURATION_OPTIONS,
   HOSPITAL_TYPE_OPTIONS,
+  SCHEME_ELIGIBILITY_OPTIONS,
+  SCHEME_STATE_OPTIONS,
+  SCHEME_SUPPORT_OPTIONS,
+  SCHEME_TREATMENT_OPTIONS,
   SEVERITY_OPTIONS,
   STORAGE_KEY,
   SYMPTOM_CHIPS,
   buildTriageQuery,
   createInitialSnapshot,
   detectIntentFromText,
+  extractAmountFromText,
   getHealthProgress,
   type AssistantSnapshot,
+  type BillCheckPreview,
   type ChatReply,
   type ChatTurn,
   type EstimateResult,
@@ -34,6 +42,7 @@ import {
   type IntentType,
   type QuickOption,
   type ReportResult,
+  type SchemePreview,
   type StepId,
 } from '../lib/assistantFlow';
 
@@ -64,8 +73,10 @@ function loadSavedSnapshot(): AssistantSnapshot {
 
 export default function Assistant() {
   const { t, lang, pick } = useI18n();
-  const { user } = useAuth();
+  const { user, welcomePending, markWelcomeDone } = useAuth();
   const [agentMode, setAgentMode] = useState(false);
+  const [welcomeText, setWelcomeText] = useState<string | null>(null);
+  const [autoplayBlocked, setAutoplayBlocked] = useState(false);
   const [agentMessages, setAgentMessages] = useState<AgentChatMessage[]>([]);
   const [agentActivity, setAgentActivity] = useState<{ id: number; task_id: number | null; event_type: string; created_at: string | null }[]>([]);
   const [showActivity, setShowActivity] = useState(false);
@@ -79,10 +90,20 @@ export default function Assistant() {
   const [snap, setSnap] = useState<AssistantSnapshot>(loadSavedSnapshot);
   const [undoStack, setUndoStack] = useState<AssistantSnapshot[]>([]);
   const [closingChat, setClosingChat] = useState(false);
+  const [schemeSupport, setSchemeSupport] = useState('');
+  const [schemeState, setSchemeState] = useState('Madhya Pradesh');
+  const [schemeNeedsSurgery, setSchemeNeedsSurgery] = useState(false);
+  const [billQuotedAmount, setBillQuotedAmount] = useState<number | null>(null);
   const [treatments, setTreatments] = useState<Treatment[]>([]);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [listening, setListening] = useState(false);
+  const [voiceOutEnabled, setVoiceOutEnabled] = useState(
+    () => typeof window !== 'undefined' && 'speechSynthesis' in window
+  );
+  const [speaking, setSpeaking] = useState(false);
+  const [mouthOpen, setMouthOpen] = useState(0);
+  const [responding, setResponding] = useState(false);
   const [levels, setLevels] = useState<number[]>([0.25, 0.45, 0.7, 0.5, 0.85, 0.6, 0.35, 0.55, 0.3]);
   const [error, setError] = useState<string | null>(null);
 
@@ -92,6 +113,14 @@ export default function Assistant() {
   const baseInputRef = useRef('');
   const audioCtxRef = useRef<AudioContext | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const mouthDecayRef = useRef<number | null>(null);
+  const boundarySeenRef = useRef(false);
+  const fallbackCadenceRef = useRef<number | null>(null);
+  const voicesRef = useRef<SpeechSynthesisVoice[]>([]);
+  const speechRunIdRef = useRef<number>(0);
+  const lastSpokenTurnIdRef = useRef<number>(
+    loadSavedSnapshot().turns[loadSavedSnapshot().turns.length - 1]?.id || 1
+  );
   const rafRef = useRef<number | null>(null);
   const turnSeq = useRef<number>(
     Math.max(1, ...loadSavedSnapshot().turns.map((item) => item.id || 1)) + 1
@@ -167,8 +196,146 @@ export default function Assistant() {
     }
   }
 
+  function stopSpeaking() {
+    speechRunIdRef.current += 1;
+    if (mouthDecayRef.current !== null) {
+      window.clearTimeout(mouthDecayRef.current);
+      mouthDecayRef.current = null;
+    }
+    if (fallbackCadenceRef.current !== null) {
+      window.clearInterval(fallbackCadenceRef.current);
+      fallbackCadenceRef.current = null;
+    }
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      try {
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+          window.speechSynthesis.cancel();
+        }
+      } catch {
+        // ignore
+      }
+    }
+    setSpeaking(false);
+    setMouthOpen(0);
+  }
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    const loadVoices = () => {
+      voicesRef.current = window.speechSynthesis.getVoices() || [];
+    };
+    loadVoices();
+    window.speechSynthesis.addEventListener?.('voiceschanged', loadVoices);
+    return () => {
+      window.speechSynthesis.removeEventListener?.('voiceschanged', loadVoices);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (agentMode || !voiceOutEnabled) return;
+    const last = snap.turns[snap.turns.length - 1];
+    if (!last || last.id === lastSpokenTurnIdRef.current) return;
+    lastSpokenTurnIdRef.current = last.id;
+    if (last.role === 'assistant' && last.text && last.kind !== 'welcome') {
+      speakText(last.text);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [snap.turns, agentMode, voiceOutEnabled]);
+
+  function speakText(
+    text: string,
+    opts?: { onComplete?: () => void; onAutoplayBlocked?: () => void }
+  ) {
+    if (!text.trim() || typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      opts?.onComplete?.();
+      return;
+    }
+    const wasActive = window.speechSynthesis.speaking || window.speechSynthesis.pending;
+    stopSpeaking();
+    const runId = ++speechRunIdRef.current;
+    const clean = text.replace(/[*_`#]/g, '').slice(0, 600);
+    const utt = new SpeechSynthesisUtterance(clean);
+    const voices = voicesRef.current.length ? voicesRef.current : window.speechSynthesis.getVoices();
+    const hasHi = voices.some((v) => v.lang.toLowerCase().startsWith('hi'));
+    const hasEnIn = voices.some((v) => v.lang.toLowerCase() === 'en-in');
+    const targetLang = lang === 'hi' ? (hasHi ? 'hi-IN' : 'en-US') : (hasEnIn ? 'en-IN' : 'en-US');
+    utt.lang = targetLang;
+    utt.rate = 1.0;
+    utt.volume = 1.0;
+    boundarySeenRef.current = false;
+
+    let started = false;
+    const startCheckTimer = opts?.onAutoplayBlocked
+      ? window.setTimeout(() => {
+          if (runId === speechRunIdRef.current && !started && !window.speechSynthesis.speaking) {
+            opts.onAutoplayBlocked?.();
+          }
+        }, 650)
+      : null;
+
+    utt.onstart = () => {
+      if (runId !== speechRunIdRef.current) return;
+      started = true;
+      if (startCheckTimer !== null) window.clearTimeout(startCheckTimer);
+      setAutoplayBlocked(false);
+      setSpeaking(true);
+      setMouthOpen(0.35);
+      // Graceful fallback cadence only if OS/browser voice does not emit onboundary events
+      fallbackCadenceRef.current = window.setInterval(() => {
+        if (runId === speechRunIdRef.current && !boundarySeenRef.current && window.speechSynthesis.speaking) {
+          setMouthOpen((prev) => (prev > 0.45 ? 0.2 : 0.72));
+        }
+      }, 170);
+    };
+
+    utt.onboundary = () => {
+      if (runId !== speechRunIdRef.current) return;
+      boundarySeenRef.current = true;
+      setMouthOpen(0.88);
+      if (mouthDecayRef.current !== null) window.clearTimeout(mouthDecayRef.current);
+      mouthDecayRef.current = window.setTimeout(() => {
+        if (runId === speechRunIdRef.current) setMouthOpen(0.18);
+      }, 95);
+    };
+
+    utt.onend = () => {
+      if (startCheckTimer !== null) window.clearTimeout(startCheckTimer);
+      if (runId !== speechRunIdRef.current) return;
+      stopSpeaking();
+      opts?.onComplete?.();
+    };
+    utt.onerror = (ev: any) => {
+      if (startCheckTimer !== null) window.clearTimeout(startCheckTimer);
+      if (runId !== speechRunIdRef.current) return;
+      stopSpeaking();
+      if (ev?.error === 'not-allowed' && opts?.onAutoplayBlocked) {
+        opts.onAutoplayBlocked();
+      } else {
+        opts?.onComplete?.();
+      }
+    };
+
+    const doSpeak = () => {
+      if (runId !== speechRunIdRef.current) return;
+      try {
+        window.speechSynthesis.resume?.();
+        window.speechSynthesis.speak(utt);
+      } catch {
+        if (startCheckTimer !== null) window.clearTimeout(startCheckTimer);
+        stopSpeaking();
+        opts?.onAutoplayBlocked?.();
+      }
+    };
+    if (wasActive) {
+      window.setTimeout(doSpeak, 60);
+    } else {
+      doSpeak();
+    }
+  }
+
   useEffect(() => {
     return () => {
+      stopSpeaking();
       stopAudioMeter();
       if (recognitionRef.current) {
         try {
@@ -324,6 +491,114 @@ export default function Assistant() {
       return;
     }
 
+    if (intent === 'scheme') {
+      const low = (initialFreeText || '').toLowerCase();
+      const hasMP = low.includes('madhya pradesh') || low.includes('indore') || low.includes('bhopal');
+      const inferredSupport = low.includes('insurance')
+        ? 'insurance'
+        : low.includes('financial') || low.includes('help for')
+          ? 'financial'
+          : low.includes('free') || low.includes('subsid')
+            ? 'subsidised'
+            : low.includes('eligib')
+              ? 'eligibility'
+              : '';
+      if (inferredSupport && hasMP) {
+        setSchemeSupport(inferredSupport);
+        setSchemeNeedsSurgery(/surgery|operation|procedure/i.test(low));
+        pushSnapshot((prev) => ({
+          ...prev,
+          intent: 'scheme',
+          turns: [
+            ...prev.turns,
+            { id: nextId(), role: 'patient', text: initialFreeText || 'Find healthcare schemes', textHi: initialFreeText || 'स्वास्थ्य योजना खोजें' },
+          ],
+        }));
+        await handleSchemeState({ id: 'mp', label: 'Madhya Pradesh', labelHi: 'मध्य प्रदेश', value: 'Madhya Pradesh' }, inferredSupport, true);
+        return;
+      }
+      if (inferredSupport) {
+        setSchemeSupport(inferredSupport);
+        setSchemeNeedsSurgery(/surgery|operation|procedure/i.test(low));
+        pushSnapshot((prev) => ({
+          ...prev,
+          intent: 'scheme',
+          step: 'scheme_state',
+          turns: [
+            ...prev.turns,
+            { id: nextId(), role: 'patient', text: initialFreeText || 'Find healthcare schemes', textHi: initialFreeText || 'स्वास्थ्य योजना खोजें' },
+            {
+              id: nextId(),
+              role: 'assistant',
+              kind: 'question',
+              text: 'Which state are you applying from?',
+              textHi: 'आप किस राज्य से आवेदन कर रहे हैं?',
+            },
+          ],
+        }));
+        return;
+      }
+      pushSnapshot((prev) => ({
+        ...prev,
+        intent: 'scheme',
+        step: 'scheme_support',
+        turns: [
+          ...prev.turns,
+          { id: nextId(), role: 'patient', text: initialFreeText || 'Will you help me find a scheme?', textHi: initialFreeText || 'क्या आप मुझे सरकारी योजना खोजने में मदद करेंगे?' },
+          {
+            id: nextId(),
+            role: 'assistant',
+            kind: 'question',
+            text: "Of course! I'd be happy to help you find healthcare schemes and benefits. What kind of support are you looking for?",
+            textHi: 'बिल्कुल! मैं सरकारी स्वास्थ्य योजनाएँ और सहायता खोजने में आपकी मदद करूँगा। आप किस प्रकार की सहायता ढूंढ रहे हैं?',
+          },
+        ],
+      }));
+      return;
+    }
+
+    if (intent === 'bill') {
+      const amt = initialFreeText ? extractAmountFromText(initialFreeText) : null;
+      setBillQuotedAmount(amt);
+      pushSnapshot((prev) => ({
+        ...prev,
+        intent: 'bill',
+        step: 'bill_treatment',
+        turns: [
+          ...prev.turns,
+          { id: nextId(), role: 'patient', text: initialFreeText || 'Check my hospital bill', textHi: initialFreeText || 'मेरा अस्पताल बिल जांचें' },
+          {
+            id: nextId(),
+            role: 'assistant',
+            kind: 'question',
+            text: 'I can compare your hospital bill against TRACE city benchmarks. Which treatment or procedure was this bill for?',
+            textHi: 'मैं आपके अस्पताल के बिल की तुलना TRACE के शहर मानकों से कर सकता हूँ। यह बिल किस इलाज या प्रक्रिया के लिए है?',
+          },
+        ],
+      }));
+      return;
+    }
+
+    if (intent === 'clarify') {
+      pushSnapshot((prev) => ({
+        ...prev,
+        intent: null,
+        step: 'clarify_intent',
+        turns: [
+          ...prev.turns,
+          { id: nextId(), role: 'patient', text: initialFreeText || 'Help me', textHi: initialFreeText || 'मदद करें' },
+          {
+            id: nextId(),
+            role: 'assistant',
+            kind: 'question',
+            text: "I'd be happy to help! What would you like help with today?",
+            textHi: 'मैं मदद करने के लिए तैयार हूँ! आज आप किस बारे में मदद चाहते हैं?',
+          },
+        ],
+      }));
+      return;
+    }
+
     // intent === 'report'
     pushSnapshot((prev) => ({
       ...prev,
@@ -346,6 +621,214 @@ export default function Assistant() {
         },
       ],
     }));
+  }
+
+  function handleSchemeSupport(opt: QuickOption) {
+    if (busy) return;
+    setSchemeSupport(opt.value);
+    setSchemeNeedsSurgery(/surgery|operation|procedure/i.test(opt.value));
+    pushSnapshot((prev) => ({
+      ...prev,
+      intent: 'scheme',
+      step: 'scheme_state',
+      turns: [
+        ...prev.turns,
+        { id: nextId(), role: 'patient', text: opt.label, textHi: opt.labelHi },
+        {
+          id: nextId(),
+          role: 'assistant',
+          kind: 'question',
+          text: 'Which state are you applying from?',
+          textHi: 'आप किस राज्य से आवेदन कर रहे हैं?',
+        },
+      ],
+    }));
+  }
+
+  async function finishSchemeLookup(
+    stateVal: string,
+    support: string,
+    patientLabel: string,
+    patientLabelHi: string,
+    skipUserTurn = false,
+    extraAnswers?: { age?: number; ration_card_category?: string },
+  ) {
+    setBusy(true);
+    setError(null);
+    try {
+      const data = await api<{ schemes: SchemePreview[] }>('/schemes');
+      const all = data.schemes || [];
+      const filtered = all.filter((s) => {
+        const stateMatch =
+          stateVal === 'All India' ||
+          s.applicable_states.some((st) => st.toLowerCase() === 'all india' || st.toLowerCase() === stateVal.toLowerCase());
+        return stateMatch;
+      });
+      let shown = (filtered.length ? filtered : all).slice(0, 6);
+      if (user) {
+        try {
+          const evalRes = await api<{ results: { scheme: SchemePreview; status: string; explanation: string }[] }>(
+            '/schemes/assessments/evaluate',
+            {
+              method: 'POST',
+              body: {
+                answers: {
+                  state: stateVal,
+                  ...(extraAnswers?.age ? { age: extraAnswers.age } : {}),
+                  ...(extraAnswers?.ration_card_category ? { ration_card_category: extraAnswers.ration_card_category } : {}),
+                },
+              },
+            },
+          );
+          if (evalRes?.results?.length) {
+            shown = evalRes.results
+              .slice()
+              .sort((a, b) => (a.status === 'POTENTIAL_MATCH' ? -1 : b.status === 'POTENTIAL_MATCH' ? 1 : 0))
+              .slice(0, 6)
+              .map((r) => ({ ...r.scheme, summary: `${r.status.replace(/_/g, ' ')} — ${r.explanation}` }));
+          }
+        } catch {
+          // Fallback to /schemes catalogue if assessment endpoint fails
+        }
+      }
+      pushSnapshot((prev) => ({
+        ...prev,
+        intent: 'scheme',
+        step: 'scheme_result',
+        turns: [
+          ...prev.turns,
+          ...(skipUserTurn ? [] : [{ id: nextId(), role: 'patient' as const, text: patientLabel, textHi: patientLabelHi }]),
+          {
+            id: nextId(),
+            role: 'assistant',
+            kind: 'schemes',
+            schemes: { items: shown, state: stateVal, supportType: support },
+          },
+        ],
+      }));
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Could not load schemes right now.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleSchemeState(opt: QuickOption, overrideSupport?: string, skipUserTurn = false) {
+    if (busy) return;
+    const support = overrideSupport || schemeSupport || 'all';
+    setSchemeState(opt.value);
+    if (schemeNeedsSurgery) {
+      pushSnapshot((prev) => ({
+        ...prev,
+        intent: 'scheme',
+        step: 'scheme_treatment',
+        turns: [
+          ...prev.turns,
+          ...(skipUserTurn ? [] : [{ id: nextId(), role: 'patient' as const, text: opt.label, textHi: opt.labelHi }]),
+          {
+            id: nextId(),
+            role: 'assistant',
+            kind: 'question',
+            text: 'What surgery or treatment are you looking for?',
+            textHi: 'आप किस सर्जरी या इलाज के लिए सहायता खोज रहे हैं?',
+          },
+        ],
+      }));
+      return;
+    }
+    if (support === 'eligibility') {
+      pushSnapshot((prev) => ({
+        ...prev,
+        intent: 'scheme',
+        step: 'scheme_eligibility',
+        turns: [
+          ...prev.turns,
+          ...(skipUserTurn ? [] : [{ id: nextId(), role: 'patient' as const, text: opt.label, textHi: opt.labelHi }]),
+          {
+            id: nextId(),
+            role: 'assistant',
+            kind: 'question',
+            text: 'Do you have a BPL / ration card or is the patient 70+ years old? (Optional)',
+            textHi: 'क्या आपके पास बीपीएल / राशन कार्ड है या मरीज़ की उम्र 70+ वर्ष है? (वैकल्पिक)',
+          },
+        ],
+      }));
+      return;
+    }
+    await finishSchemeLookup(opt.value, support, opt.label, opt.labelHi, skipUserTurn);
+  }
+
+  async function handleSchemeTreatment(opt: QuickOption) {
+    if (busy) return;
+    setSchemeNeedsSurgery(false);
+    await finishSchemeLookup(schemeState, schemeSupport || 'financial', opt.label, opt.labelHi);
+  }
+
+  async function handleSchemeEligibility(opt: QuickOption) {
+    if (busy) return;
+    const low = opt.value.toLowerCase();
+    const extra: { age?: number; ration_card_category?: string } = {};
+    if (low.includes('bpl')) extra.ration_card_category = 'BPL';
+    if (low.includes('senior') || low.includes('70')) extra.age = 70;
+    await finishSchemeLookup(schemeState, schemeSupport || 'eligibility', opt.label, opt.labelHi, false, extra);
+  }
+
+  async function handleBillTreatment(tr: Treatment) {
+    if (busy) return;
+    if (billQuotedAmount && billQuotedAmount > 0) {
+      await finishBillCheck(tr.id, billQuotedAmount, pick(tr.name, tr.name_hi));
+      return;
+    }
+    pushSnapshot((prev) => ({
+      ...prev,
+      intent: 'bill',
+      treatmentId: tr.id,
+      step: 'bill_amount',
+      turns: [
+        ...prev.turns,
+        { id: nextId(), role: 'patient', text: tr.name, textHi: tr.name_hi },
+        {
+          id: nextId(),
+          role: 'assistant',
+          kind: 'question',
+          text: 'What was the total amount charged on the bill (in ₹)?',
+          textHi: 'बिल में कुल कितनी राशि (₹ में) मांगी गई है?',
+        },
+      ],
+    }));
+  }
+
+  async function finishBillCheck(treatmentId: string, amount: number, displayText?: string) {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await api<BillCheckPreview>('/bill-check', {
+        method: 'POST',
+        body: {
+          treatment_id: treatmentId,
+          city: snap.city.toLowerCase(),
+          hospital_type: 'private',
+          quoted_total: amount,
+        },
+      });
+      pushSnapshot((prev) => ({
+        ...prev,
+        intent: 'bill',
+        treatmentId,
+        step: 'bill_result',
+        turns: [
+          ...prev.turns,
+          { id: nextId(), role: 'patient', text: displayText || `₹${amount.toLocaleString('en-IN')}`, textHi: displayText || `₹${amount.toLocaleString('en-IN')}` },
+          { id: nextId(), role: 'assistant', kind: 'bill', bill: res },
+        ],
+      }));
+      setBillQuotedAmount(null);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Could not benchmark this bill.');
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function handleHealthSymptoms(symptomText: string, displayHi?: string) {
@@ -667,15 +1150,119 @@ export default function Assistant() {
     event.target.value = '';
   }
 
+  async function interpretWithLibrary(message: string): Promise<{
+    recognized: boolean;
+    intent: string;
+    expected_outcome: string;
+    honest_gap_note?: string | null;
+    safety_note?: string;
+  } | null> {
+    try {
+      return await api('/assistant/interpret', { method: 'POST', body: { message } });
+    } catch {
+      return null;
+    }
+  }
+
   async function handleFreeTextSubmit(event: FormEvent) {
     event.preventDefault();
     const message = input.trim();
     if (!message || busy) return;
 
-    if (snap.step === 'welcome') {
-      const detected = detectIntentFromText(message);
+    if (snap.step === 'welcome' || snap.step === 'clarify_intent') {
       setInput('');
-      await selectIntent(detected, message);
+      const localIntent = detectIntentFromText(message);
+      const qi = await interpretWithLibrary(message);
+      if (localIntent === 'clarify' && qi?.recognized) {
+        const qiMap: Record<string, IntentType> = {
+          scheme: 'scheme',
+          hospitals: 'hospitals',
+          doctors: 'health',
+          family_health: 'health',
+          emergency: 'health',
+          cost: 'cost',
+          diagnostics: 'cost',
+          report: 'report',
+          bill: 'bill',
+        };
+        if (qiMap[qi.intent]) {
+          await selectIntent(qiMap[qi.intent], message);
+          return;
+        }
+        if (['insurance', 'prescription', 'preventive', 'care_plan'].includes(qi.intent)) {
+          const replyText = [qi.expected_outcome, qi.honest_gap_note || qi.safety_note].filter(Boolean).join('\n\n');
+          pushSnapshot((prev) => ({
+            ...prev,
+            intent: null,
+            step: 'clarify_intent',
+            turns: [
+              ...prev.turns,
+              { id: nextId(), role: 'patient', text: message, textHi: message },
+              { id: nextId(), role: 'assistant', kind: 'question', text: replyText, textHi: replyText },
+            ],
+          }));
+          return;
+        }
+      }
+      await selectIntent(localIntent, message);
+      return;
+    }
+
+    // Detect explicit mid-conversation intent change (e.g., "Actually, I want to find a hospital instead")
+    const switched = detectIntentFromText(message);
+    const wantsSwitch =
+      /\b(instead|actually|change|switch|rather|now find|help me find)\b/i.test(message) ||
+      (switched !== 'clarify' && switched !== snap.intent && switched !== 'health');
+    if (wantsSwitch && switched !== 'clarify') {
+      setInput('');
+      await selectIntent(switched, message);
+      return;
+    }
+
+    if (snap.step === 'scheme_support') {
+      setInput('');
+      handleSchemeSupport({ id: 'custom', label: message, labelHi: message, value: message });
+      return;
+    }
+
+    if (snap.step === 'scheme_state') {
+      setInput('');
+      await handleSchemeState({ id: 'custom', label: message, labelHi: message, value: message });
+      return;
+    }
+
+    if (snap.step === 'scheme_treatment') {
+      setInput('');
+      await handleSchemeTreatment({ id: 'custom', label: message, labelHi: message, value: message });
+      return;
+    }
+
+    if (snap.step === 'scheme_eligibility') {
+      setInput('');
+      await handleSchemeEligibility({ id: 'custom', label: message, labelHi: message, value: message });
+      return;
+    }
+
+    if (snap.step === 'bill_treatment') {
+      const matched = treatments.find((tr) => message.toLowerCase().includes(tr.name.toLowerCase().split(' ')[0])) || treatments[0];
+      setInput('');
+      if (matched) await handleBillTreatment(matched);
+      return;
+    }
+
+    if (snap.step === 'bill_amount') {
+      const amt = extractAmountFromText(message);
+      if (amt && amt > 0) {
+        setInput('');
+        await finishBillCheck(snap.treatmentId, amt, message);
+        return;
+      }
+    }
+
+    if (snap.step === 'hospitals_city') {
+      setInput('');
+      const cityChoice = message.toLowerCase().includes('bhopal') ? CITY_OPTIONS[1] : CITY_OPTIONS[0];
+      handleHospitalCity(cityChoice);
       return;
     }
 
@@ -707,8 +1294,14 @@ export default function Assistant() {
       return;
     }
 
-    // Fallback: run safety + triage for any new symptom typed mid-conversation
-    await handleHealthSymptoms(message);
+    // Fallback: route by detected intent rather than forcing symptom assessment
+    const fallbackIntent = detectIntentFromText(message);
+    setInput('');
+    if (fallbackIntent === 'health') {
+      await handleHealthSymptoms(message);
+    } else {
+      await selectIntent(fallbackIntent, message);
+    }
   }
 
   function toggleVoice() {
@@ -741,6 +1334,7 @@ export default function Assistant() {
     const currentText = agentMode ? agentInput : input;
     baseInputRef.current = currentText.trim();
     recognitionRef.current = rec;
+    stopSpeaking();
     setListening(true);
     setVoiceError(null);
 
@@ -808,13 +1402,15 @@ export default function Assistant() {
     snap.step === 'report_result';
   const botState: BotState = listening
     ? 'listening'
-    : busy
-      ? 'thinking'
-      : isWelcome
-        ? 'greeting'
-        : isResultStep
-          ? 'completed'
-          : 'idle';
+    : speaking
+      ? 'speaking'
+      : busy
+        ? 'thinking'
+        : isWelcome
+          ? 'greeting'
+          : isResultStep
+            ? 'completed'
+            : 'idle';
 
   function renderQuickReplies(step: StepId) {
     if (busy) return null;
@@ -944,6 +1540,90 @@ export default function Assistant() {
       );
     }
 
+    if (step === 'scheme_support') {
+      return (
+        <div className="chips">
+          {SCHEME_SUPPORT_OPTIONS.map((opt) => (
+            <button key={opt.id} type="button" className="chip" onClick={() => handleSchemeSupport(opt)}>
+              {lang === 'hi' ? opt.labelHi : opt.label}
+            </button>
+          ))}
+        </div>
+      );
+    }
+
+    if (step === 'scheme_state') {
+      return (
+        <div className="chips">
+          {SCHEME_STATE_OPTIONS.map((opt) => (
+            <button key={opt.id} type="button" className="chip" onClick={() => void handleSchemeState(opt)}>
+              {lang === 'hi' ? opt.labelHi : opt.label}
+            </button>
+          ))}
+        </div>
+      );
+    }
+
+    if (step === 'scheme_treatment') {
+      return (
+        <div className="chips">
+          {SCHEME_TREATMENT_OPTIONS.map((opt) => (
+            <button key={opt.id} type="button" className="chip" onClick={() => void handleSchemeTreatment(opt)}>
+              {lang === 'hi' ? opt.labelHi : opt.label}
+            </button>
+          ))}
+        </div>
+      );
+    }
+
+    if (step === 'scheme_eligibility') {
+      return (
+        <div className="chips">
+          {SCHEME_ELIGIBILITY_OPTIONS.map((opt) => (
+            <button key={opt.id} type="button" className="chip" onClick={() => void handleSchemeEligibility(opt)}>
+              {lang === 'hi' ? opt.labelHi : opt.label}
+            </button>
+          ))}
+        </div>
+      );
+    }
+
+    if (step === 'bill_treatment') {
+      return (
+        <div className="chips">
+          {treatments.slice(0, 6).map((tr) => (
+            <button key={tr.id} type="button" className="chip" onClick={() => void handleBillTreatment(tr)}>
+              {pick(tr.name, tr.name_hi)}
+            </button>
+          ))}
+        </div>
+      );
+    }
+
+    if (step === 'bill_amount') {
+      return (
+        <div className="chips">
+          {BILL_AMOUNT_OPTIONS.map((opt) => (
+            <button key={opt.id} type="button" className="chip" onClick={() => void finishBillCheck(snap.treatmentId, Number(opt.value), opt.label)}>
+              {opt.label}
+            </button>
+          ))}
+        </div>
+      );
+    }
+
+    if (step === 'clarify_intent') {
+      return (
+        <div className="chips">
+          {CLARIFY_INTENT_OPTIONS.map((opt) => (
+            <button key={opt.id} type="button" className="chip" onClick={() => void selectIntent(opt.id)}>
+              {lang === 'hi' ? opt.labelHi : opt.label}
+            </button>
+          ))}
+        </div>
+      );
+    }
+
     if (step === 'report_input') {
       return (
         <div className="chips">
@@ -989,6 +1669,10 @@ export default function Assistant() {
 
   useEffect(() => {
     if (!user) {
+      stopSpeaking();
+      setWelcomeText(null);
+      setAutoplayBlocked(false);
+      setAgentMode(false);
       setAgentSessionId(null);
       setAgentMessages([]);
       setAgentActivity([]);
@@ -1004,9 +1688,63 @@ export default function Assistant() {
       }
       return;
     }
-    if (agentMode) void loadLatestAgentConversation();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [agentMode, user?.id]);
+  }, [user?.id]);
+
+  useEffect(() => {
+    if (!user || !welcomePending) return;
+    setSnap(createInitialSnapshot());
+    setUndoStack([]);
+    const isFirst = Boolean(user.is_first_login);
+    const greeting =
+      lang === 'hi'
+        ? isFirst
+          ? 'नमस्ते! TRACE में आपका स्वागत है! मैं आपका व्यक्तिगत स्वास्थ्य साथी हूँ। मैं अस्पताल खोजने, मेडिकल रिपोर्ट समझने और इलाज का खर्च जानने में मदद कर सकता हूँ। आज मैं आपकी क्या मदद कर सकता हूँ?'
+          : 'नमस्ते! वापस स्वागत है! आपकी स्वास्थ्य यात्रा में मदद के लिए मैं हमेशा तैयार हूँ। आज मैं आपकी क्या मदद कर सकता हूँ?'
+        : isFirst
+          ? "Hello! Welcome to TRACE! I'm your personal healthcare companion. I can help you find hospitals, understand medical reports, explore treatment costs and much more. You can simply talk to me or type what you need. Let's get started! What would you like help with today?"
+          : "Hey! Welcome back! I'm here whenever you need help with your healthcare journey. What can I help you with today?";
+
+    setWelcomeText(greeting);
+    setAutoplayBlocked(false);
+
+    if (voiceOutEnabled) {
+      let unlockedOnce = false;
+      const retryOnGesture = () => {
+        if (unlockedOnce) return;
+        unlockedOnce = true;
+        window.removeEventListener('pointerdown', retryOnGesture);
+        window.removeEventListener('keydown', retryOnGesture);
+        speakText(greeting, {
+          onComplete: () => {
+            markWelcomeDone();
+            setWelcomeText(null);
+          },
+        });
+      };
+      speakText(greeting, {
+        onComplete: () => {
+          window.removeEventListener('pointerdown', retryOnGesture);
+          window.removeEventListener('keydown', retryOnGesture);
+          markWelcomeDone();
+          setWelcomeText(null);
+        },
+        onAutoplayBlocked: () => {
+          window.addEventListener('pointerdown', retryOnGesture, { once: true });
+          window.addEventListener('keydown', retryOnGesture, { once: true });
+        },
+      });
+      return () => {
+        window.removeEventListener('pointerdown', retryOnGesture);
+        window.removeEventListener('keydown', retryOnGesture);
+      };
+    } else {
+      markWelcomeDone();
+      const tmr = window.setTimeout(() => setWelcomeText(null), 7000);
+      return () => window.clearTimeout(tmr);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id, user?.auth_session_id, welcomePending]);
 
   useEffect(() => {
     if (agentMode && agentLogRef.current) {
@@ -1016,6 +1754,7 @@ export default function Assistant() {
 
   function startNewAgentConversation() {
     if (agentBusy) return;
+    stopSpeaking();
     if (agentSessionId) {
       void api(`/agent/sessions/${agentSessionId}/close`, { method: 'POST' }).catch(() => undefined);
     }
@@ -1025,9 +1764,37 @@ export default function Assistant() {
     setAgentError(null);
   }
 
+  useEffect(() => {
+    if (agentMode && user) {
+      void loadLatestAgentConversation();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [agentMode, user?.id]);
+
+  function skipWelcome() {
+    markWelcomeDone();
+    stopSpeaking();
+    setWelcomeText(null);
+    setAutoplayBlocked(false);
+  }
+
+  function enableWelcomeSound() {
+    if (!welcomeText) return;
+    setVoiceOutEnabled(true);
+    setAutoplayBlocked(false);
+    speakText(welcomeText, {
+      onComplete: () => {
+        markWelcomeDone();
+        setWelcomeText(null);
+      },
+      onAutoplayBlocked: () => setAutoplayBlocked(true),
+    });
+  }
+
   async function runAgentObjective(objective: string) {
     const clean = objective.trim();
     if (!clean || agentBusy || !user) return;
+    skipWelcome();
     const optimisticId = -Date.now();
     setAgentMessages((prev) => [
       ...prev,
@@ -1055,6 +1822,12 @@ export default function Assistant() {
       setAgentSessionId(res.session_id);
       if (Array.isArray(res.messages)) {
         setAgentMessages(res.messages);
+        const last = res.messages[res.messages.length - 1];
+        if (last && last.role === 'assistant') {
+          setResponding(true);
+          window.setTimeout(() => setResponding(false), 1600);
+          if (voiceOutEnabled && last.content) speakText(last.content);
+        }
       }
     } catch (err) {
       setAgentMessages((prev) => prev.filter((m) => m.id !== optimisticId));
@@ -1149,6 +1922,20 @@ export default function Assistant() {
     }
   }
 
+  const agentBotState: BotState = listening
+    ? 'listening'
+    : speaking
+      ? 'speaking'
+      : agentBusy
+        ? 'thinking'
+        : agentError
+          ? 'error'
+          : responding
+            ? 'responding'
+            : agentMessages.length === 0
+              ? 'greeting'
+              : 'idle';
+
   return (
     <div className="page assistant-page">
       <div className="assistant-bg-photo" aria-hidden="true" />
@@ -1175,29 +1962,62 @@ export default function Assistant() {
             <div className="ga-topbar">
               <div className="ga-topbar-left">
                 <HealthcareBot
-                  state={agentBusy ? 'thinking' : listening ? 'listening' : 'idle'}
+                  state={agentBotState}
                   size="sm"
+                  mouthOpen={mouthOpen}
                 />
                 <div className="ga-topbar-title">
                   <strong>
                     {lang === 'hi' ? 'TRACE AI समन्वयक' : 'TRACE AI Coordinator'}
                   </strong>
                   <span className="ga-bot-sub">
-                    {agentBusy
+                    {speaking
                       ? lang === 'hi'
-                        ? 'समन्वय कर रहा हूँ...'
-                        : 'Coordinating...'
-                      : listening
+                        ? 'बोल रहा हूँ...'
+                        : 'Speaking...'
+                      : agentBusy
                         ? lang === 'hi'
-                          ? 'सुन रहा हूँ...'
-                          : 'Listening...'
-                        : lang === 'hi'
-                          ? 'व्यक्तिगत स्वास्थ्य देखभाल समन्वय'
-                          : 'Personal healthcare coordinator • Approval-first'}
+                          ? 'समन्वय कर रहा हूँ...'
+                          : 'Coordinating...'
+                        : listening
+                          ? lang === 'hi'
+                            ? 'सुन रहा हूँ...'
+                            : 'Listening...'
+                          : agentError
+                            ? lang === 'hi'
+                              ? 'कुछ गलत हुआ — फिर से कोशिश करें'
+                              : 'Something went wrong — let’s retry'
+                            : lang === 'hi'
+                              ? 'व्यक्तिगत स्वास्थ्य देखभाल समन्वय'
+                              : 'Personal healthcare companion'}
                   </span>
                 </div>
               </div>
               <div className="ga-topbar-actions">
+                {'speechSynthesis' in window && (
+                  <>
+                    {speaking ? (
+                      <button
+                        type="button"
+                        className="btn btn-primary btn-small"
+                        onClick={stopSpeaking}
+                      >
+                        {lang === 'hi' ? 'बोलना रोकें' : 'Stop speaking'}
+                      </button>
+                    ) : null}
+                    <button
+                      type="button"
+                      className={`btn btn-small ${voiceOutEnabled ? 'btn-primary' : 'btn-ghost'}`}
+                      onClick={() => {
+                        if (voiceOutEnabled) stopSpeaking();
+                        setVoiceOutEnabled((v) => !v);
+                      }}
+                      title="Toggle voice replies"
+                    >
+                      {voiceOutEnabled ? (lang === 'hi' ? 'आवाज़ चालू' : 'Voice On') : (lang === 'hi' ? 'आवाज़ बंद' : 'Voice Off')}
+                    </button>
+                  </>
+                )}
                 {user && (
                   <>
                     <button
@@ -1221,9 +2041,13 @@ export default function Assistant() {
             </div>
 
             {!user ? (
-              <div style={{ padding: '28px 20px', textAlign: 'center' }}>
-                <p style={{ margin: '0 0 14px', fontSize: '0.95rem' }}>
-                  Sign in with your TRACE Premium account to coordinate hospitals, cost estimates, schemes, and care journeys.
+              <div className="ga-welcome-hero" style={{ padding: '28px 20px' }}>
+                <HealthcareBot state="greeting" size="lg" mouthOpen={mouthOpen} />
+                <h2 className="ga-welcome-heading" style={{ fontSize: '1.5rem' }}>
+                  {lang === 'hi' ? 'नमस्ते! मैं TRACE हूँ।' : "Hello! I'm TRACE."}
+                </h2>
+                <p className="ga-welcome-intro" style={{ marginBottom: '12px' }}>
+                  Sign in with your TRACE Premium account to use the AI Coordinator, or switch to the free Guided Assistant above.
                 </p>
                 <Link to="/login?next=/assistant" className="btn btn-primary btn-small">
                   {t('signIn')}
@@ -1231,53 +2055,68 @@ export default function Assistant() {
               </div>
             ) : (
               <>
-                <div className="ga-log" ref={agentLogRef} aria-live="polite">
+                <div
+                  className={`ga-log ${agentMessages.length === 0 ? 'ga-log--welcome' : ''}`}
+                  ref={agentLogRef}
+                  aria-live="polite"
+                >
                   {agentMessages.length === 0 ? (
-                    <div className="ga-stagger ga-stagger-2" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                      <div className="bubble bubble-bot ga-msg-in" style={{ maxWidth: '100%' }}>
-                        <p style={{ margin: '0 0 6px', fontWeight: 600 }}>
-                          Your healthcare, coordinated with TRACE.
-                        </p>
-                        <p className="muted" style={{ margin: 0, fontSize: '0.88rem', lineHeight: 1.5 }}>
-                          Tell me what you need help with—I&apos;ll ask only what&apos;s needed, check hospitals,
-                          costs, or government schemes in the background, and ask your permission before saving anything to your account.
-                        </p>
+                    <div className="ga-welcome-hero">
+                      <div className="ga-mascot-stage ga-stagger ga-stagger-1">
+                        <HealthcareBot state={agentBotState} size="lg" mouthOpen={mouthOpen} />
+                        {welcomeText ? (
+                          <div className="ga-head-bubble" role="status" aria-live="polite">
+                            <p>{welcomeText}</p>
+                          </div>
+                        ) : null}
                       </div>
-                      <div className="ga-quick-wrap">
-                        <div className="chips">
+                      <h1 className="ga-welcome-heading ga-stagger ga-stagger-2">
+                        {lang === 'hi' ? 'नमस्ते! मैं TRACE हूँ।' : "Hello! I'm TRACE."}
+                      </h1>
+                      <p className="ga-welcome-intro ga-stagger ga-stagger-3">
+                        {lang === 'hi'
+                          ? 'आपका स्वास्थ्य साथी। मुझे बताएं क्या हो रहा है, और मैं अगला सही कदम तय करने में मदद करूँगा।'
+                          : "Your healthcare companion. Tell me what's happening, and I'll help you figure out the next step."}
+                      </p>
+                      <div className="ga-clouds-wrap">
+                        {[
+                          {
+                            en: 'Need help finding a hospital?',
+                            hi: 'अस्पताल खोजने में मदद चाहिए?',
+                            prompt: lang === 'hi' ? 'मुझे एक अच्छे हृदय रोग विशेषज्ञ (cardiologist) की ज़रूरत है' : 'I need a good cardiologist',
+                          },
+                          {
+                            en: 'Want to understand your medical report?',
+                            hi: 'अपनी मेडिकल रिपोर्ट समझनी है?',
+                            prompt: lang === 'hi' ? 'मुझे मेरी ब्लड टेस्ट रिपोर्ट मिली है' : 'I received my blood test report',
+                          },
+                          {
+                            en: 'Should we check your hospital bill?',
+                            hi: 'क्या हम आपका अस्पताल बिल जांचें?',
+                            prompt: lang === 'hi' ? 'अस्पताल ने मुझसे ₹85,000 का बिल लिया है' : 'My hospital charged me ₹85,000',
+                          },
+                          {
+                            en: 'Looking for treatment costs?',
+                            hi: 'इलाज का खर्च जानना चाहते हैं?',
+                            prompt: lang === 'hi' ? 'घुटने बदलने (knee replacement) का खर्च कितना आता है?' : 'How much does knee replacement cost?',
+                          },
+                          {
+                            en: 'Not sure where to start? I can help.',
+                            hi: 'कहाँ से शुरू करें समझ नहीं आ रहा? मैं मदद करूँगा।',
+                            prompt: lang === 'hi' ? 'मुझे मेरे पिताजी के इलाज की योजना बनानी है' : "Help me organize my father's treatment",
+                          },
+                        ].map((cloud, idx) => (
                           <button
+                            key={cloud.en}
                             type="button"
-                            className="chip"
+                            className="ga-cloud"
+                            style={{ animationDelay: `${260 + idx * 75}ms, ${idx * 350}ms` }}
                             disabled={agentBusy}
-                            onClick={() => void runAgentObjective("Help me organize my father's treatment")}
+                            onClick={() => void runAgentObjective(cloud.prompt)}
                           >
-                            Help me organize my father&apos;s treatment
+                            {lang === 'hi' ? cloud.hi : cloud.en}
                           </button>
-                          <button
-                            type="button"
-                            className="chip"
-                            disabled={agentBusy}
-                            onClick={() => void runAgentObjective('Check government healthcare benefits')}
-                          >
-                            Check government healthcare benefits
-                          </button>
-                          <button
-                            type="button"
-                            className="chip"
-                            disabled={agentBusy}
-                            onClick={() => void runAgentObjective('Review my hospital bill of 180000 for knee replacement')}
-                          >
-                            Review my hospital bill of 180000
-                          </button>
-                          <button
-                            type="button"
-                            className="chip"
-                            disabled={agentBusy}
-                            onClick={() => void runAgentObjective('Find cardiology hospitals in Indore')}
-                          >
-                            Find cardiology hospitals in Indore
-                          </button>
-                        </div>
+                        ))}
                       </div>
                     </div>
                   ) : (
@@ -1294,7 +2133,21 @@ export default function Assistant() {
                         }
                         return (
                           <div key={msg.id} className="bubble bubble-bot ga-msg-in" style={{ maxWidth: '100%' }}>
-                            <p style={{ margin: 0, whiteSpace: 'pre-line' }}>{msg.content}</p>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
+                              <p style={{ margin: 0, whiteSpace: 'pre-line', flex: 1 }}>{msg.content}</p>
+                              {msg.content && 'speechSynthesis' in window && (
+                                <button
+                                  type="button"
+                                  className="btn btn-ghost btn-small"
+                                  onClick={() => speakText(msg.content)}
+                                  title="Listen to response"
+                                  aria-label="Listen to response"
+                                  style={{ padding: '4px 8px', fontSize: '0.78rem', flexShrink: 0 }}
+                                >
+                                  🔊
+                                </button>
+                              )}
+                            </div>
                             <AgentChatCards
                               cards={msg.cards || []}
                               busy={agentBusy}
@@ -1497,7 +2350,16 @@ export default function Assistant() {
               <WelcomeCard
                 lang={lang}
                 disabled={busy}
-                onSelectIntent={(intent) => void selectIntent(intent)}
+                onSelectIntent={(intent) => {
+                  skipWelcome();
+                  void selectIntent(intent);
+                }}
+                botState={botState}
+                mouthOpen={mouthOpen}
+                welcomeText={welcomeText}
+                autoplayBlocked={autoplayBlocked}
+                onEnableSound={enableWelcomeSound}
+                onSkipWelcome={skipWelcome}
               />
             </div>
 
@@ -1556,7 +2418,7 @@ export default function Assistant() {
           <div className={`ga-chat-box ${closingChat ? 'is-closing' : 'is-opening'}`}>
             <div className="ga-topbar">
               <div className="ga-topbar-left">
-                <HealthcareBot state={botState} size="sm" />
+                <HealthcareBot state={botState} size="sm" mouthOpen={mouthOpen} />
                 <div className="ga-topbar-title">
                   <strong>{lang === 'hi' ? 'TRACE स्वास्थ्य सहायक' : 'TRACE Healthcare Assistant'}</strong>
                   <span className="ga-bot-sub">
@@ -1564,7 +2426,11 @@ export default function Assistant() {
                       ? lang === 'hi'
                         ? 'सोच रहा हूँ...'
                         : 'Thinking...'
-                      : botState === 'listening'
+                      : botState === 'speaking'
+                        ? lang === 'hi'
+                          ? 'बोल रहा हूँ...'
+                          : 'Speaking...'
+                        : botState === 'listening'
                         ? lang === 'hi'
                           ? 'सुन रहा हूँ...'
                           : 'Listening...'
@@ -1580,6 +2446,25 @@ export default function Assistant() {
                 ) : null}
               </div>
               <div className="ga-topbar-actions">
+                {'speechSynthesis' in window && (
+                  <>
+                    {speaking ? (
+                      <button type="button" className="btn btn-primary btn-small" onClick={stopSpeaking}>
+                        {lang === 'hi' ? 'बोलना रोकें' : 'Stop speaking'}
+                      </button>
+                    ) : null}
+                    <button
+                      type="button"
+                      className={`btn btn-small ${voiceOutEnabled ? 'btn-primary' : 'btn-ghost'}`}
+                      onClick={() => {
+                        if (voiceOutEnabled) stopSpeaking();
+                        setVoiceOutEnabled((v) => !v);
+                      }}
+                    >
+                      {voiceOutEnabled ? (lang === 'hi' ? 'आवाज़ चालू' : 'Voice On') : (lang === 'hi' ? 'आवाज़ बंद' : 'Voice Off')}
+                    </button>
+                  </>
+                )}
                 {undoStack.length > 0 ? (
                   <button type="button" className="btn btn-ghost btn-small" onClick={goBack} disabled={busy || closingChat}>
                     {lang === 'hi' ? 'पिछला' : 'Back'}
@@ -1636,6 +2521,69 @@ export default function Assistant() {
                           lang={lang}
                           t={t}
                         />
+                      </div>
+                    );
+                  }
+
+                  if (turn.kind === 'schemes' && turn.schemes) {
+                    return (
+                      <div className="bubble bubble-bot ga-msg-in" key={turn.id} style={{ maxWidth: '100%' }}>
+                        <p style={{ margin: '0 0 8px', fontWeight: 600 }}>
+                          {lang === 'hi'
+                            ? `${turn.schemes.state} के लिए उपलब्ध स्वास्थ्य योजनाएँ:`
+                            : `Available healthcare schemes (${turn.schemes.state}):`}
+                        </p>
+                        <div style={{ display: 'grid', gap: '8px', marginBottom: '10px' }}>
+                          {turn.schemes.items.map((s) => (
+                            <Link
+                              key={s.slug}
+                              to={`/schemes/${s.slug}`}
+                              style={{
+                                display: 'block',
+                                padding: '9px 12px',
+                                borderRadius: '10px',
+                                background: 'var(--bg)',
+                                border: '1px solid var(--line)',
+                                textDecoration: 'none',
+                                color: 'var(--ink)',
+                              }}
+                            >
+                              <div style={{ fontWeight: 600, fontSize: '0.88rem' }}>{s.name}</div>
+                              <div className="muted" style={{ fontSize: '0.78rem', marginTop: '2px' }}>
+                                {s.authority} • {s.summary}
+                              </div>
+                            </Link>
+                          ))}
+                        </div>
+                        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+                          <Link to="/schemes" className="btn btn-primary btn-small">
+                            {lang === 'hi' ? 'पात्रता जांचें (SchemeMatch)' : 'Check Eligibility in SchemeMatch'}
+                          </Link>
+                          <span className="muted" style={{ fontSize: '0.75rem' }}>
+                            Official eligibility must be confirmed on the government portal.
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  }
+
+                  if (turn.kind === 'bill' && turn.bill) {
+                    return (
+                      <div className="bubble bubble-bot ga-msg-in" key={turn.id} style={{ maxWidth: '100%' }}>
+                        <p style={{ margin: '0 0 6px', fontWeight: 600 }}>
+                          Bill Benchmark — {turn.bill.treatment_name} ({turn.bill.city})
+                        </p>
+                        <p style={{ margin: '0 0 6px', fontSize: '0.86rem' }}>
+                          Quoted: <strong>₹{turn.bill.quoted_total.toLocaleString('en-IN')}</strong> • City range:{' '}
+                          <strong>
+                            ₹{turn.bill.benchmark_low.toLocaleString('en-IN')} – ₹{turn.bill.benchmark_high.toLocaleString('en-IN')}
+                          </strong>{' '}
+                          ({turn.bill.verdict.replace(/_/g, ' ')})
+                        </p>
+                        <p className="muted" style={{ margin: '0 0 8px', fontSize: '0.82rem' }}>{turn.bill.summary}</p>
+                        <Link to="/bill-check" className="btn btn-ghost btn-small">
+                          Open full Bill Check
+                        </Link>
                       </div>
                     );
                   }
