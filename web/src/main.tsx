@@ -34,39 +34,3 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
     });
   });
 }
-
-// Gentle, slightly slower smooth wheel scrolling (respects reduced motion and nested scrollers)
-if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  let targetY = window.scrollY;
-  let currentY = window.scrollY;
-  let rafId: number | null = null;
-
-  const step = () => {
-    currentY += (targetY - currentY) * 0.12;
-    if (Math.abs(targetY - currentY) < 0.5) {
-      window.scrollTo({ top: targetY, behavior: 'auto' });
-      rafId = null;
-      return;
-    }
-    window.scrollTo({ top: currentY, behavior: 'auto' });
-    rafId = requestAnimationFrame(step);
-  };
-
-  window.addEventListener(
-    'wheel',
-    (e) => {
-      if (e.ctrlKey || Math.abs(e.deltaY) === 0) return;
-      const target = e.target as HTMLElement | null;
-      if (target?.closest('.chat-log, .leaflet-container, select, textarea, [data-native-scroll]')) return;
-      e.preventDefault();
-      if (rafId === null) {
-        currentY = window.scrollY;
-        targetY = window.scrollY;
-      }
-      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-      targetY = Math.max(0, Math.min(maxScroll, targetY + e.deltaY * 0.62));
-      if (rafId === null) rafId = requestAnimationFrame(step);
-    },
-    { passive: false }
-  );
-}
