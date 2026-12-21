@@ -138,7 +138,7 @@ export default function Landing() {
       const y3 = relY(hospitalsRef.current, 0.45);
       const y4 = relY(compareRef.current, 0.45);
       const y5 = relY(moreRef.current, 0.28);
-      const yEnd = relY(ctaRef.current, 0.52);
+      const yEnd = relY(ctaRef.current, 0.20);
 
       if (isMobile) {
         const railX = 16;
