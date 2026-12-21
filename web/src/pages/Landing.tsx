@@ -569,6 +569,7 @@ export default function Landing() {
 
         {/* SECTION 3 — HOSPITAL DISCOVERY */}
         <section className="lp-section lp-section-mint" id="hospitals" ref={hospitalsRef}>
+          <div className="lp-hosp-bg-photo" aria-hidden="true" />
           <div className="lp-container lp-split">
             <div className="lp-copy lp-reveal">
               <p className="lp-eyebrow">03 Hospital Discovery</p>
