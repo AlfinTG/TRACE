@@ -433,11 +433,23 @@
 }
 
 .lp-dash-nav-item {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
   padding: 9px 12px;
   border-radius: 10px;
   font-size: 0.85rem;
   font-weight: 500;
   color: var(--lp-muted);
+  transition: background 160ms ease, color 160ms ease;
+}
+
+.lp-dash-nav-item:hover:not(.is-active) {
+  background: rgba(21, 61, 53, 0.06);
+  color: var(--lp-pine);
 }
 
 .lp-dash-nav-item.is-active {

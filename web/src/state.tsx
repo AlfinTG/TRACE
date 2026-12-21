@@ -120,6 +120,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch {
       /* clear local state anyway */
     }
+    try {
+      window.sessionStorage.removeItem('trace_guided_assistant_v1');
+    } catch {
+      /* ignore storage errors */
+    }
     setUser(null);
   }, [setUser]);
 

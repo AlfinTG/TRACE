@@ -252,8 +252,17 @@ def test_agent_conversational_clarification_and_inline_approval():
     assert done_data["executed"] is True
     assert any(card["type"] == "created_record" and "/journeys/" in card["link"] for card in done_data["messages"][-1]["cards"])
 
-    # 4. Latest session endpoint restores full conversational history
+    # 4. Latest session endpoint restores full conversational history while active
     latest = client.get("/api/agent/sessions/latest?surface=patient", cookies=c)
     assert latest.status_code == 200
     assert latest.json()["session_id"] == session_id
     assert len(latest.json()["messages"]) >= 5
+
+    # 5. Logging out closes the active session so re-login starts fresh
+    assert client.post("/api/auth/logout", cookies=c).status_code == 200
+    relogin = client.post("/api/auth/login", json={"email": "agent_conv_user@example.com", "password": "StrongPassword123!"})
+    assert relogin.status_code == 200
+    fresh = client.get("/api/agent/sessions/latest?surface=patient", cookies=dict(relogin.cookies))
+    assert fresh.status_code == 200
+    assert fresh.json()["session_id"] is None
+    assert fresh.json()["messages"] == []

@@ -64,12 +64,16 @@ def login(payload: LoginIn, request: Request, response: Response, db: Session = 
 @router.post("/logout")
 def logout(request: Request, response: Response, db: Session = Depends(get_db)):
     from ..config import SESSION_COOKIE
+    from ..models import AgentSession
     import hashlib
 
     token = request.cookies.get(SESSION_COOKIE)
     if token:
         row = db.scalar(select(AuthSession).where(AuthSession.token_hash == hashlib.sha256(token.encode()).hexdigest()))
         if row is not None:
+            db.query(AgentSession).filter(AgentSession.user_id == row.user_id, AgentSession.status == "active").update(
+                {"status": "closed"}
+            )
             db.delete(row)
             db.commit()
     clear_session_cookie(response)

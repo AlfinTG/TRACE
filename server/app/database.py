@@ -63,3 +63,8 @@ def init_db() -> None:
         if "expected_output" not in step_cols:
             with engine.begin() as conn:
                 conn.execute(text("ALTER TABLE agent_task_steps ADD COLUMN expected_output VARCHAR(300) DEFAULT ''"))
+    if "agent_sessions" in inspector.get_table_names():
+        sess_cols = {col["name"] for col in inspector.get_columns("agent_sessions")}
+        if "status" not in sess_cols:
+            with engine.begin() as conn:
+                conn.execute(text("ALTER TABLE agent_sessions ADD COLUMN status VARCHAR(20) DEFAULT 'active'"))

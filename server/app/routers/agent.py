@@ -161,12 +161,30 @@ def get_latest_session(
 ):
     sess = db.scalar(
         select(AgentSession)
-        .where(AgentSession.user_id == user.id, AgentSession.surface == surface)
+        .where(
+            AgentSession.user_id == user.id,
+            AgentSession.surface == surface,
+            AgentSession.status == "active",
+        )
         .order_by(AgentSession.id.desc())
     )
     if sess is None:
         return {"session_id": None, "messages": []}
     return {"session_id": sess.id, "messages": _serialize_messages(sess.id, db)}
+
+
+@router.post("/sessions/{session_id}/close")
+def close_session(
+    session_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_agent_entitlement),
+):
+    sess = db.get(AgentSession, session_id)
+    if sess is None or sess.user_id != user.id:
+        raise HTTPException(status_code=404, detail="Session not found.")
+    sess.status = "closed"
+    db.commit()
+    return {"closed": True}
 
 
 @router.post("/message", status_code=status.HTTP_201_CREATED)

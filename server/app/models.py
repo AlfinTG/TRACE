@@ -442,6 +442,7 @@ class AgentSession(Base):
     role: Mapped[str] = mapped_column(String(20), default="patient")
     organization_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
     surface: Mapped[str] = mapped_column(String(20), default="patient")  # patient | provider
+    status: Mapped[str] = mapped_column(String(20), default="active", index=True)  # active | closed
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 

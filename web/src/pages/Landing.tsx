@@ -61,6 +61,7 @@ export default function Landing() {
   const [stats, setStats] = useState<StatsPreview | null>(null);
   const [hospitals, setHospitals] = useState<FacilityItem[]>([]);
   const [selectedHospIdx, setSelectedHospIdx] = useState(0);
+  const [dashTab, setDashTab] = useState<'overview' | 'assistant' | 'estimator' | 'hospitals' | 'compare' | 'plans'>('overview');
 
   // Interactive Cost Estimator preview state (real /api/estimate)
   const [estTreatment, setEstTreatment] = useState('cataract_surgery');
@@ -395,31 +396,134 @@ export default function Landing() {
                   <span className="lp-dash-pill">TRACE</span>
                 </div>
                 <div className="lp-dash-body">
-                  <aside className="lp-dash-sidebar" aria-hidden="true">
-                    <div className="lp-dash-nav-item is-active">Overview</div>
-                    <div className="lp-dash-nav-item">TRACE Assistant</div>
-                    <div className="lp-dash-nav-item">Cost Estimator</div>
-                    <div className="lp-dash-nav-item">Hospitals</div>
-                    <div className="lp-dash-nav-item">Compare</div>
-                    <div className="lp-dash-nav-item">Care Plans</div>
+                  <aside className="lp-dash-sidebar" aria-label="TRACE workspace preview">
+                    {(
+                      [
+                        { id: 'overview', label: 'Overview' },
+                        { id: 'assistant', label: 'TRACE Assistant' },
+                        { id: 'estimator', label: 'Cost Estimator' },
+                        { id: 'hospitals', label: 'Hospitals' },
+                        { id: 'compare', label: 'Compare' },
+                        { id: 'plans', label: 'Care Plans' },
+                      ] as const
+                    ).map((tab) => (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        className={`lp-dash-nav-item ${dashTab === tab.id ? 'is-active' : ''}`}
+                        onClick={() => setDashTab(tab.id)}
+                      >
+                        {tab.label}
+                      </button>
+                    ))}
                   </aside>
                   <div className="lp-dash-main">
-                    <p className="lp-dash-kicker">Indore &amp; Bhopal • Live Platform Data</p>
-                    <h2 className="lp-serif lp-dash-heading">Your care, in clear numbers.</h2>
-                    <div className="lp-dash-cards">
-                      <div className="lp-dash-stat">
-                        <strong>{facilitiesCount}</strong>
-                        <span>Hospitals &amp; clinics indexed</span>
-                      </div>
-                      <div className="lp-dash-stat">
-                        <strong>{treatmentsCount}</strong>
-                        <span>Treatments with cost bands</span>
-                      </div>
-                      <div className="lp-dash-stat">
-                        <strong>{pricesCount}</strong>
-                        <span>Reference price entries</span>
-                      </div>
-                    </div>
+                    {dashTab === 'overview' && (
+                      <>
+                        <p className="lp-dash-kicker">Indore &amp; Bhopal • Live Platform Data</p>
+                        <h2 className="lp-serif lp-dash-heading">Your care, in clear numbers.</h2>
+                        <div className="lp-dash-cards">
+                          <div className="lp-dash-stat">
+                            <strong>{facilitiesCount}</strong>
+                            <span>Hospitals &amp; clinics indexed</span>
+                          </div>
+                          <div className="lp-dash-stat">
+                            <strong>{treatmentsCount}</strong>
+                            <span>Treatments with cost bands</span>
+                          </div>
+                          <div className="lp-dash-stat">
+                            <strong>{pricesCount}</strong>
+                            <span>Reference price entries</span>
+                          </div>
+                        </div>
+                      </>
+                    )}
+
+                    {dashTab === 'assistant' && (
+                      <>
+                        <p className="lp-dash-kicker">Bilingual EN / HI • Emergency Screening First</p>
+                        <h2 className="lp-serif lp-dash-heading">Guided care &amp; AI coordination.</h2>
+                        <p style={{ margin: '0 0 16px', fontSize: '0.9rem', color: 'var(--lp-muted)', lineHeight: 1.55 }}>
+                          Ask about symptoms, upload medical reports or bills, check government schemes, and get guided to the right specialty without diagnostic claims.
+                        </p>
+                        <Link to="/assistant" className="lp-btn-pine">
+                          Open TRACE Assistant
+                        </Link>
+                      </>
+                    )}
+
+                    {dashTab === 'estimator' && (
+                      <>
+                        <p className="lp-dash-kicker">Indicative ML Cost Range • {estCity}</p>
+                        <h2 className="lp-serif lp-dash-heading">Cataract Surgery (Semi-private)</h2>
+                        <div className="lp-dash-cards" style={{ marginBottom: 16 }}>
+                          <div className="lp-dash-stat">
+                            <strong>₹{estimate ? estimate.low.toLocaleString('en-IN') : '—'}</strong>
+                            <span>Low estimate</span>
+                          </div>
+                          <div className="lp-dash-stat">
+                            <strong>₹{estimate ? estimate.mid.toLocaleString('en-IN') : '—'}</strong>
+                            <span>Typical range</span>
+                          </div>
+                          <div className="lp-dash-stat">
+                            <strong>₹{estimate ? estimate.high.toLocaleString('en-IN') : '—'}</strong>
+                            <span>High estimate</span>
+                          </div>
+                        </div>
+                        <Link to="/estimator" className="lp-btn-pine">
+                          Open Cost Estimator
+                        </Link>
+                      </>
+                    )}
+
+                    {dashTab === 'hospitals' && (
+                      <>
+                        <p className="lp-dash-kicker">Verified Listings • Indore &amp; Bhopal</p>
+                        <h2 className="lp-serif lp-dash-heading">Explore indexed hospitals.</h2>
+                        <div className="lp-dash-cards" style={{ marginBottom: 16 }}>
+                          {hospitals.slice(0, 3).map((h) => (
+                            <Link key={h.id} to={`/hospitals/${h.id}`} className="lp-dash-stat" style={{ textDecoration: 'none' }}>
+                              <strong style={{ fontSize: '0.98rem' }}>{h.name}</strong>
+                              <span>{h.area}, {h.city} • {h.price_band}</span>
+                            </Link>
+                          ))}
+                        </div>
+                        <Link to="/hospitals" className="lp-btn-pine">
+                          Browse All {facilitiesCount} Hospitals
+                        </Link>
+                      </>
+                    )}
+
+                    {dashTab === 'compare' && (
+                      <>
+                        <p className="lp-dash-kicker">Side-by-Side Comparison</p>
+                        <h2 className="lp-serif lp-dash-heading">Compare facilities &amp; bands.</h2>
+                        <div className="lp-dash-cards" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', marginBottom: 16 }}>
+                          {hospitals.slice(0, 2).map((h) => (
+                            <div key={h.id} className="lp-dash-stat">
+                              <strong style={{ fontSize: '0.98rem' }}>{h.name}</strong>
+                              <span>{h.type} • {h.price_band} band • {h.city}</span>
+                            </div>
+                          ))}
+                        </div>
+                        <Link to="/compare" className="lp-btn-pine">
+                          Compare Hospitals
+                        </Link>
+                      </>
+                    )}
+
+                    {dashTab === 'plans' && (
+                      <>
+                        <p className="lp-dash-kicker">Persistent Care Plans &amp; Journeys</p>
+                        <h2 className="lp-serif lp-dash-heading">Track budgets &amp; milestones.</h2>
+                        <p style={{ margin: '0 0 16px', fontSize: '0.9rem', color: 'var(--lp-muted)', lineHeight: 1.55 }}>
+                          Save treatment budgets, doctor questions, document checklists, and A4 printable care plans for yourself or family members.
+                        </p>
+                        <Link to="/plans" className="lp-btn-pine">
+                          Open Care Plans
+                        </Link>
+                      </>
+                    )}
                   </div>
                 </div>
               </div>

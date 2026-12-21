@@ -976,7 +976,23 @@ export default function Assistant() {
   }
 
   useEffect(() => {
-    if (agentMode && user) void loadLatestAgentConversation();
+    if (!user) {
+      setAgentSessionId(null);
+      setAgentMessages([]);
+      setAgentActivity([]);
+      setAgentInput('');
+      setAgentError(null);
+      setShowActivity(false);
+      setUndoStack([]);
+      setSnap(createInitialSnapshot());
+      try {
+        sessionStorage.removeItem(STORAGE_KEY);
+      } catch {
+        // ignore
+      }
+      return;
+    }
+    if (agentMode) void loadLatestAgentConversation();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [agentMode, user?.id]);
 
@@ -988,6 +1004,9 @@ export default function Assistant() {
 
   function startNewAgentConversation() {
     if (agentBusy) return;
+    if (agentSessionId) {
+      void api(`/agent/sessions/${agentSessionId}/close`, { method: 'POST' }).catch(() => undefined);
+    }
     setAgentSessionId(null);
     setAgentMessages([]);
     setAgentInput('');
