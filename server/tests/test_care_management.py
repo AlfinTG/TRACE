@@ -80,9 +80,20 @@ def test_phr_history_family_consent_revocation_and_isolation():
     # Re-grant consent -> PHR accessible again
     gr = client.post(f"/api/profile/family/{father_id}/consent", cookies=c1)
     assert gr.status_code == 200
+
+    # Upload a PNG/PDF document via Document Intelligence and verify PHR records returns it cleanly
+    up = client.post(
+        "/api/documents/upload?wait=true",
+        cookies=c1,
+        files={"file": ("father_lab.pdf", b"%PDF-1.4\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF\n", "application/pdf")},
+        data={"title": "Father CBC", "family_member_id": str(father_id), "consent": "true"},
+    )
+    assert up.status_code in (200, 201)
+
     ok = client.get(f"/api/phr/records?family_member_id={father_id}", cookies=c1)
     assert ok.status_code == 200
     assert len(ok.json()["history"]) >= 1
+    assert len(ok.json()["documents"]) >= 1
 
 
 def test_appointments_idempotency_reschedule_cancel_and_reminders():

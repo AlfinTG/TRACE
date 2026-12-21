@@ -17,6 +17,7 @@ import { useAuth } from '../state';
 import {
   AGE_OPTIONS,
   BILL_AMOUNT_OPTIONS,
+  BLOOD_GROUP_OPTIONS,
   CITY_OPTIONS,
   CLARIFY_INTENT_OPTIONS,
   DURATION_OPTIONS,
@@ -94,6 +95,7 @@ export default function Assistant() {
   const [schemeState, setSchemeState] = useState('Madhya Pradesh');
   const [schemeNeedsSurgery, setSchemeNeedsSurgery] = useState(false);
   const [billQuotedAmount, setBillQuotedAmount] = useState<number | null>(null);
+  const [bloodQueryCtx, setBloodQueryCtx] = useState<{ message: string; bloodGroup: string; city: string }>({ message: '', bloodGroup: '', city: '' });
   const [treatments, setTreatments] = useState<Treatment[]>([]);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
@@ -638,6 +640,47 @@ export default function Assistant() {
       return;
     }
 
+    if (intent === 'blood_assistance') {
+      const msg = initialFreeText || 'Find nearby blood banks';
+      const low = msg.toLowerCase();
+      const isTracking = /what happened to my blood|track blood|my blood request|status of my blood/.test(low);
+      const hasCityOrLoc = /\b(indore|bhopal|delhi|mumbai|aiims|my hospital|choithram|hamidia|bansal|vijay nagar|mp nagar|\d{6})\b/i.test(low);
+      const parsedBgMatch = low.match(/\b(ab|a|b|o)\s*([+-]|negative|neg|minus|-ve|nakaratmak|positive|pos|plus|\+ve|sakaratmak)\b/i);
+      const inferredCity = low.includes('bhopal') || low.includes('aiims bhopal') || low.includes('hamidia')
+        ? 'Bhopal'
+        : low.includes('delhi')
+          ? 'Delhi'
+          : low.includes('mumbai')
+            ? 'Mumbai'
+            : hasCityOrLoc
+              ? 'Indore'
+              : '';
+      if (isTracking || hasCityOrLoc) {
+        await finishBloodHelp(msg, inferredCity || snap.city, '', msg, msg);
+        return;
+      }
+      setBloodQueryCtx({ message: msg, bloodGroup: parsedBgMatch ? parsedBgMatch[0] : '', city: '' });
+      pushSnapshot((prev) => ({
+        ...prev,
+        intent: 'blood_assistance',
+        step: 'blood_city',
+        turns: [
+          ...prev.turns,
+          { id: nextId(), role: 'patient', text: msg, textHi: msg },
+          {
+            id: nextId(),
+            role: 'assistant',
+            kind: 'question',
+            text: parsedBgMatch
+              ? `Which city or hospital do you need ${parsedBgMatch[0].toUpperCase()} blood in — Indore, Bhopal, or another city?`
+              : 'Which city or hospital are you looking for a blood bank in — Indore or Bhopal?',
+            textHi: 'आपको किस शहर या अस्पताल में ब्लड बैंक की आवश्यकता है — इंदौर या भोपाल?',
+          },
+        ],
+      }));
+      return;
+    }
+
     if (intent === 'clarify') {
       pushSnapshot((prev) => ({
         ...prev,
@@ -943,6 +986,98 @@ export default function Assistant() {
       }));
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Could not create Care Plan.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function finishBloodHelp(
+    message: string,
+    cityName: string,
+    bloodGroupOverride: string,
+    patientLabel: string,
+    patientLabelHi: string,
+  ) {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const data = await api<any>('/assistant/blood-help', {
+        method: 'POST',
+        body: {
+          message,
+          city: cityName || undefined,
+          blood_group: bloodGroupOverride || undefined,
+        },
+      });
+      pushSnapshot((prev) => ({
+        ...prev,
+        intent: 'blood_assistance',
+        city: data.city || cityName || prev.city,
+        step: 'blood_result',
+        turns: [
+          ...prev.turns,
+          { id: nextId(), role: 'patient', text: patientLabel, textHi: patientLabelHi },
+          {
+            id: nextId(),
+            role: 'assistant',
+            kind: 'blood_assistance',
+            blood: {
+              blood_group: data.blood_group,
+              component: data.component,
+              city: data.city || cityName || 'Indore',
+              urgent: Boolean(data.urgent),
+              sub_intent: data.sub_intent,
+              reply: data.reply,
+              safety_note: data.safety_note,
+              blood_banks: data.blood_banks || [],
+              donor_info: data.donor_info || null,
+              requests: data.requests || [],
+            },
+          },
+        ],
+      }));
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Could not fetch blood bank information.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function createBloodRequestFromCard(bloodGroup: string, component: string, city: string) {
+    if (!user) {
+      setError('Please sign in to submit a Blood Assistance Request.');
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await api<{ request: { id: number; status: string; blood_group: string; city: string } }>('/blood/requests', {
+        method: 'POST',
+        body: {
+          blood_group: bloodGroup || 'O+',
+          component: component || 'whole_blood',
+          city: city || 'Indore',
+          urgency: 'urgent',
+          notes: 'Requested via TRACE Assistant',
+          idempotency_key: `ast_blood_${Date.now()}`,
+        },
+      });
+      pushSnapshot((prev) => ({
+        ...prev,
+        turns: [
+          ...prev.turns,
+          {
+            id: nextId(),
+            role: 'assistant',
+            kind: 'question',
+            text: `Blood request #${res.request.id} submitted for ${res.request.blood_group} in ${res.request.city} (status: ${res.request.status}). You can ask "What happened to my blood request?" anytime to track updates.`,
+            textHi: `ब्लड रिक्वेस्ट #${res.request.id} (${res.request.blood_group}, ${res.request.city}) दर्ज हो गई है।`,
+          },
+        ],
+      }));
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Could not submit blood request.');
     } finally {
       setBusy(false);
     }
@@ -1325,6 +1460,7 @@ export default function Assistant() {
       const qi = await interpretWithLibrary(message);
       if (localIntent === 'clarify' && qi?.recognized) {
         const qiMap: Record<string, IntentType> = {
+          blood_assistance: 'blood_assistance',
           scheme: 'scheme',
           hospitals: 'hospitals',
           doctors: 'health',
@@ -1390,6 +1526,19 @@ export default function Assistant() {
     if (snap.step === 'scheme_eligibility') {
       setInput('');
       await handleSchemeEligibility({ id: 'custom', label: message, labelHi: message, value: message });
+      return;
+    }
+
+    if (snap.step === 'blood_city') {
+      setInput('');
+      const chosenCity = message.toLowerCase().includes('bhopal') ? 'Bhopal' : message.toLowerCase().includes('delhi') ? 'Delhi' : message.toLowerCase().includes('mumbai') ? 'Mumbai' : 'Indore';
+      await finishBloodHelp(`${bloodQueryCtx.message} ${message}`, chosenCity, bloodQueryCtx.bloodGroup, message, message);
+      return;
+    }
+
+    if (snap.step === 'blood_group') {
+      setInput('');
+      await finishBloodHelp(`${bloodQueryCtx.message} ${message}`, bloodQueryCtx.city || snap.city, message, message, message);
       return;
     }
 
@@ -1734,6 +1883,40 @@ export default function Assistant() {
           {SCHEME_TREATMENT_OPTIONS.map((opt) => (
             <button key={opt.id} type="button" className="chip" onClick={() => void handleSchemeTreatment(opt)}>
               {lang === 'hi' ? opt.labelHi : opt.label}
+            </button>
+          ))}
+        </div>
+      );
+    }
+
+    if (step === 'blood_city') {
+      return (
+        <div className="chips">
+          {CITY_OPTIONS.map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              className="chip"
+              onClick={() => void finishBloodHelp(`${bloodQueryCtx.message} ${opt.value}`, opt.value, bloodQueryCtx.bloodGroup, opt.label, opt.labelHi)}
+            >
+              {lang === 'hi' ? opt.labelHi : opt.label}
+            </button>
+          ))}
+        </div>
+      );
+    }
+
+    if (step === 'blood_group') {
+      return (
+        <div className="chips">
+          {BLOOD_GROUP_OPTIONS.map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              className="chip"
+              onClick={() => void finishBloodHelp(`${bloodQueryCtx.message} ${opt.value}`, bloodQueryCtx.city || snap.city, opt.value, opt.label, opt.labelHi)}
+            >
+              {opt.label}
             </button>
           ))}
         </div>
@@ -2716,6 +2899,73 @@ export default function Assistant() {
                             }));
                           }}
                         />
+                      </div>
+                    );
+                  }
+
+                  if (turn.kind === 'blood_assistance' && turn.blood) {
+                    const b = turn.blood;
+                    return (
+                      <div className="bubble bubble-bot ga-msg-in" key={turn.id} style={{ maxWidth: '100%' }}>
+                        {b.urgent && (
+                          <div style={{ fontWeight: 700, color: '#c9302c', fontSize: '0.86rem', marginBottom: 6 }}>
+                            Urgent Blood Support — Coordinate directly with your hospital transfusion service
+                          </div>
+                        )}
+                        {b.reply ? (
+                          <p style={{ margin: '0 0 8px' }}>{b.reply}</p>
+                        ) : (
+                          <p style={{ margin: '0 0 8px', fontWeight: 600 }}>
+                            Blood Banks in {b.city}
+                            {b.blood_group ? ` • Group ${b.blood_group}` : ''}
+                            {b.component ? ` (${b.component.replace(/_/g, ' ')})` : ''}
+                          </p>
+                        )}
+                        {b.donor_info && (
+                          <div style={{ padding: '8px 10px', borderRadius: 10, background: 'var(--bg)', border: '1px solid var(--line)', marginBottom: 8, fontSize: '0.84rem' }}>
+                            <strong>Consented Donor Network:</strong> {b.donor_info.matching_consented_donors} matching registered donor(s) in {b.donor_info.city}.
+                            <div className="muted" style={{ fontSize: '0.78rem', marginTop: 2 }}>{b.donor_info.privacy_notice}</div>
+                          </div>
+                        )}
+                        {b.blood_banks.length > 0 && (
+                          <div style={{ display: 'grid', gap: 8, marginBottom: 10 }}>
+                            {b.blood_banks.map((bank) => (
+                              <div key={bank.id} style={{ padding: '10px 12px', borderRadius: 10, background: 'var(--bg)', border: '1px solid var(--line)' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+                                  <strong>{bank.name}</strong>
+                                  <span className="chip">{bank.verification_status.replace(/_/g, ' ')}</span>
+                                </div>
+                                <div className="muted" style={{ fontSize: '0.82rem', marginTop: 2 }}>
+                                  {bank.address} • {bank.operating_hours}
+                                  {bank.distance_km != null ? ` • ${bank.distance_km} km` : ''}
+                                </div>
+                                <div style={{ fontSize: '0.82rem', marginTop: 4 }}>{bank.units_note}</div>
+                                <div style={{ display: 'flex', gap: 8, marginTop: 6, flexWrap: 'wrap' }}>
+                                  {bank.phone && (
+                                    <a href={`tel:${bank.phone}`} className="btn btn-primary btn-small">
+                                      Call {bank.phone}
+                                    </a>
+                                  )}
+                                  <a href={bank.directions_url} target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-small">
+                                    Directions
+                                  </a>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                        {b.blood_group && (
+                          <button
+                            type="button"
+                            className="btn btn-primary btn-small"
+                            onClick={() => void createBloodRequestFromCard(b.blood_group || 'O+', b.component || 'whole_blood', b.city)}
+                          >
+                            Submit Blood Assistance Request
+                          </button>
+                        )}
+                        {b.safety_note && (
+                          <p className="disclaimer-line" style={{ marginTop: 8 }}>{b.safety_note}</p>
+                        )}
                       </div>
                     );
                   }

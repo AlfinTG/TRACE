@@ -1,4 +1,4 @@
-export type IntentType = 'health' | 'hospitals' | 'cost' | 'report' | 'scheme' | 'bill' | 'care_plan' | 'clarify';
+export type IntentType = 'health' | 'hospitals' | 'cost' | 'report' | 'scheme' | 'bill' | 'care_plan' | 'blood_assistance' | 'clarify';
 
 export type StepId =
   | 'welcome'
@@ -27,7 +27,10 @@ export type StepId =
   | 'bill_result'
   | 'care_plan_treatment'
   | 'care_plan_city'
-  | 'care_plan_result';
+  | 'care_plan_result'
+  | 'blood_group'
+  | 'blood_city'
+  | 'blood_result';
 
 export type Alternate = { specialty: string; specialty_hi: string; name: string; confidence: number };
 
@@ -129,7 +132,7 @@ export type ChatTurn = {
   role: 'assistant' | 'patient';
   text?: string;
   textHi?: string;
-  kind?: 'welcome' | 'question' | 'triage' | 'hospitals' | 'cost' | 'report' | 'schemes' | 'bill' | 'care_plan';
+  kind?: 'welcome' | 'question' | 'triage' | 'hospitals' | 'cost' | 'report' | 'schemes' | 'bill' | 'care_plan' | 'blood_assistance';
   triage?: ChatReply;
   hospitals?: { items: HospitalPreview[]; city: string; specialty: string };
   estimate?: EstimateResult;
@@ -137,6 +140,36 @@ export type ChatTurn = {
   schemes?: { items: SchemePreview[]; state: string; supportType: string };
   bill?: BillCheckPreview;
   care_plan?: { id: number; title: string; city: string; treatment: string; budget: number };
+  blood?: {
+    blood_group?: string | null;
+    component?: string;
+    city: string;
+    urgent?: boolean;
+    sub_intent?: string;
+    reply?: string;
+    safety_note?: string;
+    blood_banks: {
+      id: number;
+      name: string;
+      area: string;
+      city: string;
+      address: string;
+      phone: string;
+      operating_hours: string;
+      distance_km?: number | null;
+      directions_url: string;
+      verification_status: string;
+      source_name: string;
+      units_note: string;
+    }[];
+    donor_info?: {
+      blood_group: string;
+      city: string;
+      matching_consented_donors: number;
+      privacy_notice: string;
+    } | null;
+    requests?: { id: number; blood_group: string; component: string; city: string; status: string; hospital_name: string }[];
+  };
 };
 
 export type HealthContext = {
@@ -263,6 +296,7 @@ export const BILL_AMOUNT_OPTIONS: QuickOption[] = [
 ];
 
 export const CLARIFY_INTENT_OPTIONS: { id: IntentType; label: string; labelHi: string }[] = [
+  { id: 'blood_assistance', label: 'Find blood banks or donors', labelHi: 'ब्लड बैंक या रक्तदाता खोजें' },
   { id: 'scheme', label: 'Find a healthcare scheme', labelHi: 'सरकारी स्वास्थ्य योजना खोजें' },
   { id: 'hospitals', label: 'Find a doctor or hospital', labelHi: 'डॉक्टर या अस्पताल खोजें' },
   { id: 'cost', label: 'Estimate treatment costs', labelHi: 'इलाज का खर्च जानें' },
@@ -271,9 +305,26 @@ export const CLARIFY_INTENT_OPTIONS: { id: IntentType; label: string; labelHi: s
   { id: 'health', label: 'Check health symptoms', labelHi: 'स्वास्थ्य लक्षण जांचें' },
 ];
 
+export const BLOOD_GROUP_OPTIONS: QuickOption[] = [
+  { id: 'O+', label: 'O+', labelHi: 'O+', value: 'O+' },
+  { id: 'O-', label: 'O-', labelHi: 'O-', value: 'O-' },
+  { id: 'B+', label: 'B+', labelHi: 'B+', value: 'B+' },
+  { id: 'A+', label: 'A+', labelHi: 'A+', value: 'A+' },
+  { id: 'AB+', label: 'AB+', labelHi: 'AB+', value: 'AB+' },
+  { id: 'A-', label: 'A-', labelHi: 'A-', value: 'A-' },
+  { id: 'B-', label: 'B-', labelHi: 'B-', value: 'B-' },
+  { id: 'AB-', label: 'AB-', labelHi: 'AB-', value: 'AB-' },
+];
+
 /** Detect user intent accurately without defaulting unrelated requests to symptom assessment. */
 export function detectIntentFromText(text: string): IntentType {
   const low = text.toLowerCase();
+  if (
+    !/\b(blood report|blood test|blood sugar|blood pressure|blood count)\b/.test(low) &&
+    /\b(blood|donor|donors|platelets|platelet|prbc|plasma|raktkosh|khoon|rakht|rakt|nakaratmak|o-ve|o\+ve|b\+ve|a\+ve|ab\+ve|खून|रक्त|रक्तदाता|ब्लड)\b/.test(low)
+  ) {
+    return 'blood_assistance';
+  }
   if (/\b(care plan|create.*plan|treatment plan|make a plan|मेडिकल प्लान|केयर प्लान)\b/.test(low)) {
     return 'care_plan';
   }

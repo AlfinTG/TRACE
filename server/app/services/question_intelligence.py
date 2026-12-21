@@ -83,6 +83,16 @@ _HINGLISH_SYNONYMS: tuple[tuple[str, str], ...] = (
     ("behosh", "fainted emergency"),
     ("saans", "breathing emergency"),
     ("bulayein", "call ambulance"),
+    ("khoon", "blood donor bank"),
+    ("rakht", "blood donor bank"),
+    ("rakt", "blood donor bank"),
+    ("nakaratmak", "negative"),
+    ("sakaratmak", "positive"),
+    ("प्लेटलेट", "platelets blood"),
+    ("रक्त", "blood"),
+    ("खून", "blood"),
+    ("रक्तदाता", "blood donor"),
+    ("raktkosh", "blood bank"),
     ("ayushmaan", "ayushman"),
     ("hospitl", "hospital"),
     ("cardilogist", "cardiologist"),
@@ -124,13 +134,15 @@ def _sanitize_telemetry_query(text: str) -> str:
 
 
 def seed_question_library(db: Session) -> int:
-    """Seed the 158-question library from JSON if the table is empty."""
-    existing = db.scalar(select(func.count(QuestionLibraryEntry.id))) or 0
-    if existing > 0 or not SEED_PATH.exists():
+    """Seed missing question library entries from JSON (preserving existing entries)."""
+    if not SEED_PATH.exists():
         return 0
+    existing_ids = set(db.scalars(select(QuestionLibraryEntry.question_id)).all())
     raw = json.loads(SEED_PATH.read_text(encoding="utf-8"))
-    snapshot = []
+    added_snapshot = []
     for item in raw:
+        if item["question_id"] in existing_ids:
+            continue
         entry = QuestionLibraryEntry(
             question_id=item["question_id"],
             category=item["category"],
@@ -150,17 +162,20 @@ def seed_question_library(db: Session) -> int:
             version_number=1,
         )
         db.add(entry)
-        snapshot.append(item)
-    db.add(
-        QuestionLibraryVersion(
-            version_number=1,
-            note="Initial TRACE Healthcare Question Library seed (158 questions across 14 categories)",
-            snapshot=snapshot,
-            entry_count=len(snapshot),
+        added_snapshot.append(item)
+    if not added_snapshot:
+        return 0
+    if not existing_ids:
+        db.add(
+            QuestionLibraryVersion(
+                version_number=1,
+                note=f"Initial TRACE Healthcare Question Library seed ({len(added_snapshot)} questions)",
+                snapshot=added_snapshot,
+                entry_count=len(added_snapshot),
+            )
         )
-    )
     db.commit()
-    return len(snapshot)
+    return len(added_snapshot)
 
 
 def _ensure_index(db: Session) -> dict[str, Any]:

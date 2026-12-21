@@ -66,6 +66,29 @@ export type AgentCard =
       appointments: { id: number; doctor_name: string; hospital_name: string; preferred_date: string; status: string }[];
     }
   | {
+      type: 'blood_banks';
+      city: string;
+      blood_group?: string | null;
+      component?: string;
+      donor_count?: number;
+      blood_banks: {
+        id: number;
+        name: string;
+        address: string;
+        phone: string;
+        operating_hours: string;
+        directions_url: string;
+        verification_status: string;
+        units_note: string;
+        distance_km?: number | null;
+      }[];
+      safety_note?: string;
+    }
+  | {
+      type: 'blood_requests';
+      requests: { id: number; blood_group: string; component: string; city: string; status: string; hospital_name: string }[];
+    }
+  | {
       type: 'document_qa';
       document_id?: number | null;
       document_title?: string | null;
@@ -615,6 +638,52 @@ export const AgentChatCards: React.FC<Props> = ({
               {appts.slice(0, 2).map((a) => (
                 <div key={a.id} style={{ fontSize: '0.82rem', marginTop: '4px' }}>
                   • {a.doctor_name} at {a.hospital_name} on {a.preferred_date} ({a.status})
+                </div>
+              ))}
+            </div>
+          );
+        }
+
+        if (card.type === 'blood_banks') {
+          return (
+            <div key={idx} style={cardStyle}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px', gap: '8px', flexWrap: 'wrap' }}>
+                <strong style={{ fontSize: '0.9rem' }}>
+                  Blood Banks — {card.city}{card.blood_group ? ` (${card.blood_group})` : ''}
+                </strong>
+                {typeof card.donor_count === 'number' && card.donor_count > 0 && (
+                  <span className="muted" style={{ fontSize: '0.78rem' }}>
+                    {card.donor_count} consented donor(s) in {card.city}
+                  </span>
+                )}
+              </div>
+              <div style={{ display: 'grid', gap: '6px' }}>
+                {card.blood_banks.map((b) => (
+                  <div key={b.id} style={{ padding: '8px 10px', borderRadius: '10px', background: 'var(--bg)', border: '1px solid var(--line)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: '6px', flexWrap: 'wrap' }}>
+                      <strong style={{ fontSize: '0.85rem' }}>{b.name}</strong>
+                      <span className="muted" style={{ fontSize: '0.74rem' }}>{b.verification_status.replace(/_/g, ' ')}</span>
+                    </div>
+                    <div className="muted" style={{ fontSize: '0.78rem' }}>{b.address} • {b.phone}</div>
+                    <div style={{ display: 'flex', gap: '8px', marginTop: '4px', fontSize: '0.78rem' }}>
+                      <a href={`tel:${b.phone}`}>Call</a>
+                      <a href={b.directions_url} target="_blank" rel="noopener noreferrer">Directions</a>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              {card.safety_note && <div className="muted" style={{ fontSize: '0.75rem', marginTop: '6px' }}>{card.safety_note}</div>}
+            </div>
+          );
+        }
+
+        if (card.type === 'blood_requests') {
+          return (
+            <div key={idx} style={cardStyle}>
+              <strong style={{ fontSize: '0.9rem' }}>Your Blood Requests ({card.requests.length})</strong>
+              {card.requests.map((r) => (
+                <div key={r.id} style={{ fontSize: '0.82rem', marginTop: '4px' }}>
+                  • #{r.id} {r.blood_group} ({r.component}) in {r.city} — <strong>{r.status.replace(/_/g, ' ')}</strong>
                 </div>
               ))}
             </div>

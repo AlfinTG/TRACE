@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import AdminBloodBanks from '../components/AdminBloodBanks';
 import AdminQuestionLibrary from '../components/AdminQuestionLibrary';
 import { Brand, LangToggle } from '../components/Shell';
 import { ErrorNote, Loading } from '../components/ui';
@@ -84,7 +85,7 @@ export default function Admin() {
   const { t, pick, lang } = useI18n();
   const { user, loading: authLoading, logout } = useAuth();
   const navigate = useNavigate();
-  const [tab, setTab] = useState<'overview' | 'facilities' | 'treatments' | 'users' | 'feedback' | 'analytics' | 'audit' | 'demand' | 'models' | 'questions'>('overview');
+  const [tab, setTab] = useState<'overview' | 'facilities' | 'treatments' | 'users' | 'feedback' | 'analytics' | 'audit' | 'demand' | 'models' | 'questions' | 'blood'>('overview');
   const [stats, setStats] = useState<Stats | null>(null);
   const [facilities, setFacilities] = useState<AdminFacility[]>([]);
   const [treatments, setTreatments] = useState<{ id: string; name: string; name_hi?: string; specialty?: string }[]>([]);
@@ -304,6 +305,7 @@ export default function Admin() {
               ['demand', t('adminDemand')],
               ['models', t('adminModels')],
               ['questions', lang === 'hi' ? 'प्रश्न लाइब्रेरी' : 'Question Intelligence'],
+              ['blood', lang === 'hi' ? 'ब्लड बैंक' : 'Blood Banks'],
             ] as const
           ).map(([key, label]) => (
             <button key={key} type="button" className={`admin-tab ${tab === key ? 'admin-tab-active' : ''}`} onClick={() => setTab(key)}>
@@ -758,6 +760,8 @@ export default function Admin() {
         ) : null}
 
         {tab === 'questions' ? <AdminQuestionLibrary /> : null}
+
+        {tab === 'blood' ? <AdminBloodBanks /> : null}
       </main>
     </div>
   );

@@ -125,7 +125,9 @@ def get_phr_records(
     for d in docs:
         if d.family_member_id in revoked_ids:
             continue
-        if q_low and q_low not in (d.title or "").lower() and q_low not in (d.summary or "").lower() and q_low not in (d.hospital_name or "").lower():
+        doc_summary = (d.extraction.summary if getattr(d, "extraction", None) else "") or ""
+        provider = getattr(d, "provider_name", "") or ""
+        if q_low and q_low not in (d.title or "").lower() and q_low not in doc_summary.lower() and q_low not in provider.lower():
             continue
         doc_items.append({
             "id": d.id,
@@ -133,9 +135,10 @@ def get_phr_records(
             "original_filename": d.original_filename,
             "category": d.category,
             "document_date": d.document_date,
-            "hospital_name": d.hospital_name,
-            "doctor_name": d.doctor_name,
-            "summary": d.summary,
+            "hospital_name": provider,
+            "provider_name": provider,
+            "doctor_name": "",
+            "summary": doc_summary,
             "processing_status": d.processing_status,
             "family_member_id": d.family_member_id,
             "created_at": d.created_at.isoformat() if d.created_at else None,

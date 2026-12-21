@@ -24,6 +24,7 @@ from ..models import (
 )
 from .registry import TOOL_REGISTRY
 from .safety import check_emergency_first, compute_action_hash, detect_prompt_injection, verify_approval_for_execution
+from ..services.blood_intelligence import classify_blood_subintent, parse_blood_component, parse_blood_group, parse_blood_location
 from ..services.question_intelligence import interpret_query
 
 
@@ -195,6 +196,29 @@ def _needs_clarification(session: AgentSession, current_message: str, db: Sessio
     ctx = _extract_conversation_context(combined_user_text, current_message, user, db)
     has_city = ctx["city"] is not None
     has_treatment = ctx["treatment_slug"] is not None
+
+    # 0a. Blood Bank & Donor Assistance clarification (skip symptom flow; ask city/hospital only if missing)
+    blood_bg = parse_blood_group(combined_user_text)
+    blood_comp = parse_blood_component(combined_user_text)
+    blood_loc = parse_blood_location(combined_user_text)
+    is_lab_blood = any(k in lower for k in ("blood report", "blood reports", "blood test", "blood tests", "blood sugar", "blood pressure", "blood count"))
+    is_blood_req = (not is_lab_blood) and bool(
+        blood_bg
+        or blood_comp
+        or any(k in lower for k in ("blood bank", "blood donor", "need blood", "needs blood", "blood request", "khoon", "rakht", "rakt", "platelets", "plasma", "prbc", "raktkosh", "blood urgently", "donor"))
+        or ("blood" in lower and not any(k in lower for k in ("report", "test", "sugar", "pressure", "hemoglobin", "wbc")))
+    )
+    if is_blood_req and not is_switch:
+        sub = classify_blood_subintent(combined_user_text)
+        if sub == "blood_request_tracking":
+            return None
+        if not blood_loc["city"] and not blood_loc["pin_code"] and not blood_loc["hospital_hint"] and not has_city:
+            bg_txt = f" ({blood_bg})" if blood_bg else ""
+            return (
+                f"Which city or hospital do you need blood assistance in{bg_txt} — Indore, Bhopal, or another city?",
+                ["Indore", "Bhopal", "AIIMS Bhopal"],
+            )
+        return None
 
     # 0. Progressive Scheme Discovery
     if any(k in lower for k in ("scheme", "yojana", "ayushman", "pmjay", "pm-jay", "niramayam", "government health", "financial help", "subsid")) and not is_switch:
@@ -412,6 +436,26 @@ def _build_conversational_outcome(task: AgentTask) -> tuple[str, list[dict[str, 
                     "rows": res.get("rows") or [],
                 })
                 parts.append(f"Here is a side-by-side comparison for {res.get('treatment_name')} in {res.get('city')}.")
+            elif "blood_banks_result" in res:
+                banks = res.get("blood_banks") or []
+                cards.append({
+                    "type": "blood_banks",
+                    "city": res.get("city"),
+                    "blood_group": res.get("blood_group"),
+                    "component": res.get("component"),
+                    "donor_count": res.get("donor_count", 0),
+                    "blood_banks": banks,
+                    "safety_note": res.get("safety_note"),
+                })
+                parts.append(f"I found {len(banks)} blood centres in {res.get('city')} (please confirm live stock by phone directly).")
+            elif "blood_requests_result" in res:
+                reqs = res.get("requests") or []
+                cards.append({"type": "blood_requests", "requests": reqs})
+                if reqs:
+                    latest = reqs[0]
+                    parts.append(f"Your latest blood request (#{latest['id']} for {latest['blood_group']} in {latest['city']}) is currently: {latest['status'].replace('_', ' ')}.")
+                else:
+                    parts.append("You don't have any blood assistance requests yet.")
             elif "phr_summary" in res:
                 if res.get("blocked"):
                     parts.append(str(res.get("message") or "Access to this family member's records is paused."))
@@ -605,6 +649,55 @@ def _plan_steps(objective: str, surface: str, user: User, db: Session) -> tuple[
     # Family PHR & Appointment coordination moved above document_library_query
 
     # Patient surface intents
+    # Blood Bank & Donor Assistance coordination (prioritized before PHR/symptom flows)
+    blood_bg = parse_blood_group(objective)
+    blood_comp = parse_blood_component(objective)
+    blood_loc = parse_blood_location(objective)
+    is_lab_blood_plan = any(k in lower for k in ("blood report", "blood reports", "blood test", "blood tests", "blood sugar", "blood pressure", "blood count"))
+    if (not is_lab_blood_plan) and (
+        blood_bg
+        or blood_comp
+        or any(k in lower for k in ("blood bank", "blood donor", "need blood", "needs blood", "blood request", "khoon", "rakht", "rakt", "platelets", "plasma", "prbc", "raktkosh", "blood urgently", "donor"))
+        or ("blood" in lower and not any(k in lower for k in ("report", "test", "sugar", "pressure", "hemoglobin", "wbc")))
+    ):
+        sub = classify_blood_subintent(objective)
+        if sub == "blood_request_tracking":
+            return "blood_assistance", [
+                {
+                    "description": "Retrieve your blood assistance requests",
+                    "tool_name": "get_blood_requests",
+                    "parameters": {"limit": 5},
+                }
+            ]
+        target_city = blood_loc["city"] or city
+        steps: list[dict[str, Any]] = [
+            {
+                "description": f"Search blood centres in {target_city}",
+                "tool_name": "search_blood_banks",
+                "parameters": {
+                    "city": target_city,
+                    "pin_code": blood_loc["pin_code"],
+                    "query": blood_loc["hospital_hint"] or objective,
+                    "blood_group": blood_bg,
+                    "component": blood_comp or "whole_blood",
+                },
+            }
+        ]
+        if any(k in lower for k in ("prepare a request", "create request", "submit request", "initiate", "request for", "send donor", "contact donor")) or (sub in ("blood_request_creation", "urgent_blood_assistance") and "father" in lower):
+            steps.append({
+                "description": f"Prepare blood assistance request ({blood_bg or 'O+'} in {target_city})",
+                "tool_name": "create_blood_request",
+                "parameters": {
+                    "blood_group": blood_bg or "O+",
+                    "component": blood_comp or "whole_blood",
+                    "city": target_city,
+                    "hospital_name": blood_loc["hospital_hint"] or "",
+                    "urgency": "emergency" if blood_loc["urgent"] else "urgent",
+                    "notes": "Prepared via TRACE AI Coordinator",
+                },
+            })
+        return "blood_assistance", steps
+
     # Family PHR & Appointment coordination (e.g. "My father needs to visit a cardiologist. His previous reports are with me")
     if (
         any(k in lower for k in ("appointment", "book ", "schedule a", "reschedule", "mother's", "father's", "my father", "my mother", "my medical documents", "my records", "phr"))

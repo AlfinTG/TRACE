@@ -14,6 +14,9 @@ import ai
 from ..models import (
     Appointment,
     AppointmentReminder,
+    BloodBank,
+    BloodDonorProfile,
+    BloodRequest,
     CarePlan,
     Facility,
     FamilyMember,
@@ -27,6 +30,7 @@ from ..models import (
     TreatmentJourney,
     User,
 )
+from ..services.blood_intelligence import parse_blood_group, search_blood_banks_service
 from ..services.document_intelligence import ask_document_question, compare_documents
 from ..services.scheme_engine import evaluate_scheme
 
@@ -540,6 +544,113 @@ def _run_cancel_appointment(params: dict[str, Any], db: Session, user: User) -> 
     return {"appointment_id": appt.id, "title": f"Cancelled appointment #{appt.id}", "link": "/appointments"}
 
 
+class SearchBloodBanksInput(BaseModel):
+    city: str = "Indore"
+    pin_code: str | None = None
+    query: str | None = None
+    blood_group: str | None = None
+    component: str = "whole_blood"
+
+
+class GetBloodRequestsInput(BaseModel):
+    limit: int = 5
+
+
+class CreateBloodRequestInput(BaseModel):
+    blood_group: str = "O+"
+    component: str = "whole_blood"
+    city: str = "Indore"
+    hospital_name: str = ""
+    urgency: str = "urgent"
+    notes: str = ""
+
+
+def _run_search_blood_banks(params: dict[str, Any], db: Session, user: User) -> dict[str, Any]:
+    data = SearchBloodBanksInput(**params)
+    bg = parse_blood_group(data.blood_group) if data.blood_group else None
+    res = search_blood_banks_service(
+        db=db,
+        city=data.city,
+        pin_code=data.pin_code,
+        query=data.query,
+        blood_group=bg,
+        component=data.component,
+        limit=5,
+    )
+    donor_count = 0
+    if bg:
+        donor_count = (
+            db.query(BloodDonorProfile)
+            .filter(
+                BloodDonorProfile.blood_group == bg,
+                BloodDonorProfile.city == data.city,
+                BloodDonorProfile.available == True,  # noqa: E712
+                BloodDonorProfile.consent_granted == True,  # noqa: E712
+                BloodDonorProfile.user_id != user.id,
+            )
+            .count()
+        )
+    return {
+        "blood_banks_result": True,
+        "city": data.city,
+        "blood_group": bg,
+        "component": data.component,
+        "donor_count": donor_count,
+        **res,
+    }
+
+
+def _run_get_blood_requests(params: dict[str, Any], db: Session, user: User) -> dict[str, Any]:
+    data = GetBloodRequestsInput(**params)
+    rows = (
+        db.query(BloodRequest)
+        .filter(BloodRequest.user_id == user.id)
+        .order_by(BloodRequest.created_at.desc())
+        .limit(data.limit)
+        .all()
+    )
+    return {
+        "blood_requests_result": True,
+        "requests": [
+            {
+                "id": r.id,
+                "blood_group": r.blood_group,
+                "component": r.component,
+                "city": r.city,
+                "hospital_name": r.hospital_name,
+                "status": r.status,
+                "urgency": r.urgency,
+            }
+            for r in rows
+        ],
+    }
+
+
+def _run_create_blood_request(params: dict[str, Any], db: Session, user: User) -> dict[str, Any]:
+    data = CreateBloodRequestInput(**params)
+    bg = parse_blood_group(data.blood_group) or data.blood_group.upper()
+    banks = db.query(BloodBank).filter(BloodBank.city == data.city).limit(3).all()
+    req = BloodRequest(
+        user_id=user.id,
+        blood_group=bg,
+        component=data.component,
+        city=data.city,
+        hospital_name=data.hospital_name,
+        urgency=data.urgency,
+        notes=data.notes,
+        status="submitted",
+        contacted_banks=[{"id": b.id, "name": b.name, "phone": b.phone} for b in banks],
+    )
+    db.add(req)
+    db.commit()
+    db.refresh(req)
+    return {
+        "blood_request_id": req.id,
+        "title": f"Blood request #{req.id} ({req.blood_group} {req.component} in {req.city})",
+        "link": "/assistant",
+    }
+
+
 TOOL_REGISTRY: dict[str, ToolSpec] = {
     "search_hospitals": ToolSpec(
         name="search_hospitals",
@@ -700,5 +811,35 @@ TOOL_REGISTRY: dict[str, ToolSpec] = {
         has_external_side_effects=False,
         schema=CancelAppointmentInput,
         handler=_run_cancel_appointment,
+    ),
+    "search_blood_banks": ToolSpec(
+        name="search_blood_banks",
+        description="Search licensed blood banks, verification status, contact details, and anonymized consented donor counts",
+        allowed_roles={"patient", "staff", "admin"},
+        mode="read",
+        requires_approval=False,
+        has_external_side_effects=False,
+        schema=SearchBloodBanksInput,
+        handler=_run_search_blood_banks,
+    ),
+    "get_blood_requests": ToolSpec(
+        name="get_blood_requests",
+        description="Retrieve the authenticated user's blood assistance requests and statuses",
+        allowed_roles={"patient", "admin"},
+        mode="read",
+        requires_approval=False,
+        has_external_side_effects=False,
+        schema=GetBloodRequestsInput,
+        handler=_run_get_blood_requests,
+    ),
+    "create_blood_request": ToolSpec(
+        name="create_blood_request",
+        description="Prepare and submit a blood assistance request (requires explicit user approval before sharing details)",
+        allowed_roles={"patient", "admin"},
+        mode="write",
+        requires_approval=True,
+        has_external_side_effects=True,
+        schema=CreateBloodRequestInput,
+        handler=_run_create_blood_request,
     ),
 }

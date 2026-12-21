@@ -370,6 +370,7 @@ def seed_provider_workspace(db: Session) -> int:
 
 def seed_database(db: Session) -> dict:
     from .services.question_intelligence import seed_question_library
+    from .services.blood_intelligence import seed_blood_banks
 
     users = seed_users(db)
     facilities = seed_facilities(db)
@@ -378,6 +379,7 @@ def seed_database(db: Session) -> dict:
     schemes = seed_schemes(db)
     enquiries = seed_provider_workspace(db)
     questions = seed_question_library(db)
+    blood_banks = seed_blood_banks(db)
     return {
         "users_created": users,
         "facilities_created": facilities,
@@ -386,6 +388,7 @@ def seed_database(db: Session) -> dict:
         "schemes_created": schemes,
         "enquiries_created": enquiries,
         "questions_created": questions,
+        "blood_banks_created": blood_banks,
     }
 
 

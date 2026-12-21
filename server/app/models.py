@@ -728,3 +728,107 @@ class AppointmentReminder(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
     appointment: Mapped[Appointment] = relationship(back_populates="reminders")
+
+
+class BloodBank(Base):
+    __tablename__ = "blood_banks"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    name: Mapped[str] = mapped_column(String(200), index=True)
+    city: Mapped[str] = mapped_column(String(60), index=True)
+    area: Mapped[str] = mapped_column(String(120), default="")
+    pin_code: Mapped[str] = mapped_column(String(12), default="", index=True)
+    address: Mapped[str] = mapped_column(String(320), default="")
+    phone: Mapped[str] = mapped_column(String(60), default="")
+    operating_hours: Mapped[str] = mapped_column(String(120), default="24x7 (verify by phone)")
+    lat: Mapped[float] = mapped_column(Float, default=22.7196)
+    lon: Mapped[float] = mapped_column(Float, default=75.8577)
+    facility_id: Mapped[int | None] = mapped_column(ForeignKey("facilities.id", ondelete="SET NULL"), nullable=True)
+    bank_type: Mapped[str] = mapped_column(String(30), default="hospital_based")
+    supported_components: Mapped[list] = mapped_column(JSON, default=lambda: ["whole_blood", "prbc", "platelets", "plasma"])
+    license_number: Mapped[str] = mapped_column(String(80), default="")
+    source_name: Mapped[str] = mapped_column(String(120), default="TRACE Verified Directory")
+    verification_status: Mapped[str] = mapped_column(String(40), default="requires_confirmation", index=True)
+    last_verified_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
+
+    availability: Mapped[list["BloodAvailabilityRecord"]] = relationship(back_populates="blood_bank", cascade="all, delete-orphan")
+
+
+class BloodAvailabilityRecord(Base):
+    __tablename__ = "blood_availability_records"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    blood_bank_id: Mapped[int] = mapped_column(ForeignKey("blood_banks.id", ondelete="CASCADE"), index=True)
+    blood_group: Mapped[str] = mapped_column(String(10), index=True)
+    component: Mapped[str] = mapped_column(String(30), default="whole_blood", index=True)
+    verification_status: Mapped[str] = mapped_column(String(40), default="requires_confirmation", index=True)
+    source_name: Mapped[str] = mapped_column(String(120), default="Direct phone confirmation required")
+    units_note: Mapped[str] = mapped_column(String(120), default="Call blood centre to confirm live stock")
+    last_verified_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
+
+    blood_bank: Mapped[BloodBank] = relationship(back_populates="availability")
+
+
+class BloodDonorProfile(Base):
+    __tablename__ = "blood_donor_profiles"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), unique=True, index=True)
+    blood_group: Mapped[str] = mapped_column(String(10), index=True)
+    city: Mapped[str] = mapped_column(String(60), default="Indore", index=True)
+    preferred_areas: Mapped[list] = mapped_column(JSON, default=list)
+    phone_masked: Mapped[str] = mapped_column(String(30), default="")
+    phone_hash: Mapped[str] = mapped_column(String(128), default="")
+    phone_verified: Mapped[bool] = mapped_column(Boolean, default=False)
+    available: Mapped[bool] = mapped_column(Boolean, default=True, index=True)
+    consent_granted: Mapped[bool] = mapped_column(Boolean, default=True, index=True)
+    consent_revoked_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    eligibility_ack: Mapped[bool] = mapped_column(Boolean, default=False)
+    last_donated_date: Mapped[str] = mapped_column(String(30), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
+
+
+class BloodRequest(Base):
+    __tablename__ = "blood_requests"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    family_member_id: Mapped[int | None] = mapped_column(ForeignKey("family_members.id", ondelete="SET NULL"), nullable=True, index=True)
+    blood_group: Mapped[str] = mapped_column(String(10), index=True)
+    component: Mapped[str] = mapped_column(String(30), default="whole_blood")
+    city: Mapped[str] = mapped_column(String(60), default="Indore", index=True)
+    hospital_name: Mapped[str] = mapped_column(String(180), default="")
+    required_date: Mapped[str] = mapped_column(String(30), default="")
+    urgency: Mapped[str] = mapped_column(String(20), default="urgent", index=True)
+    notes: Mapped[str] = mapped_column(Text, default="")
+    status: Mapped[str] = mapped_column(String(40), default="submitted", index=True)
+    contacted_banks: Mapped[list] = mapped_column(JSON, default=list)
+    idempotency_key: Mapped[str | None] = mapped_column(String(80), nullable=True, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
+
+    responses: Mapped[list["BloodRequestResponse"]] = relationship(back_populates="request", cascade="all, delete-orphan")
+
+
+class BloodRequestResponse(Base):
+    __tablename__ = "blood_request_responses"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    request_id: Mapped[int] = mapped_column(ForeignKey("blood_requests.id", ondelete="CASCADE"), index=True)
+    donor_user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    response_status: Mapped[str] = mapped_column(String(30), default="interested")
+    note: Mapped[str] = mapped_column(String(300), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+    request: Mapped[BloodRequest] = relationship(back_populates="responses")
+
+
+class BloodAbuseReport(Base):
+    __tablename__ = "blood_abuse_reports"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    reporter_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    target_type: Mapped[str] = mapped_column(String(30), default="request")
+    target_id: Mapped[int] = mapped_column(Integer, default=0)
+    reason: Mapped[str] = mapped_column(String(300), default="")
+    status: Mapped[str] = mapped_column(String(30), default="open", index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)

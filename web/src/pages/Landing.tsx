@@ -62,7 +62,7 @@ export default function Landing() {
   const [stats, setStats] = useState<StatsPreview | null>(null);
   const [hospitals, setHospitals] = useState<FacilityItem[]>([]);
   const [selectedHospIdx, setSelectedHospIdx] = useState(0);
-  const [dashTab, setDashTab] = useState<'overview' | 'assistant' | 'estimator' | 'hospitals' | 'compare' | 'plans'>('overview');
+  const [dashTab, setDashTab] = useState<'overview' | 'assistant' | 'estimator' | 'hospitals' | 'compare' | 'plans' | 'schemes'>('overview');
 
   // Interactive Cost Estimator preview state (real /api/estimate)
   const [estTreatment, setEstTreatment] = useState('cataract_surgery');
@@ -404,6 +404,7 @@ export default function Landing() {
                         { id: 'hospitals', label: 'Hospitals' },
                         { id: 'compare', label: 'Compare' },
                         { id: 'plans', label: 'Care Plans' },
+                        { id: 'schemes', label: 'Scheme Matching' },
                       ] as const
                     ).map((tab) => (
                       <button
@@ -520,6 +521,19 @@ export default function Landing() {
                         </p>
                         <Link to={appLink('/plans')} className="lp-btn-pine">
                           Open Care Plans
+                        </Link>
+                      </>
+                    )}
+
+                    {dashTab === 'schemes' && (
+                      <>
+                        <p className="lp-dash-kicker">Central &amp; Madhya Pradesh Schemes</p>
+                        <h2 className="lp-serif lp-dash-heading">Check government healthcare schemes.</h2>
+                        <p style={{ margin: '0 0 16px', fontSize: '0.9rem', color: 'var(--lp-muted)', lineHeight: 1.55 }}>
+                          Explore Ayushman Bharat PM-JAY and Madhya Pradesh healthcare schemes, check deterministic eligibility criteria, required documents, and official verification portals.
+                        </p>
+                        <Link to={appLink('/schemes')} className="lp-btn-pine">
+                          Open SchemeMatch
                         </Link>
                       </>
                     )}

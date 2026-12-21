@@ -3506,5 +3506,370 @@
     "expected_outcome": "Clear routing to the right TRACE workflow in English or Hindi.",
     "capability": "guided_navigation",
     "safety_note": "TRACE provides healthcare navigation and cost transparency, not clinical diagnosis."
+  },
+  {
+    "question_id": "Q159",
+    "category": "Blood bank & donor assistance",
+    "intent": "blood_assistance",
+    "sub_intent": "blood_bank_discovery",
+    "question_text": "Indore mein O negative blood kahan milega?",
+    "language": "hinglish",
+    "variations": [],
+    "entities": [
+      "O-",
+      "Indore"
+    ],
+    "required_info": [
+      "blood_group",
+      "city"
+    ],
+    "optional_info": [
+      "component",
+      "hospital_name",
+      "urgency"
+    ],
+    "follow_up_strategy": "Identify blood group, component, and city/hospital; ask only missing city or blood group once, then search real blood bank listings with verification status.",
+    "expected_outcome": "Matching licensed blood centres with phone, address, directions, verification status, plus privacy-safe donor assistance or request tracking.",
+    "capability": "blood_assistance",
+    "safety_note": "TRACE cannot guarantee live blood availability or determine transfusion compatibility; confirm stock with the licensed blood centre."
+  },
+  {
+    "question_id": "Q160",
+    "category": "Blood bank & donor assistance",
+    "intent": "blood_assistance",
+    "sub_intent": "urgent_blood_assistance",
+    "question_text": "My father needs B positive blood urgently.",
+    "language": "en",
+    "variations": [],
+    "entities": [
+      "B+",
+      "urgent"
+    ],
+    "required_info": [
+      "blood_group",
+      "city"
+    ],
+    "optional_info": [
+      "component",
+      "hospital_name",
+      "urgency"
+    ],
+    "follow_up_strategy": "Identify blood group, component, and city/hospital; ask only missing city or blood group once, then search real blood bank listings with verification status.",
+    "expected_outcome": "Matching licensed blood centres with phone, address, directions, verification status, plus privacy-safe donor assistance or request tracking.",
+    "capability": "blood_assistance",
+    "safety_note": "TRACE cannot guarantee live blood availability or determine transfusion compatibility; confirm stock with the licensed blood centre."
+  },
+  {
+    "question_id": "Q161",
+    "category": "Blood bank & donor assistance",
+    "intent": "blood_assistance",
+    "sub_intent": "donor_discovery",
+    "question_text": "Can you find an O positive blood donor in Bhopal?",
+    "language": "en",
+    "variations": [],
+    "entities": [
+      "O+",
+      "Bhopal"
+    ],
+    "required_info": [
+      "blood_group",
+      "city"
+    ],
+    "optional_info": [
+      "component",
+      "hospital_name",
+      "urgency"
+    ],
+    "follow_up_strategy": "Identify blood group, component, and city/hospital; ask only missing city or blood group once, then search real blood bank listings with verification status.",
+    "expected_outcome": "Matching licensed blood centres with phone, address, directions, verification status, plus privacy-safe donor assistance or request tracking.",
+    "capability": "blood_assistance",
+    "safety_note": "TRACE cannot guarantee live blood availability or determine transfusion compatibility; confirm stock with the licensed blood centre."
+  },
+  {
+    "question_id": "Q162",
+    "category": "Blood bank & donor assistance",
+    "intent": "blood_assistance",
+    "sub_intent": "blood_bank_location",
+    "question_text": "Find a blood bank near AIIMS Bhopal.",
+    "language": "en",
+    "variations": [],
+    "entities": [
+      "AIIMS Bhopal",
+      "Bhopal"
+    ],
+    "required_info": [
+      "blood_group",
+      "city"
+    ],
+    "optional_info": [
+      "component",
+      "hospital_name",
+      "urgency"
+    ],
+    "follow_up_strategy": "Identify blood group, component, and city/hospital; ask only missing city or blood group once, then search real blood bank listings with verification status.",
+    "expected_outcome": "Matching licensed blood centres with phone, address, directions, verification status, plus privacy-safe donor assistance or request tracking.",
+    "capability": "blood_assistance",
+    "safety_note": "TRACE cannot guarantee live blood availability or determine transfusion compatibility; confirm stock with the licensed blood centre."
+  },
+  {
+    "question_id": "Q163",
+    "category": "Blood bank & donor assistance",
+    "intent": "blood_assistance",
+    "sub_intent": "blood_request_tracking",
+    "question_text": "What happened to my blood request?",
+    "language": "en",
+    "variations": [],
+    "entities": [
+      "request_tracking"
+    ],
+    "required_info": [
+      "blood_group",
+      "city"
+    ],
+    "optional_info": [
+      "component",
+      "hospital_name",
+      "urgency"
+    ],
+    "follow_up_strategy": "Identify blood group, component, and city/hospital; ask only missing city or blood group once, then search real blood bank listings with verification status.",
+    "expected_outcome": "Matching licensed blood centres with phone, address, directions, verification status, plus privacy-safe donor assistance or request tracking.",
+    "capability": "blood_assistance",
+    "safety_note": "TRACE cannot guarantee live blood availability or determine transfusion compatibility; confirm stock with the licensed blood centre."
+  },
+  {
+    "question_id": "Q164",
+    "category": "Blood bank & donor assistance",
+    "intent": "blood_assistance",
+    "sub_intent": "blood_component_search",
+    "question_text": "Where can I get platelets for dengue in Indore?",
+    "language": "en",
+    "variations": [],
+    "entities": [
+      "platelets",
+      "Indore"
+    ],
+    "required_info": [
+      "blood_group",
+      "city"
+    ],
+    "optional_info": [
+      "component",
+      "hospital_name",
+      "urgency"
+    ],
+    "follow_up_strategy": "Identify blood group, component, and city/hospital; ask only missing city or blood group once, then search real blood bank listings with verification status.",
+    "expected_outcome": "Matching licensed blood centres with phone, address, directions, verification status, plus privacy-safe donor assistance or request tracking.",
+    "capability": "blood_assistance",
+    "safety_note": "TRACE cannot guarantee live blood availability or determine transfusion compatibility; confirm stock with the licensed blood centre."
+  },
+  {
+    "question_id": "Q165",
+    "category": "Blood bank & donor assistance",
+    "intent": "blood_assistance",
+    "sub_intent": "blood_group_search",
+    "question_text": "O nakaratmak blood chahiye Bhopal mein.",
+    "language": "hinglish",
+    "variations": [],
+    "entities": [
+      "O-",
+      "Bhopal"
+    ],
+    "required_info": [
+      "blood_group",
+      "city"
+    ],
+    "optional_info": [
+      "component",
+      "hospital_name",
+      "urgency"
+    ],
+    "follow_up_strategy": "Identify blood group, component, and city/hospital; ask only missing city or blood group once, then search real blood bank listings with verification status.",
+    "expected_outcome": "Matching licensed blood centres with phone, address, directions, verification status, plus privacy-safe donor assistance or request tracking.",
+    "capability": "blood_assistance",
+    "safety_note": "TRACE cannot guarantee live blood availability or determine transfusion compatibility; confirm stock with the licensed blood centre."
+  },
+  {
+    "question_id": "Q166",
+    "category": "Blood bank & donor assistance",
+    "intent": "blood_assistance",
+    "sub_intent": "donor_registration",
+    "question_text": "How can I register as a voluntary blood donor?",
+    "language": "en",
+    "variations": [],
+    "entities": [
+      "donor_registration"
+    ],
+    "required_info": [
+      "blood_group",
+      "city"
+    ],
+    "optional_info": [
+      "component",
+      "hospital_name",
+      "urgency"
+    ],
+    "follow_up_strategy": "Identify blood group, component, and city/hospital; ask only missing city or blood group once, then search real blood bank listings with verification status.",
+    "expected_outcome": "Matching licensed blood centres with phone, address, directions, verification status, plus privacy-safe donor assistance or request tracking.",
+    "capability": "blood_assistance",
+    "safety_note": "TRACE cannot guarantee live blood availability or determine transfusion compatibility; confirm stock with the licensed blood centre."
+  },
+  {
+    "question_id": "Q167",
+    "category": "Blood bank & donor assistance",
+    "intent": "blood_assistance",
+    "sub_intent": "blood_availability",
+    "question_text": "Is AB negative PRBC available at Choithram Hospital Blood Bank?",
+    "language": "en",
+    "variations": [],
+    "entities": [
+      "AB-",
+      "prbc",
+      "Indore"
+    ],
+    "required_info": [
+      "blood_group",
+      "city"
+    ],
+    "optional_info": [
+      "component",
+      "hospital_name",
+      "urgency"
+    ],
+    "follow_up_strategy": "Identify blood group, component, and city/hospital; ask only missing city or blood group once, then search real blood bank listings with verification status.",
+    "expected_outcome": "Matching licensed blood centres with phone, address, directions, verification status, plus privacy-safe donor assistance or request tracking.",
+    "capability": "blood_assistance",
+    "safety_note": "TRACE cannot guarantee live blood availability or determine transfusion compatibility; confirm stock with the licensed blood centre."
+  },
+  {
+    "question_id": "Q168",
+    "category": "Blood bank & donor assistance",
+    "intent": "blood_assistance",
+    "sub_intent": "blood_bank_contact",
+    "question_text": "Give me phone number and directions of MY Hospital Blood Bank Indore.",
+    "language": "en",
+    "variations": [],
+    "entities": [
+      "MY Hospital",
+      "Indore"
+    ],
+    "required_info": [
+      "blood_group",
+      "city"
+    ],
+    "optional_info": [
+      "component",
+      "hospital_name",
+      "urgency"
+    ],
+    "follow_up_strategy": "Identify blood group, component, and city/hospital; ask only missing city or blood group once, then search real blood bank listings with verification status.",
+    "expected_outcome": "Matching licensed blood centres with phone, address, directions, verification status, plus privacy-safe donor assistance or request tracking.",
+    "capability": "blood_assistance",
+    "safety_note": "TRACE cannot guarantee live blood availability or determine transfusion compatibility; confirm stock with the licensed blood centre."
+  },
+  {
+    "question_id": "Q169",
+    "category": "Blood bank & donor assistance",
+    "intent": "blood_assistance",
+    "sub_intent": "blood_request_creation",
+    "question_text": "Create a blood request for O positive plasma in Indore.",
+    "language": "en",
+    "variations": [],
+    "entities": [
+      "O+",
+      "plasma",
+      "Indore"
+    ],
+    "required_info": [
+      "blood_group",
+      "city"
+    ],
+    "optional_info": [
+      "component",
+      "hospital_name",
+      "urgency"
+    ],
+    "follow_up_strategy": "Identify blood group, component, and city/hospital; ask only missing city or blood group once, then search real blood bank listings with verification status.",
+    "expected_outcome": "Matching licensed blood centres with phone, address, directions, verification status, plus privacy-safe donor assistance or request tracking.",
+    "capability": "blood_assistance",
+    "safety_note": "TRACE cannot guarantee live blood availability or determine transfusion compatibility; confirm stock with the licensed blood centre."
+  },
+  {
+    "question_id": "Q170",
+    "category": "Blood bank & donor assistance",
+    "intent": "blood_assistance",
+    "sub_intent": "blood_bank_discovery",
+    "question_text": "इंदौर में ब्लड बैंक कहाँ है?",
+    "language": "hi",
+    "variations": [],
+    "entities": [
+      "Indore"
+    ],
+    "required_info": [
+      "blood_group",
+      "city"
+    ],
+    "optional_info": [
+      "component",
+      "hospital_name",
+      "urgency"
+    ],
+    "follow_up_strategy": "Identify blood group, component, and city/hospital; ask only missing city or blood group once, then search real blood bank listings with verification status.",
+    "expected_outcome": "Matching licensed blood centres with phone, address, directions, verification status, plus privacy-safe donor assistance or request tracking.",
+    "capability": "blood_assistance",
+    "safety_note": "TRACE cannot guarantee live blood availability or determine transfusion compatibility; confirm stock with the licensed blood centre."
+  },
+  {
+    "question_id": "Q171",
+    "category": "Blood bank & donor assistance",
+    "intent": "blood_assistance",
+    "sub_intent": "blood_availability",
+    "question_text": "A-ve ya O-ve blood bank Bhopal mein batao.",
+    "language": "hinglish",
+    "variations": [],
+    "entities": [
+      "A-",
+      "O-",
+      "Bhopal"
+    ],
+    "required_info": [
+      "blood_group",
+      "city"
+    ],
+    "optional_info": [
+      "component",
+      "hospital_name",
+      "urgency"
+    ],
+    "follow_up_strategy": "Identify blood group, component, and city/hospital; ask only missing city or blood group once, then search real blood bank listings with verification status.",
+    "expected_outcome": "Matching licensed blood centres with phone, address, directions, verification status, plus privacy-safe donor assistance or request tracking.",
+    "capability": "blood_assistance",
+    "safety_note": "TRACE cannot guarantee live blood availability or determine transfusion compatibility; confirm stock with the licensed blood centre."
+  },
+  {
+    "question_id": "Q172",
+    "category": "Blood bank & donor assistance",
+    "intent": "blood_assistance",
+    "sub_intent": "blood_component_search",
+    "question_text": "Need packed red blood cells near Vijay Nagar 452010.",
+    "language": "en",
+    "variations": [],
+    "entities": [
+      "prbc",
+      "452010",
+      "Indore"
+    ],
+    "required_info": [
+      "blood_group",
+      "city"
+    ],
+    "optional_info": [
+      "component",
+      "hospital_name",
+      "urgency"
+    ],
+    "follow_up_strategy": "Identify blood group, component, and city/hospital; ask only missing city or blood group once, then search real blood bank listings with verification status.",
+    "expected_outcome": "Matching licensed blood centres with phone, address, directions, verification status, plus privacy-safe donor assistance or request tracking.",
+    "capability": "blood_assistance",
+    "safety_note": "TRACE cannot guarantee live blood availability or determine transfusion compatibility; confirm stock with the licensed blood centre."
   }
 ]

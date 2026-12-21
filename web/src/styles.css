@@ -1376,6 +1376,20 @@ button {
 /* ---------- Auth ---------- */
 .auth-page {
   min-height: 100vh;
+  position: relative;
+  isolation: isolate;
+  overflow-x: hidden;
+}
+
+.auth-page::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: url('/images/hospital-bg.jpg') center / cover no-repeat;
+  opacity: 0.13;
+  filter: saturate(0.7);
+  pointer-events: none;
+  z-index: -1;
 }
 
 .auth-main {

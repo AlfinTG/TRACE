@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from collections import Counter
+from datetime import datetime, timezone
 from pathlib import Path
 import re
 
@@ -17,6 +18,10 @@ from ..models import (
     AdminAuditLog,
     AssistantFeedback,
     BillCheckLog,
+    BloodAbuseReport,
+    BloodBank,
+    BloodDonorProfile,
+    BloodRequest,
     CarePlan,
     EstimateLog,
     Facility,
@@ -651,3 +656,111 @@ def admin_question_telemetry(db: Session = Depends(get_db), admin: User = Depend
             for r in unrecognized
         ],
     }
+
+
+# ---------------------------------------------------------------------------
+# Admin Blood Bank & Donor Oversight
+# ---------------------------------------------------------------------------
+
+class AdminBloodBankPatch(BaseModel):
+    phone: str | None = None
+    operating_hours: str | None = None
+    verification_status: str | None = None
+    source_name: str | None = None
+    is_active: bool | None = None
+
+
+class AdminBloodReqPatch(BaseModel):
+    status: str
+
+
+class AdminAbusePatch(BaseModel):
+    status: str
+
+
+@router.get("/blood/overview")
+def admin_blood_overview(db: Session = Depends(get_db), admin: User = Depends(require_admin)):
+    banks = db.scalars(select(BloodBank).order_by(BloodBank.id.asc())).all()
+    requests = db.scalars(select(BloodRequest).order_by(BloodRequest.created_at.desc()).limit(30)).all()
+    donors = db.scalars(select(BloodDonorProfile)).all()
+    abuses = db.scalars(select(BloodAbuseReport).order_by(BloodAbuseReport.created_at.desc()).limit(30)).all()
+    return {
+        "blood_banks": [
+            {
+                "id": b.id,
+                "name": b.name,
+                "city": b.city,
+                "area": b.area,
+                "pin_code": b.pin_code,
+                "phone": b.phone,
+                "operating_hours": b.operating_hours,
+                "verification_status": b.verification_status,
+                "source_name": b.source_name,
+                "is_active": b.is_active,
+                "last_verified_at": b.last_verified_at.isoformat() if b.last_verified_at else None,
+            }
+            for b in banks
+        ],
+        "blood_requests": [
+            {
+                "id": r.id,
+                "blood_group": r.blood_group,
+                "component": r.component,
+                "city": r.city,
+                "urgency": r.urgency,
+                "status": r.status,
+                "created_at": r.created_at.isoformat() if r.created_at else None,
+            }
+            for r in requests
+        ],
+        "donor_stats": {
+            "total_donors": len(donors),
+            "consented_donors": sum(1 for d in donors if d.consent_granted),
+            "phone_verified": sum(1 for d in donors if d.phone_verified),
+        },
+        "abuse_reports": [
+            {
+                "id": a.id,
+                "target_type": a.target_type,
+                "target_id": a.target_id,
+                "reason": a.reason,
+                "status": a.status,
+                "created_at": a.created_at.isoformat() if a.created_at else None,
+            }
+            for a in abuses
+        ],
+    }
+
+
+@router.patch("/blood/banks/{bank_id}")
+def admin_update_blood_bank(bank_id: int, payload: AdminBloodBankPatch, db: Session = Depends(get_db), admin: User = Depends(require_admin)):
+    bank = db.get(BloodBank, bank_id)
+    if not bank:
+        raise HTTPException(status_code=404, detail="Blood bank not found")
+    for k, v in payload.model_dump(exclude_none=True).items():
+        setattr(bank, k, v.strip() if isinstance(v, str) else v)
+    bank.last_verified_at = datetime.now(timezone.utc).replace(tzinfo=None)
+    db.add(AdminAuditLog(admin_user_id=admin.id, admin_email=admin.email, modified_table="blood_banks", record_id=str(bank_id), operation="UPDATE", new_value=str(payload.verification_status or "")))
+    db.commit()
+    db.refresh(bank)
+    return {"id": bank.id, "verification_status": bank.verification_status, "phone": bank.phone}
+
+
+@router.patch("/blood/requests/{req_id}")
+def admin_update_blood_request(req_id: int, payload: AdminBloodReqPatch, db: Session = Depends(get_db), admin: User = Depends(require_admin)):
+    req = db.get(BloodRequest, req_id)
+    if not req:
+        raise HTTPException(status_code=404, detail="Blood request not found")
+    req.status = payload.status
+    db.commit()
+    return {"id": req.id, "status": req.status}
+
+
+@router.patch("/blood/abuse/{rep_id}")
+def admin_update_abuse_report(rep_id: int, payload: AdminAbusePatch, db: Session = Depends(get_db), admin: User = Depends(require_admin)):
+    rep = db.get(BloodAbuseReport, rep_id)
+    if not rep:
+        raise HTTPException(status_code=404, detail="Abuse report not found")
+    rep.status = payload.status
+    db.commit()
+    return {"id": rep.id, "status": rep.status}
