@@ -16,6 +16,7 @@ import ModelCard from './pages/ModelCard';
 import PlanDetail from './pages/PlanDetail';
 import Plans from './pages/Plans';
 import Profile from './pages/Profile';
+import ProviderAgent from './pages/ProviderAgent';
 import Reports from './pages/Reports';
 import SchemeDetail from './pages/SchemeDetail';
 import SchemeMatch from './pages/SchemeMatch';
@@ -54,6 +55,7 @@ export default function App() {
       <Route path="/schemes/:slug" element={<Shell><SchemeDetail /></Shell>} />
       <Route path="/reports" element={<Shell><Reports /></Shell>} />
       <Route path="/profile" element={<Shell><Profile /></Shell>} />
+      <Route path="/provider" element={<Shell><ProviderAgent /></Shell>} />
       <Route path="/sources" element={<Shell><Sources /></Shell>} />
       <Route path="/model-card" element={<Shell><ModelCard /></Shell>} />
       <Route path="*" element={<Navigate to="/" replace />} />

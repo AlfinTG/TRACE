@@ -257,6 +257,11 @@ export function AppHeader() {
                   {t('admin')}
                 </Link>
               ) : null}
+              {user.role === 'staff' || user.role === 'admin' ? (
+                <Link to="/provider" className="navlink">
+                  Provider
+                </Link>
+              ) : null}
               <span className="user-chip" title={user.email}>
                 {user.name}
               </span>
@@ -517,6 +522,11 @@ export function AppShell({ children }: { children: ReactNode }) {
                   {t(link.key)}
                 </Link>
               ))}
+              {user?.role === 'staff' || user?.role === 'admin' ? (
+                <Link to="/provider" className="more-link">
+                  Provider Agent
+                </Link>
+              ) : null}
               {user?.role === 'admin' ? (
                 <Link to="/admin" className="more-link">
                   {t('admin')}

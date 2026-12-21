@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
+import { AgentChatCards, type AgentChatMessage } from '../components/AgentConversationCards';
 import {
   CostResultCard,
   HealthcareBot,
@@ -11,6 +13,7 @@ import {
 import { ErrorNote } from '../components/ui';
 import { useI18n } from '../i18n';
 import { api, ApiError, queryString } from '../lib/api';
+import { useAuth } from '../state';
 import {
   AGE_OPTIONS,
   CITY_OPTIONS,
@@ -61,6 +64,17 @@ function loadSavedSnapshot(): AssistantSnapshot {
 
 export default function Assistant() {
   const { t, lang, pick } = useI18n();
+  const { user } = useAuth();
+  const [agentMode, setAgentMode] = useState(false);
+  const [agentMessages, setAgentMessages] = useState<AgentChatMessage[]>([]);
+  const [agentActivity, setAgentActivity] = useState<{ id: number; task_id: number | null; event_type: string; created_at: string | null }[]>([]);
+  const [showActivity, setShowActivity] = useState(false);
+  const [agentSessionId, setAgentSessionId] = useState<number | null>(null);
+  const [agentInput, setAgentInput] = useState('');
+  const [agentBusy, setAgentBusy] = useState(false);
+  const [agentError, setAgentError] = useState<string | null>(null);
+  const agentLogRef = useRef<HTMLDivElement | null>(null);
+
   const [snap, setSnap] = useState<AssistantSnapshot>(loadSavedSnapshot);
   const [undoStack, setUndoStack] = useState<AssistantSnapshot[]>([]);
   const [closingChat, setClosingChat] = useState(false);
@@ -719,10 +733,12 @@ export default function Assistant() {
     rec.interimResults = true;
     rec.continuous = false;
     rec.maxAlternatives = 1;
-    baseInputRef.current = input.trim();
+    const currentText = agentMode ? agentInput : input;
+    baseInputRef.current = currentText.trim();
     recognitionRef.current = rec;
     setListening(true);
-    setError(null);
+    if (agentMode) setAgentError(null);
+    else setError(null);
     void startAudioMeter();
 
     rec.onresult = (event: any) => {
@@ -731,7 +747,11 @@ export default function Assistant() {
         transcript += event.results[i][0]?.transcript || '';
       }
       const clean = transcript.trim();
-      if (clean) setInput(baseInputRef.current ? `${baseInputRef.current} ${clean}` : clean);
+      if (clean) {
+        const nextVal = baseInputRef.current ? `${baseInputRef.current} ${clean}` : clean;
+        if (agentMode) setAgentInput(nextVal);
+        else setInput(nextVal);
+      }
     };
     rec.onerror = (event: any) => {
       const code = event?.error;
@@ -925,11 +945,438 @@ export default function Assistant() {
     return null;
   }
 
+  async function loadLatestAgentConversation() {
+    if (!user) return;
+    try {
+      const res = await api<{ session_id: number | null; messages: AgentChatMessage[] }>(
+        '/agent/sessions/latest?surface=patient'
+      );
+      setAgentSessionId(res.session_id ?? null);
+      setAgentMessages(res.messages || []);
+      setAgentError(null);
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setAgentError(err.message);
+      }
+    }
+  }
+
+  async function openAgentActivity() {
+    if (!user) return;
+    setShowActivity(true);
+    try {
+      const actRes = await api<{
+        activity: { id: number; task_id: number | null; event_type: string; created_at: string | null }[];
+      }>('/agent/activity');
+      setAgentActivity(actRes.activity || []);
+    } catch (err) {
+      if (err instanceof ApiError) setAgentError(err.message);
+    }
+  }
+
+  useEffect(() => {
+    if (agentMode && user) void loadLatestAgentConversation();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [agentMode, user?.id]);
+
+  useEffect(() => {
+    if (agentMode && agentLogRef.current) {
+      agentLogRef.current.scrollTop = agentLogRef.current.scrollHeight;
+    }
+  }, [agentMode, agentMessages.length, agentBusy]);
+
+  function startNewAgentConversation() {
+    if (agentBusy) return;
+    setAgentSessionId(null);
+    setAgentMessages([]);
+    setAgentInput('');
+    setAgentError(null);
+  }
+
+  async function runAgentObjective(objective: string) {
+    const clean = objective.trim();
+    if (!clean || agentBusy || !user) return;
+    const optimisticId = -Date.now();
+    setAgentMessages((prev) => [
+      ...prev,
+      {
+        id: optimisticId,
+        role: 'user',
+        content: clean,
+        cards: [],
+        quick_replies: [],
+        created_at: new Date().toISOString(),
+      },
+    ]);
+    setAgentInput('');
+    setAgentBusy(true);
+    setAgentError(null);
+    try {
+      const res = await api<{
+        session_id: number;
+        clarification?: boolean;
+        messages: AgentChatMessage[];
+      }>('/agent/message', {
+        method: 'POST',
+        body: { session_id: agentSessionId, surface: 'patient', message: clean },
+      });
+      setAgentSessionId(res.session_id);
+      if (Array.isArray(res.messages)) {
+        setAgentMessages(res.messages);
+      }
+    } catch (err) {
+      setAgentMessages((prev) => prev.filter((m) => m.id !== optimisticId));
+      setAgentError(err instanceof ApiError ? err.message : 'Agent request failed.');
+    } finally {
+      setAgentBusy(false);
+    }
+  }
+
+  async function handleAgentApproval(approvalId: number, action: 'approve' | 'reject') {
+    if (agentBusy || !user) return;
+    setAgentBusy(true);
+    setAgentError(null);
+    try {
+      const res = await api<{ messages?: AgentChatMessage[] }>(
+        `/agent/approvals/${approvalId}/${action}`,
+        { method: 'POST' }
+      );
+      if (Array.isArray(res.messages)) {
+        setAgentMessages(res.messages);
+      } else {
+        await loadLatestAgentConversation();
+      }
+    } catch (err) {
+      setAgentError(err instanceof ApiError ? err.message : 'Action failed.');
+    } finally {
+      setAgentBusy(false);
+    }
+  }
+
   return (
     <div className="page assistant-page">
       <div className="assistant-bg-photo" aria-hidden="true" />
-      <div className={`ga-shell ${isWelcome ? 'ga-shell--welcome' : 'ga-shell--chat'}`}>
-        {isWelcome ? (
+      <div className={`ga-shell ${isWelcome && !agentMode ? 'ga-shell--welcome' : 'ga-shell--chat'}`}>
+        <div style={{ display: 'flex', justifyContent: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 6 }}>
+          <button
+            type="button"
+            className={`btn btn-small ${!agentMode ? 'btn-primary' : 'btn-ghost'}`}
+            onClick={() => setAgentMode(false)}
+          >
+            {lang === 'hi' ? 'मार्गदर्शित सहायक' : 'Guided Assistant'}
+          </button>
+          <button
+            type="button"
+            className={`btn btn-small ${agentMode ? 'btn-primary' : 'btn-ghost'}`}
+            onClick={() => setAgentMode(true)}
+          >
+            {lang === 'hi' ? 'AI स्वास्थ्य समन्वयक' : 'AI Coordinator'}
+          </button>
+        </div>
+
+        {agentMode ? (
+          <div className="ga-chat-box is-opening">
+            <div className="ga-topbar">
+              <div className="ga-topbar-left">
+                <HealthcareBot
+                  state={agentBusy ? 'thinking' : listening ? 'listening' : 'idle'}
+                  size="sm"
+                />
+                <div className="ga-topbar-title">
+                  <strong>
+                    {lang === 'hi' ? 'TRACE AI समन्वयक' : 'TRACE AI Coordinator'}
+                  </strong>
+                  <span className="ga-bot-sub">
+                    {agentBusy
+                      ? lang === 'hi'
+                        ? 'समन्वय कर रहा हूँ...'
+                        : 'Coordinating...'
+                      : listening
+                        ? lang === 'hi'
+                          ? 'सुन रहा हूँ...'
+                          : 'Listening...'
+                        : lang === 'hi'
+                          ? 'व्यक्तिगत स्वास्थ्य देखभाल समन्वय'
+                          : 'Personal healthcare coordinator • Approval-first'}
+                  </span>
+                </div>
+              </div>
+              <div className="ga-topbar-actions">
+                {user && (
+                  <>
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-small"
+                      onClick={startNewAgentConversation}
+                      disabled={agentBusy || agentMessages.length === 0}
+                    >
+                      {lang === 'hi' ? 'नई बातचीत' : 'New chat'}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-small"
+                      onClick={() => void openAgentActivity()}
+                    >
+                      {lang === 'hi' ? 'गतिविधि' : 'Activity'}
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+
+            {!user ? (
+              <div style={{ padding: '28px 20px', textAlign: 'center' }}>
+                <p style={{ margin: '0 0 14px', fontSize: '0.95rem' }}>
+                  Sign in with your TRACE Premium account to coordinate hospitals, cost estimates, schemes, and care journeys.
+                </p>
+                <Link to="/login?next=/assistant" className="btn btn-primary btn-small">
+                  {t('signIn')}
+                </Link>
+              </div>
+            ) : (
+              <>
+                <div className="ga-log" ref={agentLogRef} aria-live="polite">
+                  {agentMessages.length === 0 ? (
+                    <div className="ga-stagger ga-stagger-2" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                      <div className="bubble bubble-bot ga-msg-in" style={{ maxWidth: '100%' }}>
+                        <p style={{ margin: '0 0 6px', fontWeight: 600 }}>
+                          Your healthcare, coordinated with TRACE.
+                        </p>
+                        <p className="muted" style={{ margin: 0, fontSize: '0.88rem', lineHeight: 1.5 }}>
+                          Tell me what you need help with—I&apos;ll ask only what&apos;s needed, check hospitals,
+                          costs, or government schemes in the background, and ask your permission before saving anything to your account.
+                        </p>
+                      </div>
+                      <div className="ga-quick-wrap">
+                        <div className="chips">
+                          <button
+                            type="button"
+                            className="chip"
+                            disabled={agentBusy}
+                            onClick={() => void runAgentObjective("Help me organize my father's treatment")}
+                          >
+                            Help me organize my father&apos;s treatment
+                          </button>
+                          <button
+                            type="button"
+                            className="chip"
+                            disabled={agentBusy}
+                            onClick={() => void runAgentObjective('Check government healthcare benefits')}
+                          >
+                            Check government healthcare benefits
+                          </button>
+                          <button
+                            type="button"
+                            className="chip"
+                            disabled={agentBusy}
+                            onClick={() => void runAgentObjective('Review my hospital bill of 180000 for knee replacement')}
+                          >
+                            Review my hospital bill of 180000
+                          </button>
+                          <button
+                            type="button"
+                            className="chip"
+                            disabled={agentBusy}
+                            onClick={() => void runAgentObjective('Find cardiology hospitals in Indore')}
+                          >
+                            Find cardiology hospitals in Indore
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      {agentMessages.map((msg, idx) => {
+                        const isLast = idx === agentMessages.length - 1;
+                        if (msg.role === 'user') {
+                          return (
+                            <div key={msg.id} className="bubble bubble-user ga-msg-in">
+                              <span className="bubble-tag">{lang === 'hi' ? 'आपने कहा' : 'You'}</span>
+                              <p style={{ margin: 0 }}>{msg.content}</p>
+                            </div>
+                          );
+                        }
+                        return (
+                          <div key={msg.id} className="bubble bubble-bot ga-msg-in" style={{ maxWidth: '100%' }}>
+                            <p style={{ margin: 0, whiteSpace: 'pre-line' }}>{msg.content}</p>
+                            <AgentChatCards
+                              cards={msg.cards || []}
+                              busy={agentBusy}
+                              onApprove={(aid) => void handleAgentApproval(aid, 'approve')}
+                              onReject={(aid) => void handleAgentApproval(aid, 'reject')}
+                            />
+                            {isLast && !agentBusy && msg.quick_replies && msg.quick_replies.length > 0 && (
+                              <div className="ga-quick-wrap" style={{ marginTop: '10px', padding: 0 }}>
+                                <div className="chips">
+                                  {msg.quick_replies.map((qr) => (
+                                    <button
+                                      key={qr}
+                                      type="button"
+                                      className="chip"
+                                      onClick={() => void runAgentObjective(qr)}
+                                    >
+                                      {qr}
+                                    </button>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                      {agentBusy && (
+                        <div className="bubble bubble-bot ga-typing-bubble ga-msg-in">
+                          <span className="ga-dots" aria-hidden="true">
+                            <i />
+                            <i />
+                            <i />
+                          </span>
+                          <span className="muted" style={{ fontSize: '0.84rem' }}>
+                            {lang === 'hi' ? 'TRACE समन्वय कर रहा है…' : 'Coordinating with TRACE…'}
+                          </span>
+                        </div>
+                      )}
+                    </>
+                  )}
+                </div>
+
+                <ErrorNote message={agentError} />
+
+                <form
+                  className="chat-form"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void runAgentObjective(agentInput);
+                  }}
+                >
+                  <label className="sr-only" htmlFor="agent-chat-input">
+                    Tell TRACE what you need help with
+                  </label>
+                  {listening ? (
+                    <div className="chat-voice-bar" role="status" aria-live="polite">
+                      <div className="chat-wave" aria-hidden="true">
+                        {levels.map((lv, idx) => (
+                          <span
+                            key={idx}
+                            className="chat-wave-bar"
+                            style={{ height: `${Math.round(8 + lv * 22)}px`, animationDelay: `${idx * 70}ms` }}
+                          />
+                        ))}
+                      </div>
+                      <span className="chat-voice-text">
+                        {agentInput.trim() ? agentInput : lang === 'hi' ? 'सुन रहा हूँ… बोलें' : 'Listening… speak now'}
+                      </span>
+                    </div>
+                  ) : (
+                    <input
+                      id="agent-chat-input"
+                      className="input chat-input"
+                      value={agentInput}
+                      onChange={(e) => setAgentInput(e.target.value)}
+                      placeholder="Ask TRACE to coordinate care, check costs, or find hospitals..."
+                      minLength={2}
+                      autoComplete="off"
+                    />
+                  )}
+                  <button
+                    type="button"
+                    className={`chat-mic-btn ${listening ? 'is-listening' : ''}`}
+                    onClick={toggleVoice}
+                    aria-pressed={listening}
+                    title={listening ? t('voiceStop') : t('voiceStart')}
+                    aria-label={listening ? t('voiceStop') : t('voiceStart')}
+                  >
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <rect x="9" y="2" width="6" height="11" rx="3" />
+                      <path d="M5 10v1a7 7 0 0 0 14 0v-1" />
+                      <line x1="12" y1="18" x2="12" y2="22" />
+                      <line x1="8" y1="22" x2="16" y2="22" />
+                    </svg>
+                  </button>
+                  <button
+                    type="submit"
+                    className="btn btn-primary chat-send-btn"
+                    disabled={agentBusy || agentInput.trim().length < 2}
+                  >
+                    {agentBusy ? t('loading') : t('send')}
+                  </button>
+                </form>
+              </>
+            )}
+
+            {showActivity && (
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-label="Recent coordinator activity"
+                style={{
+                  position: 'fixed',
+                  inset: 0,
+                  background: 'rgba(16, 43, 38, 0.48)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  padding: '16px',
+                  zIndex: 80,
+                }}
+                onClick={() => setShowActivity(false)}
+              >
+                <div
+                  className="ga-msg-in"
+                  style={{
+                    background: 'var(--surface)',
+                    border: '1px solid var(--line)',
+                    borderRadius: '18px',
+                    width: 'min(520px, 100%)',
+                    maxHeight: '75vh',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    padding: '18px',
+                    gap: '12px',
+                  }}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <strong style={{ fontSize: '1rem', color: 'var(--ink)' }}>Recent Activity</strong>
+                    <button type="button" className="btn btn-ghost btn-small" onClick={() => setShowActivity(false)}>
+                      Close
+                    </button>
+                  </div>
+                  <div style={{ overflowY: 'auto', display: 'grid', gap: '8px' }}>
+                    {agentActivity.length === 0 ? (
+                      <p className="empty-note" style={{ margin: 0 }}>
+                        No coordinator activity recorded yet.
+                      </p>
+                    ) : (
+                      agentActivity.map((ev) => (
+                        <div
+                          key={ev.id}
+                          style={{
+                            padding: '10px 12px',
+                            borderRadius: '10px',
+                            background: 'var(--bg)',
+                            border: '1px solid var(--line)',
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            gap: '8px',
+                            flexWrap: 'wrap',
+                          }}
+                        >
+                          <span style={{ fontSize: '0.86rem', fontWeight: 600, textTransform: 'capitalize' }}>
+                            {ev.event_type.replace(/_/g, ' ')}
+                          </span>
+                          <span className="muted" style={{ fontSize: '0.78rem' }}>
+                            {ev.created_at?.slice(0, 16).replace('T', ' ')}
+                          </span>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        ) : isWelcome ? (
           <>
             <div className="ga-log ga-log--welcome" ref={logRef} aria-live="polite">
               <WelcomeCard

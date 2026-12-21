@@ -20,6 +20,8 @@ class User(Base):
     name: Mapped[str] = mapped_column(String(120))
     password_hash: Mapped[str] = mapped_column(String(255))
     role: Mapped[str] = mapped_column(String(20), default="patient")  # patient | staff | admin
+    subscription_tier: Mapped[str] = mapped_column(String(20), default="free")  # free | premium
+    organization_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 
@@ -408,3 +410,116 @@ class SchemeEligibilityAssessment(Base):
     assessed_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
 
     scheme: Mapped[GovernmentScheme] = relationship()
+
+
+class ProviderOrganization(Base):
+    __tablename__ = "provider_organizations"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    name: Mapped[str] = mapped_column(String(200))
+    city: Mapped[str] = mapped_column(String(60), default="Indore")
+    facility_id: Mapped[int | None] = mapped_column(ForeignKey("facilities.id", ondelete="SET NULL"), nullable=True)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class ProviderEnquiry(Base):
+    __tablename__ = "provider_enquiries"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    organization_id: Mapped[int] = mapped_column(ForeignKey("provider_organizations.id", ondelete="CASCADE"), index=True)
+    patient_name: Mapped[str] = mapped_column(String(120))
+    category: Mapped[str] = mapped_column(String(60), default="cost_enquiry")  # cost_enquiry | appointment | document_followup
+    summary: Mapped[str] = mapped_column(Text, default="")
+    status: Mapped[str] = mapped_column(String(30), default="pending", index=True)  # pending | drafted | responded | closed
+    draft_reply: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
+
+
+class AgentSession(Base):
+    __tablename__ = "agent_sessions"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    role: Mapped[str] = mapped_column(String(20), default="patient")
+    organization_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
+    surface: Mapped[str] = mapped_column(String(20), default="patient")  # patient | provider
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class AgentTask(Base):
+    __tablename__ = "agent_tasks"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    session_id: Mapped[int] = mapped_column(ForeignKey("agent_sessions.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    organization_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
+    objective: Mapped[str] = mapped_column(Text)
+    intent: Mapped[str] = mapped_column(String(40), default="information")
+    status: Mapped[str] = mapped_column(String(30), default="CREATED", index=True)
+    final_response: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
+
+    steps: Mapped[list["AgentTaskStep"]] = relationship(back_populates="task", cascade="all, delete-orphan")
+    approvals: Mapped[list["AgentApproval"]] = relationship(back_populates="task", cascade="all, delete-orphan")
+
+
+class AgentTaskStep(Base):
+    __tablename__ = "agent_task_steps"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    task_id: Mapped[int] = mapped_column(ForeignKey("agent_tasks.id", ondelete="CASCADE"), index=True)
+    step_order: Mapped[int] = mapped_column(Integer, default=1)
+    description: Mapped[str] = mapped_column(String(300))
+    tool_name: Mapped[str] = mapped_column(String(80))
+    parameters: Mapped[dict] = mapped_column(JSON, default=dict)
+    depends_on_step_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    expected_output: Mapped[str] = mapped_column(String(300), default="")
+    requires_approval: Mapped[bool] = mapped_column(Boolean, default=False)
+    status: Mapped[str] = mapped_column(String(30), default="PENDING", index=True)
+    result_summary: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    error_detail: Mapped[str] = mapped_column(String(400), default="")
+    idempotency_key: Mapped[str] = mapped_column(String(80), default="", index=True)
+    executed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+    task: Mapped[AgentTask] = relationship(back_populates="steps")
+
+
+class AgentApproval(Base):
+    __tablename__ = "agent_approvals"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    task_id: Mapped[int] = mapped_column(ForeignKey("agent_tasks.id", ondelete="CASCADE"), index=True)
+    step_id: Mapped[int] = mapped_column(ForeignKey("agent_task_steps.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    organization_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
+    action_name: Mapped[str] = mapped_column(String(80))
+    action_summary: Mapped[str] = mapped_column(String(300))
+    parameters: Mapped[dict] = mapped_column(JSON, default=dict)
+    action_hash: Mapped[str] = mapped_column(String(64))
+    status: Mapped[str] = mapped_column(String(20), default="PENDING", index=True)  # PENDING | APPROVED | REJECTED | EXPIRED | CANCELLED | EXECUTING | COMPLETED | FAILED
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    expires_at: Mapped[datetime] = mapped_column(DateTime)
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+    task: Mapped[AgentTask] = relationship(back_populates="approvals")
+
+
+class AgentActivityLog(Base):
+    __tablename__ = "agent_activity_logs"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    task_id: Mapped[int | None] = mapped_column(ForeignKey("agent_tasks.id", ondelete="CASCADE"), nullable=True, index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    organization_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
+    event_type: Mapped[str] = mapped_column(String(60), index=True)
+    event_meta: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
+
+
+class AgentMessage(Base):
+    __tablename__ = "agent_messages"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    session_id: Mapped[int] = mapped_column(ForeignKey("agent_sessions.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    role: Mapped[str] = mapped_column(String(20))  # user | assistant
+    content: Mapped[str] = mapped_column(Text)
+    task_id: Mapped[int | None] = mapped_column(ForeignKey("agent_tasks.id", ondelete="SET NULL"), nullable=True, index=True)
+    cards: Mapped[list] = mapped_column(JSON, default=list)
+    quick_replies: Mapped[list] = mapped_column(JSON, default=list)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)

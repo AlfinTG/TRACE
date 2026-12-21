@@ -51,3 +51,15 @@ def init_db() -> None:
             for col_name, col_type in additions.items():
                 if col_name not in existing:
                     conn.execute(text(f"ALTER TABLE health_profiles ADD COLUMN {col_name} {col_type}"))
+    if "users" in inspector.get_table_names():
+        user_cols = {col["name"] for col in inspector.get_columns("users")}
+        with engine.begin() as conn:
+            if "organization_id" not in user_cols:
+                conn.execute(text("ALTER TABLE users ADD COLUMN organization_id INTEGER"))
+            if "subscription_tier" not in user_cols:
+                conn.execute(text("ALTER TABLE users ADD COLUMN subscription_tier VARCHAR(20) DEFAULT 'free'"))
+    if "agent_task_steps" in inspector.get_table_names():
+        step_cols = {col["name"] for col in inspector.get_columns("agent_task_steps")}
+        if "expected_output" not in step_cols:
+            with engine.begin() as conn:
+                conn.execute(text("ALTER TABLE agent_task_steps ADD COLUMN expected_output VARCHAR(300) DEFAULT ''"))

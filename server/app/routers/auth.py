@@ -25,7 +25,15 @@ class LoginIn(BaseModel):
 
 
 def user_public(user: User) -> dict:
-    return {"id": user.id, "name": user.name, "email": user.email, "role": user.role, "created_at": user.created_at.isoformat() if user.created_at else None}
+    return {
+        "id": user.id,
+        "name": user.name,
+        "email": user.email,
+        "role": user.role,
+        "subscription_tier": getattr(user, "subscription_tier", "free"),
+        "organization_id": user.organization_id,
+        "created_at": user.created_at.isoformat() if user.created_at else None,
+    }
 
 
 @router.post("/register", status_code=status.HTTP_201_CREATED)

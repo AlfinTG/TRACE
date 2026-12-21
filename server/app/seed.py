@@ -27,6 +27,8 @@ from .models import (
     GovernmentScheme,
     PlanItem,
     PriceEntry,
+    ProviderEnquiry,
+    ProviderOrganization,
     SchemeDocumentRequirement,
     SchemeEligibilityRule,
     User,
@@ -51,8 +53,10 @@ def seed_users(db: Session) -> dict:
     ]:
         existing = db.scalar(select(User).where(User.email == email))
         if existing is None:
-            db.add(User(email=email, name=name, password_hash=hash_password(password), role=role))
+            db.add(User(email=email, name=name, password_hash=hash_password(password), role=role, subscription_tier="premium"))
             created[role] = email
+        elif existing.subscription_tier != "premium":
+            existing.subscription_tier = "premium"
     db.commit()
     return created
 
@@ -325,18 +329,59 @@ def seed_schemes(db: Session) -> int:
     return len(catalog)
 
 
+def seed_provider_workspace(db: Session) -> int:
+    if (db.scalar(select(func.count(ProviderOrganization.id))) or 0) > 0:
+        return 0
+    fac = db.scalar(select(Facility).order_by(Facility.id.asc()))
+    org = ProviderOrganization(
+        name=fac.name if fac else "TRACE Partner Clinic Indore",
+        city=fac.city if fac else "Indore",
+        facility_id=fac.id if fac else None,
+        is_active=True,
+    )
+    db.add(org)
+    db.flush()
+
+    admin_user = db.scalar(select(User).where(User.email == DEMO_ADMIN_EMAIL))
+    if admin_user and admin_user.organization_id is None:
+        admin_user.organization_id = org.id
+
+    sample_enquiries = [
+        ProviderEnquiry(
+            organization_id=org.id,
+            patient_name="Sample Patient A",
+            category="cost_enquiry",
+            summary="Requested indicative knee replacement estimate and semi-private room availability.",
+            status="pending",
+        ),
+        ProviderEnquiry(
+            organization_id=org.id,
+            patient_name="Sample Patient B",
+            category="document_followup",
+            summary="Asked which documents are needed for PM-JAY pre-verification before admission.",
+            status="pending",
+        ),
+    ]
+    for eq in sample_enquiries:
+        db.add(eq)
+    db.commit()
+    return len(sample_enquiries)
+
+
 def seed_database(db: Session) -> dict:
     users = seed_users(db)
     facilities = seed_facilities(db)
     prices = seed_prices(db)
     demo_plan = seed_demo_plan(db)
     schemes = seed_schemes(db)
+    enquiries = seed_provider_workspace(db)
     return {
         "users_created": users,
         "facilities_created": facilities,
         "prices_created": prices,
         "demo_plan_created": demo_plan,
         "schemes_created": schemes,
+        "enquiries_created": enquiries,
     }
 
 

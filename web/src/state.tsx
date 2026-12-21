@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api } from './lib/api';
 
-export type User = { id: number; name: string; email: string; role: 'patient' | 'admin' };
+export type User = { id: number; name: string; email: string; role: 'patient' | 'staff' | 'admin'; organization_id?: number | null };
 export type Theme = 'light' | 'dark';
 
 const THEME_STORAGE_KEY = 'trace-theme';
