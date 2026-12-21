@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { HealthcareBot } from '../components/AssistantCards';
 import Footer from '../components/Footer';
 import { TraceLogo } from '../components/Shell';
 import { api } from '../lib/api';
@@ -461,7 +462,8 @@ export default function Landing() {
 
             <div className="lp-stage lp-reveal">
               <div className="lp-card">
-                <div className="lp-card-head">
+                <div className="lp-card-head" style={{ justifyContent: 'flex-start', gap: 12 }}>
+                  <HealthcareBot state="idle" size="sm" />
                   <div>
                     <div className="lp-card-head-title">TRACE Assistant</div>
                     <div className="lp-card-head-sub">Bilingual EN / HI • Emergency screening first</div>
