@@ -13,6 +13,7 @@ def test_model_card_endpoint_returns_metrics(client):
 
 
 def test_model_card_works_without_artifacts(client):
+    # metrics read from committed JSON; endpoint still responds
     r = client.get("/api/model-card")
     assert r.status_code == 200
     assert r.json()["cost"]["mae"] > 0
