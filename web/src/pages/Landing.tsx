@@ -42,16 +42,12 @@ const TREATMENT_OPTIONS = [
 
 const CITY_OPTIONS = ['Indore', 'Bhopal'] as const;
 
-const DESKTOP_THREAD_PATH =
-  'M 600 40 C 780 280, 960 440, 880 760 C 800 1080, 260 1240, 320 1580 C 380 1920, 940 2060, 870 2380 C 800 2700, 260 2860, 340 3180 C 420 3500, 720 3740, 600 4120';
-
-const MILESTONES = [
-  { id: 'assistant', threshold: 0.14, x: 880, y: 760 },
-  { id: 'estimator', threshold: 0.34, x: 320, y: 1580 },
-  { id: 'hospitals', threshold: 0.54, x: 870, y: 2380 },
-  { id: 'compare', threshold: 0.72, x: 340, y: 3180 },
-  { id: 'cta', threshold: 0.92, x: 600, y: 4120 },
-];
+type ThreadGeometry = {
+  width: number;
+  height: number;
+  d: string;
+  milestones: { id: string; x: number; y: number }[];
+};
 
 export default function Landing() {
   const { user } = useAuth();
@@ -71,8 +67,23 @@ export default function Landing() {
 
   const journeyRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLElement>(null);
+  const dashRef = useRef<HTMLDivElement>(null);
+  const assistantRef = useRef<HTMLElement>(null);
+  const estimatorRef = useRef<HTMLElement>(null);
+  const hospitalsRef = useRef<HTMLElement>(null);
+  const compareRef = useRef<HTMLElement>(null);
+  const moreRef = useRef<HTMLElement>(null);
+  const ctaRef = useRef<HTMLElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
-  const [pathLength, setPathLength] = useState(5200);
+
+  const [pathLength, setPathLength] = useState(4000);
+  const [tipPos, setTipPos] = useState<{ x: number; y: number } | null>(null);
+  const [threadGeom, setThreadGeom] = useState<ThreadGeometry>({
+    width: 1200,
+    height: 4200,
+    d: 'M 600 60 L 600 4100',
+    milestones: [],
+  });
 
   // Fetch real stats & hospitals on mount
   useEffect(() => {
@@ -103,12 +114,95 @@ export default function Landing() {
     };
   }, [estTreatment, estCity]);
 
-  // Measure SVG thread length
+  // Measure real section coordinates to build the continuous hero-to-end thread
+  useEffect(() => {
+    const computeGeometry = () => {
+      const journey = journeyRef.current;
+      if (!journey) return;
+      const jRect = journey.getBoundingClientRect();
+      const w = Math.max(320, journey.clientWidth);
+      const h = Math.max(800, journey.scrollHeight);
+      const isMobile = w <= 768;
+
+      const relY = (el: HTMLElement | null, offset = 0.5) => {
+        if (!el) return h * 0.5;
+        const r = el.getBoundingClientRect();
+        return r.top - jRect.top + r.height * offset;
+      };
+
+      const heroStartY = 86;
+      const dashY = relY(dashRef.current, 0.15);
+      const y1 = relY(assistantRef.current, 0.42);
+      const y2 = relY(estimatorRef.current, 0.45);
+      const y3 = relY(hospitalsRef.current, 0.45);
+      const y4 = relY(compareRef.current, 0.45);
+      const y5 = relY(moreRef.current, 0.28);
+      const yEnd = relY(ctaRef.current, 0.52);
+
+      if (isMobile) {
+        const railX = 16;
+        const pts = [
+          { id: 'hero', x: railX, y: heroStartY },
+          { id: 'assistant', x: railX, y: y1 },
+          { id: 'estimator', x: railX, y: y2 },
+          { id: 'hospitals', x: railX, y: y3 },
+          { id: 'compare', x: railX, y: y4 },
+          { id: 'more', x: railX, y: y5 },
+          { id: 'cta', x: railX, y: yEnd },
+        ];
+        const d = `M ${railX} ${heroStartY} L ${railX} ${yEnd.toFixed(1)}`;
+        setThreadGeom({ width: w, height: h, d, milestones: pts });
+        return;
+      }
+
+      const cx = w * 0.5;
+      const leftSweep = Math.max(48, w * 0.11);
+      const rightSweep = Math.min(w - 48, w * 0.89);
+
+      const pts = [
+        { id: 'hero', x: w * 0.18, y: heroStartY + 140 },
+        { id: 'dash', x: cx, y: dashY },
+        { id: 'assistant', x: rightSweep, y: y1 },
+        { id: 'estimator', x: leftSweep, y: y2 },
+        { id: 'hospitals', x: rightSweep, y: y3 },
+        { id: 'compare', x: leftSweep, y: y4 },
+        { id: 'more', x: rightSweep * 0.92, y: y5 },
+        { id: 'cta', x: cx, y: yEnd },
+      ];
+
+      const segments: string[] = [`M ${cx.toFixed(1)} ${heroStartY.toFixed(1)}`];
+      segments.push(
+        `C ${(cx * 0.45).toFixed(1)} ${(heroStartY + 20).toFixed(1)}, ${(w * 0.08).toFixed(1)} ${(heroStartY + 110).toFixed(1)}, ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`
+      );
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i];
+        const b = pts[i + 1];
+        const dy = (b.y - a.y) * 0.5;
+        segments.push(
+          `C ${a.x.toFixed(1)} ${(a.y + dy).toFixed(1)}, ${b.x.toFixed(1)} ${(b.y - dy).toFixed(1)}, ${b.x.toFixed(1)} ${b.y.toFixed(1)}`
+        );
+      }
+
+      setThreadGeom({ width: w, height: h, d: segments.join(' '), milestones: pts });
+    };
+
+    computeGeometry();
+    const ro = new ResizeObserver(() => computeGeometry());
+    if (journeyRef.current) ro.observe(journeyRef.current);
+    window.addEventListener('resize', computeGeometry, { passive: true });
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', computeGeometry);
+    };
+  }, [hospitals.length]);
+
+  // Measure SVG thread length whenever geometry updates
   useEffect(() => {
     if (pathRef.current) {
-      setPathLength(pathRef.current.getTotalLength());
+      const len = pathRef.current.getTotalLength();
+      if (len > 0) setPathLength(len);
     }
-  }, []);
+  }, [threadGeom.d]);
 
   // Single shared scroll-progress + parallax controller
   useEffect(() => {
@@ -123,8 +217,17 @@ export default function Landing() {
       if (journeyRef.current) {
         const rect = journeyRef.current.getBoundingClientRect();
         const total = Math.max(1, journeyRef.current.offsetHeight - window.innerHeight);
-        const raw = Math.min(1, Math.max(0, -rect.top / total));
-        setScrollProgress(reduced ? 1 : raw);
+        const raw = Math.min(1, Math.max(0.06, (-rect.top + window.innerHeight * 0.25) / (total + window.innerHeight * 0.25)));
+        const prog = reduced ? 1 : raw;
+        setScrollProgress(prog);
+
+        if (pathRef.current) {
+          const len = pathRef.current.getTotalLength();
+          if (len > 0) {
+            const pt = pathRef.current.getPointAtLength(Math.min(len, Math.max(0, len * prog)));
+            setTipPos({ x: pt.x, y: pt.y });
+          }
+        }
       }
 
       if (!reduced && heroRef.current) {
@@ -147,7 +250,7 @@ export default function Landing() {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };
-  }, []);
+  }, [threadGeom.d]);
 
   // Scroll-triggered reveals via IntersectionObserver
   useEffect(() => {
@@ -252,24 +355,37 @@ export default function Landing() {
       <div className="lp-journey" ref={journeyRef}>
         {/* Continuous Animated SVG Thread */}
         <div className="lp-thread-layer" aria-hidden="true">
-          <svg className="lp-thread-svg" viewBox="0 0 1200 4200" preserveAspectRatio="none">
-            <path className="lp-thread-base" d={DESKTOP_THREAD_PATH} />
+          <svg
+            className="lp-thread-svg"
+            viewBox={`0 0 ${threadGeom.width} ${threadGeom.height}`}
+            preserveAspectRatio="none"
+          >
+            <path className="lp-thread-base" d={threadGeom.d} />
             <path
               ref={pathRef}
               className="lp-thread-active"
-              d={DESKTOP_THREAD_PATH}
+              d={threadGeom.d}
               strokeDasharray={pathLength}
               strokeDashoffset={dashOffset}
             />
-            {MILESTONES.map((m) => (
-              <circle
-                key={m.id}
-                cx={m.x}
-                cy={m.y}
-                r={scrollProgress >= m.threshold ? 8 : 5}
-                className={`lp-milestone-dot ${scrollProgress >= m.threshold ? 'is-active' : ''}`}
-              />
-            ))}
+            {threadGeom.milestones.map((m) => {
+              const reached = tipPos ? tipPos.y >= m.y - 20 : false;
+              return (
+                <circle
+                  key={m.id}
+                  cx={m.x}
+                  cy={m.y}
+                  r={reached ? 7 : 4.5}
+                  className={`lp-milestone-dot ${reached ? 'is-active' : ''}`}
+                />
+              );
+            })}
+            {tipPos ? (
+              <g>
+                <circle cx={tipPos.x} cy={tipPos.y} r={14} className="lp-thread-tip-halo" />
+                <circle cx={tipPos.x} cy={tipPos.y} r={5.5} className="lp-thread-tip" />
+              </g>
+            ) : null}
           </svg>
         </div>
 
@@ -289,7 +405,7 @@ export default function Landing() {
             </div>
 
             {/* Faithful TRACE Dashboard Preview */}
-            <div className="lp-hero-dash-wrap">
+            <div className="lp-hero-dash-wrap" ref={dashRef}>
               <div className="lp-hero-glow" aria-hidden="true" />
               <div className="lp-dash-frame">
                 <div className="lp-dash-chrome">
@@ -332,7 +448,7 @@ export default function Landing() {
         </header>
 
         {/* SECTION 1 — TRACE ASSISTANT */}
-        <section className="lp-section lp-section-mint" id="assistant">
+        <section className="lp-section lp-section-mint" id="assistant" ref={assistantRef}>
           <div className="lp-container lp-split">
             <div className="lp-copy lp-reveal">
               <p className="lp-eyebrow">01 TRACE Assistant</p>
@@ -378,7 +494,7 @@ export default function Landing() {
         </section>
 
         {/* SECTION 2 — COST ESTIMATOR */}
-        <section className="lp-section lp-section-soft" id="estimator">
+        <section className="lp-section lp-section-soft" id="estimator" ref={estimatorRef}>
           <div className="lp-container lp-split lp-split-reverse">
             <div className="lp-copy lp-reveal">
               <p className="lp-eyebrow">02 Cost Estimator</p>
@@ -452,7 +568,7 @@ export default function Landing() {
         </section>
 
         {/* SECTION 3 — HOSPITAL DISCOVERY */}
-        <section className="lp-section lp-section-mint" id="hospitals">
+        <section className="lp-section lp-section-mint" id="hospitals" ref={hospitalsRef}>
           <div className="lp-container lp-split">
             <div className="lp-copy lp-reveal">
               <p className="lp-eyebrow">03 Hospital Discovery</p>
@@ -514,7 +630,7 @@ export default function Landing() {
         </section>
 
         {/* SECTION 4 — HOSPITAL COMPARISON */}
-        <section className="lp-section lp-section-soft" id="compare">
+        <section className="lp-section lp-section-soft" id="compare" ref={compareRef}>
           <div className="lp-container lp-split lp-split-reverse">
             <div className="lp-copy lp-reveal">
               <p className="lp-eyebrow">04 Hospital Comparison</p>
@@ -561,7 +677,7 @@ export default function Landing() {
         </section>
 
         {/* SECTION 5 — OTHER REAL TRACE FEATURES */}
-        <section className="lp-section lp-section-dark" id="more-features">
+        <section className="lp-section lp-section-dark" id="more-features" ref={moreRef}>
           <div className="lp-container">
             <div className="lp-reveal" style={{ textAlign: 'center', maxWidth: 680, margin: '0 auto' }}>
               <p className="lp-eyebrow">Also inside TRACE</p>
@@ -610,7 +726,7 @@ export default function Landing() {
         </section>
 
         {/* FINAL CTA */}
-        <section className="lp-final-cta">
+        <section className="lp-final-cta" ref={ctaRef}>
           <div className="lp-container lp-reveal">
             <p className="lp-eyebrow">Ready to begin</p>
             <h2 className="lp-serif lp-final-title">Make your next healthcare decision with clarity.</h2>
