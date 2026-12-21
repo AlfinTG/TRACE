@@ -80,3 +80,21 @@ def test_audit_list_visible_to_admin(client):
     audit = client.get("/api/admin/audit").json()
     assert "items" in audit and "count" in audit
     assert isinstance(audit["items"], list)
+
+
+def test_role_change_writes_audit_row(client):
+    from conftest import DEMO_ADMIN
+    assert client.post("/api/auth/login", json=DEMO_ADMIN).status_code == 200
+    users = client.get("/api/admin/users").json()["items"]
+    target = next(u for u in users if u["email"] != DEMO_ADMIN["email"])
+    before = client.get("/api/admin/audit").json()["count"]
+    r = client.put(f"/api/admin/users/{target['id']}", json={"role": "staff"})
+    assert r.status_code == 200, r.text
+    assert r.json()["user"]["role"] == "staff"
+    after = client.get("/api/admin/audit").json()
+    assert after["count"] > before
+    row = next(x for x in after["items"] if x["field"] == "role" and x["table"] == "users")
+    assert row["old_value"] != "staff"
+    assert row["new_value"] == "staff"
+    # restore
+    client.put(f"/api/admin/users/{target['id']}", json={"role": target["role"]})
