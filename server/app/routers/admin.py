@@ -292,9 +292,9 @@ def admin_delete_price(price_id: int, db: Session = Depends(get_db), admin: User
 
 
 @router.get("/audit")
-def admin_audit(db: Session = Depends(get_db), admin: User = Depends(require_admin)):
+def admin_audit(limit: int = 100, offset: int = 0, db: Session = Depends(get_db), admin: User = Depends(require_admin)):
     from ..models import AuditLog
-    rows = list(db.scalars(select(AuditLog).order_by(AuditLog.created_at.desc()).limit(200)))
+    rows = list(db.scalars(select(AuditLog).order_by(AuditLog.created_at.desc()).offset(offset).limit(limit)))
     return {
         "items": [
             {
@@ -313,6 +313,7 @@ def admin_audit(db: Session = Depends(get_db), admin: User = Depends(require_adm
             for r in rows
         ],
         "count": len(rows),
+        "total": db.scalar(select(func.count(AuditLog.id))) or 0,
     }
 
 
@@ -411,3 +412,42 @@ def admin_feedback(db: Session = Depends(get_db), admin: User = Depends(require_
     up = sum(1 for r in rows if r.rating == "up")
     down = sum(1 for r in rows if r.rating == "down")
     return {"items": [{"id": r.id, "rating": r.rating, "model_version": r.model_version, "reply_text_hash": r.reply_text_hash, "created_at": r.created_at.isoformat() if r.created_at else None} for r in rows], "count": len(rows), "up": up, "down": down}
+
+
+@router.get("/treatments")
+def admin_treatments(admin: User = Depends(require_admin)):
+    import ai
+    treatments = []
+    try:
+        card = ai.model_card()
+        for t in card.get("treatments", []):
+            treatments.append({
+                "id": t.get("id"),
+                "name": t.get("name"),
+                "name_hi": t.get("name_hi"),
+                "category": t.get("category"),
+                "specialty": t.get("specialty"),
+                "icu_allowed": bool(t.get("icu_allowed")),
+            })
+    except Exception:
+        pass
+    return {"items": treatments, "count": len(treatments)}
+
+
+class UserRolePatch(BaseModel):
+    role: str = Field(pattern="^(patient|staff|admin)$")
+
+
+@router.put("/users/{user_id}")
+def admin_update_user_role(user_id: int, payload: UserRolePatch, db: Session = Depends(get_db), admin: User = Depends(require_admin)):
+    user = db.get(User, user_id)
+    if user is None:
+        raise HTTPException(status_code=404, detail="User not found.")
+    old = user.role
+    if old == payload.role:
+        return {"user": {"id": user.id, "email": user.email, "name": user.name, "role": user.role}}
+    user.role = payload.role
+    db.commit()
+    db.refresh(user)
+    log_action(db, admin, "update_user_role", "user", user.id, f"Changed role to {payload.role}.", table="users", field="role", old_value=old, new_value=payload.role)
+    return {"user": {"id": user.id, "email": user.email, "name": user.name, "role": user.role}}
