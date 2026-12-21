@@ -57,6 +57,28 @@ const emptyForm = {
   description: '',
 };
 
+function StatIcon({ kind }: { kind: string }) {
+  const props = { width: 17, height: 17, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.9, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
+  switch (kind) {
+    case 'facilities':
+      return <svg {...props}><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9v.01M9 12v.01M9 15v.01M9 18v.01" /></svg>;
+    case 'price_entries':
+      return <svg {...props}><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M8 7h8M8 11h8M8 15h5" /></svg>;
+    case 'estimates':
+      return <svg {...props}><ellipse cx="12" cy="7" rx="7" ry="3" /><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5" /></svg>;
+    case 'bill_checks':
+      return <svg {...props}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><path d="M9 15l2 2 4-4" /></svg>;
+    case 'triage_queries':
+      return <svg {...props}><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /><path d="M8 10h.01M12 10h.01M16 10h.01" /></svg>;
+    case 'emergency_flags':
+      return <svg {...props}><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" /><line x1="4" y1="22" x2="4" y2="15" /></svg>;
+    case 'care_plans':
+      return <svg {...props}><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z" /></svg>;
+    default:
+      return <svg {...props}><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>;
+  }
+}
+
 export default function Admin() {
   const { t, pick, lang } = useI18n();
   const { user, loading: authLoading, logout } = useAuth();
@@ -310,7 +332,7 @@ export default function Admin() {
 
         {stats && tab === 'overview' ? (
           <>
-            <p className="hint">{t('overviewNote')}</p>
+            <p className="hint" style={{ margin: '0 0 4px' }}>{t('overviewNote')}</p>
             <section className="admin-stats">
               {[
                 ['facilities', 'statFacilitiesLabel'],
@@ -323,23 +345,49 @@ export default function Admin() {
                 ['users', 'statUsers'],
               ].map(([key, label]) => (
                 <div className="admin-stat" key={key}>
-                  <strong>{stats.counts[key] ?? 0}</strong>
+                  <div className="admin-stat-top">
+                    <strong>{stats.counts[key] ?? 0}</strong>
+                    <span className="admin-stat-icon">
+                      <StatIcon kind={key} />
+                    </span>
+                  </div>
                   <span>{t(label)}</span>
                 </div>
               ))}
             </section>
             <div className="admin-two">
-              <section>
-                <h2 className="section-h">{t('facilitiesByCity')}</h2>
+              <section className="admin-card">
+                <div className="admin-card-head">
+                  <h2 className="admin-card-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10" /><line x1="12" y1="20" x2="12" y2="4" /><line x1="6" y1="20" x2="6" y2="14" /></svg>
+                    <span>{t('facilitiesByCity')}</span>
+                  </h2>
+                  <button type="button" className="admin-card-action" onClick={() => setTab('facilities')}>
+                    View all →
+                  </button>
+                </div>
                 <Lists items={stats.facilities_by_city.map((row) => ({ label: row.city, count: row.count }))} none={t('noneYet')} />
               </section>
-              <section>
-                <h2 className="section-h">{t('billVerdicts')}</h2>
+              <section className="admin-card">
+                <div className="admin-card-head">
+                  <h2 className="admin-card-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></svg>
+                    <span>{t('billVerdicts')}</span>
+                  </h2>
+                  <button type="button" className="admin-card-action" onClick={() => setTab('analytics')}>
+                    View details →
+                  </button>
+                </div>
                 <Lists items={stats.bill_check_verdicts.map((row) => ({ label: row.verdict, count: row.count }))} none={t('noneYet')} />
               </section>
             </div>
-            <section>
-              <h2 className="section-h">{t('demandBySpecialty')}</h2>
+            <section className="admin-card">
+              <div className="admin-card-head">
+                <h2 className="admin-card-title">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /><line x1="12" y1="17" x2="12.01" y2="17" /></svg>
+                  <span>{t('demandBySpecialty')}</span>
+                </h2>
+              </div>
               <Lists items={stats.demand_by_specialty.map((row) => ({ label: pick(row.label, row.label_hi), count: row.count }))} none={t('noneYet')} />
             </section>
           </>

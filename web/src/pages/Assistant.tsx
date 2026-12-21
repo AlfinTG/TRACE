@@ -720,9 +720,13 @@ export default function Assistant() {
       }
       return;
     }
+    const setVoiceError = (msg: string | null) => {
+      if (agentMode) setAgentError(msg);
+      else setError(msg);
+    };
     const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SR) {
-      setError(
+      setVoiceError(
         lang === 'hi'
           ? 'इस ब्राउज़र में वॉइस इनपुट उपलब्ध नहीं है। कृपया Chrome या Edge का उपयोग करें।'
           : 'Voice input is not supported in this browser. Please try Chrome or Edge.'
@@ -738,9 +742,11 @@ export default function Assistant() {
     baseInputRef.current = currentText.trim();
     recognitionRef.current = rec;
     setListening(true);
-    if (agentMode) setAgentError(null);
-    else setError(null);
-    void startAudioMeter();
+    setVoiceError(null);
+
+    rec.onstart = () => {
+      void startAudioMeter();
+    };
 
     rec.onresult = (event: any) => {
       let transcript = '';
@@ -757,16 +763,22 @@ export default function Assistant() {
     rec.onerror = (event: any) => {
       const code = event?.error;
       if (code === 'not-allowed' || code === 'service-not-allowed') {
-        setError(
+        setVoiceError(
           lang === 'hi'
             ? 'माइक्रोफ़ोन की अनुमति नहीं मिली। कृपया ब्राउज़र सेटिंग में माइक चालू करें।'
             : 'Microphone access was denied. Please allow microphone permission in your browser.'
         );
       } else if (code === 'no-speech') {
-        setError(
+        setVoiceError(
           lang === 'hi'
             ? 'कोई आवाज़ सुनाई नहीं दी। कृपया फिर से बोलें।'
             : 'No speech detected. Please try speaking again.'
+        );
+      } else if (code === 'audio-capture') {
+        setVoiceError(
+          lang === 'hi'
+            ? 'माइक्रोफ़ोन उपलब्ध नहीं है। कृपया डिवाइस जाँचें।'
+            : 'No microphone was found. Please check your audio input device.'
         );
       }
       setListening(false);
