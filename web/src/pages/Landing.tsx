@@ -276,7 +276,6 @@ export default function Landing() {
         <header className="lp-hero" ref={heroRef}>
           <div className="lp-hero-bg-photo" aria-hidden="true" />
           <div className="lp-hero-inner">
-            <span className="lp-pill">Healthcare cost transparency</span>
             <h1 className="lp-serif lp-hero-title">Healthcare decisions deserve clarity.</h1>
             <p className="lp-hero-sub">
               Understand treatment costs, compare hospitals and make informed healthcare decisions with TRACE.
