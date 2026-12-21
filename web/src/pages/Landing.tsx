@@ -287,7 +287,6 @@ export default function Landing() {
             <a href="#top" className="lp-nav-link">Home</a>
             <a href="#assistant" className="lp-nav-link">Features</a>
             <a href="#estimator" className="lp-nav-link">How it works</a>
-            <Link to={appLink('/hospitals')} className="lp-nav-link">Hospitals</Link>
           </div>
 
           <div className="lp-nav-actions">
@@ -318,7 +317,6 @@ export default function Landing() {
             <a href="#top" onClick={() => setMobileOpen(false)}>Home</a>
             <a href="#assistant" onClick={() => setMobileOpen(false)}>Features</a>
             <a href="#estimator" onClick={() => setMobileOpen(false)}>How it works</a>
-            <Link to={appLink('/hospitals')} onClick={() => setMobileOpen(false)}>Hospitals</Link>
             {user ? (
               <Link to={user.role === 'admin' ? '/admin' : '/assistant'} onClick={() => setMobileOpen(false)}>
                 Open App
@@ -811,12 +809,12 @@ export default function Landing() {
                 <span style={{ color: '#FF6B57', fontWeight: 600, fontSize: '0.86rem' }}>Open Bill Checker →</span>
               </Link>
 
-              <Link to={appLink('/emergency')} className="lp-tool-card">
+              <Link to={appLink('/schemes')} className="lp-tool-card">
                 <div>
-                  <h3>Emergency Guide</h3>
-                  <p>Instant access to 112 / 108 numbers and nearest emergency-capable hospitals.</p>
+                  <h3>SchemeMatch</h3>
+                  <p>Discover eligible central &amp; Madhya Pradesh government healthcare schemes, required documents, and official verification links.</p>
                 </div>
-                <span style={{ color: '#FF6B57', fontWeight: 600, fontSize: '0.86rem' }}>Open Emergency →</span>
+                <span style={{ color: '#FF6B57', fontWeight: 600, fontSize: '0.86rem' }}>Open SchemeMatch →</span>
               </Link>
             </div>
           </div>

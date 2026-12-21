@@ -1,4 +1,4 @@
-export type IntentType = 'health' | 'hospitals' | 'cost' | 'report' | 'scheme' | 'bill' | 'clarify';
+export type IntentType = 'health' | 'hospitals' | 'cost' | 'report' | 'scheme' | 'bill' | 'care_plan' | 'clarify';
 
 export type StepId =
   | 'welcome'
@@ -24,7 +24,10 @@ export type StepId =
   | 'scheme_result'
   | 'bill_treatment'
   | 'bill_amount'
-  | 'bill_result';
+  | 'bill_result'
+  | 'care_plan_treatment'
+  | 'care_plan_city'
+  | 'care_plan_result';
 
 export type Alternate = { specialty: string; specialty_hi: string; name: string; confidence: number };
 
@@ -126,13 +129,14 @@ export type ChatTurn = {
   role: 'assistant' | 'patient';
   text?: string;
   textHi?: string;
-  kind?: 'welcome' | 'question' | 'triage' | 'hospitals' | 'cost' | 'report' | 'schemes' | 'bill';
+  kind?: 'welcome' | 'question' | 'triage' | 'hospitals' | 'cost' | 'report' | 'schemes' | 'bill' | 'care_plan';
   triage?: ChatReply;
   hospitals?: { items: HospitalPreview[]; city: string; specialty: string };
   estimate?: EstimateResult;
   report?: ReportResult;
   schemes?: { items: SchemePreview[]; state: string; supportType: string };
   bill?: BillCheckPreview;
+  care_plan?: { id: number; title: string; city: string; treatment: string; budget: number };
 };
 
 export type HealthContext = {
@@ -270,6 +274,9 @@ export const CLARIFY_INTENT_OPTIONS: { id: IntentType; label: string; labelHi: s
 /** Detect user intent accurately without defaulting unrelated requests to symptom assessment. */
 export function detectIntentFromText(text: string): IntentType {
   const low = text.toLowerCase();
+  if (/\b(care plan|create.*plan|treatment plan|make a plan|मेडिकल प्लान|केयर प्लान)\b/.test(low)) {
+    return 'care_plan';
+  }
   if (/\b(scheme|schemes|yojana|ayushman|pmjay|pm-jay|niramayam|subsidy|subsidised|financial help|financial assistance|free treatment|government health|health insurance|eligible|eligibility|benefit|benefits|योजना|आयुष्मान|सरकारी|बीमा|सहायता)\b/.test(low)) {
     return 'scheme';
   }

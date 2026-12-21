@@ -233,6 +233,7 @@ export function TriageResultCard({
   t,
   pick,
   onEstimateForSpecialty,
+  onNegativeFeedback,
 }: {
   reply: ChatReply;
   hospitals?: HospitalPreview[];
@@ -241,6 +242,7 @@ export function TriageResultCard({
   t: (k: string) => string;
   pick: (a?: string | null, b?: string | null) => string;
   onEstimateForSpecialty?: () => void;
+  onNegativeFeedback?: () => void;
 }) {
   if (reply.emergency) {
     return (
@@ -377,7 +379,7 @@ export function TriageResultCard({
           {lang === 'hi' ? 'उपचार यात्रा शुरू करें' : 'Start Journey'}
         </Link>
       </div>
-      <FeedbackWidget query={reply.query} logId={reply.log_id} lang={lang} />
+      <FeedbackWidget query={reply.query} logId={reply.log_id} lang={lang} onNegativeFeedback={onNegativeFeedback} />
       <p className="disclaimer-line">{pick(reply.disclaimer, reply.disclaimer_hi)}</p>
     </div>
   );
@@ -512,7 +514,7 @@ export function ReportResultCard({
   );
 }
 
-function FeedbackWidget({ query, logId, lang }: { query: string; logId?: number; lang: string }) {
+function FeedbackWidget({ query, logId, lang, onNegativeFeedback }: { query: string; logId?: number; lang: string; onNegativeFeedback?: () => void }) {
   const [vote, setVote] = useState<'up' | 'down' | null>(null);
   const [comment, setComment] = useState('');
   const [showComment, setShowComment] = useState(false);
@@ -536,7 +538,7 @@ function FeedbackWidget({ query, logId, lang }: { query: string; logId?: number;
         },
       });
       setSent(true);
-      setShowComment(false);
+      if (withComment || selectedVote === 'up') setShowComment(false);
     } catch (e) {
       if (e instanceof ApiError && e.status === 401) {
         setAuthPrompt(true);
@@ -568,6 +570,7 @@ function FeedbackWidget({ query, logId, lang }: { query: string; logId?: number;
             setVote('down');
             setShowComment(true);
             void submitFeedback('down');
+            onNegativeFeedback?.();
           }}
         >
           👎 {lang === 'hi' ? 'नहीं' : 'No'}

@@ -23,10 +23,14 @@ export default function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  function go(user: User) {
+  function go(user: User, forceAdmin = false) {
     setUser(user);
+    if (forceAdmin && user.role === 'admin') {
+      navigate('/admin');
+      return;
+    }
     if (next && next.startsWith('/')) navigate(next);
-    else navigate(user.role === 'admin' ? '/admin' : '/assistant');
+    else navigate('/assistant');
   }
 
   function unlockSpeechAudio() {
@@ -65,7 +69,13 @@ export default function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
     setError(null);
     try {
       const data = await api<{ user: User }>('/auth/login', { method: 'POST', body: DEMO[kind] });
-      go(data.user);
+      if (kind === 'admin') {
+        sessionStorage.setItem('trace_demo_admin_unlocked', '1');
+        go(data.user, true);
+      } else {
+        sessionStorage.removeItem('trace_demo_admin_unlocked');
+        go(data.user);
+      }
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Demo sign-in failed. Please try again.');
     } finally {

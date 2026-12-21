@@ -294,6 +294,13 @@ def _needs_clarification(session: AgentSession, current_message: str, db: Sessio
                 ["Cardiology", "Orthopedics", "Government / Budget", "Private / All"],
             )
 
+    # Care Plan follow-up if treatment/goal is missing
+    if re.search(r"\b(care plan|create.*plan|treatment plan)\b", lower) and not has_treatment and ctx["specialty"] is None:
+        return (
+            "Which treatment or health goal should I create this Care Plan for?",
+            ["Knee replacement in Indore", "Cataract surgery in Bhopal", "Diabetes annual care"],
+        )
+
     # 6. Broad care-organization request
     is_broad_organize = any(k in lower for k in ("organize", "coordinate", "plan my", "help me", "father", "mother", "family"))
     if not is_broad_organize:
@@ -727,7 +734,7 @@ def _plan_steps(objective: str, surface: str, user: User, db: Session) -> tuple[
             },
         ]
 
-    if any(k in lower for k in ("care plan", "budget")):
+    if re.search(r"\b(care plan|create.*plan|treatment plan|budget)\b", lower):
         slug = _match_treatment_slug(objective)
         return "care_plan_creation", [
             {

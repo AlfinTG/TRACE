@@ -55,10 +55,18 @@ function Shell({ children }: { children: React.ReactNode }) {
   );
 }
 
+function LandingGate() {
+  const { user, loading } = useAuth();
+  if (!loading && user) {
+    return <Navigate to="/assistant" replace />;
+  }
+  return <Landing />;
+}
+
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<Landing />} />
+      <Route path="/" element={<LandingGate />} />
       <Route path="/login" element={<AuthPage mode="login" />} />
       <Route path="/signup" element={<AuthPage mode="signup" />} />
       <Route path="/admin" element={<Admin />} />

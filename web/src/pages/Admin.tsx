@@ -105,7 +105,7 @@ export default function Admin() {
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
-  const isAdmin = user?.role === 'admin';
+  const isAdmin = user?.role === 'admin' && sessionStorage.getItem('trace_demo_admin_unlocked') === '1';
 
   async function loadAll() {
     if (!isAdmin) return;

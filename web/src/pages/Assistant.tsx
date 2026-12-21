@@ -579,6 +579,65 @@ export default function Assistant() {
       return;
     }
 
+    if (intent === 'care_plan') {
+      const low = (initialFreeText || '').toLowerCase();
+      const matchedTr = treatments.find((tr) => low.includes(tr.name.toLowerCase().split(' ')[0]));
+      const hasBhopal = low.includes('bhopal');
+      const hasIndore = low.includes('indore');
+      if (matchedTr && (hasBhopal || hasIndore)) {
+        const chosenCity = hasBhopal ? 'Bhopal' : 'Indore';
+        pushSnapshot((prev) => ({
+          ...prev,
+          intent: 'care_plan',
+          treatmentId: matchedTr.id,
+          city: chosenCity,
+          turns: [
+            ...prev.turns,
+            { id: nextId(), role: 'patient', text: initialFreeText || 'Create a care plan', textHi: initialFreeText || 'केयर प्लान बनाएँ' },
+          ],
+        }));
+        await finishCarePlan(matchedTr.id, chosenCity, pick(matchedTr.name, matchedTr.name_hi), matchedTr.name_hi, true);
+        return;
+      }
+      if (matchedTr) {
+        pushSnapshot((prev) => ({
+          ...prev,
+          intent: 'care_plan',
+          treatmentId: matchedTr.id,
+          step: 'care_plan_city',
+          turns: [
+            ...prev.turns,
+            { id: nextId(), role: 'patient', text: initialFreeText || 'Create a care plan', textHi: initialFreeText || 'केयर प्लान बनाएँ' },
+            {
+              id: nextId(),
+              role: 'assistant',
+              kind: 'question',
+              text: `Which city is this Care Plan for (${pick(matchedTr.name, matchedTr.name_hi)})?`,
+              textHi: `यह केयर प्लान किस शहर के लिए है (${matchedTr.name_hi})?`,
+            },
+          ],
+        }));
+        return;
+      }
+      pushSnapshot((prev) => ({
+        ...prev,
+        intent: 'care_plan',
+        step: 'care_plan_treatment',
+        turns: [
+          ...prev.turns,
+          { id: nextId(), role: 'patient', text: initialFreeText || 'Create a care plan', textHi: initialFreeText || 'केयर प्लान बनाएँ' },
+          {
+            id: nextId(),
+            role: 'assistant',
+            kind: 'question',
+            text: 'Which treatment or health goal should I create this Care Plan for?',
+            textHi: 'आप किस इलाज या स्वास्थ्य लक्ष्य के लिए केयर प्लान बनाना चाहते हैं?',
+          },
+        ],
+      }));
+      return;
+    }
+
     if (intent === 'clarify') {
       pushSnapshot((prev) => ({
         ...prev,
@@ -796,6 +855,97 @@ export default function Assistant() {
         },
       ],
     }));
+  }
+
+  async function handleCarePlanTreatment(tr: Treatment) {
+    if (busy) return;
+    pushSnapshot((prev) => ({
+      ...prev,
+      intent: 'care_plan',
+      treatmentId: tr.id,
+      step: 'care_plan_city',
+      turns: [
+        ...prev.turns,
+        { id: nextId(), role: 'patient', text: tr.name, textHi: tr.name_hi },
+        {
+          id: nextId(),
+          role: 'assistant',
+          kind: 'question',
+          text: 'Which city should I use for the Care Plan budget — Indore or Bhopal?',
+          textHi: 'केयर प्लान के बजट के लिए कौन सा शहर चुनें — इंदौर या भोपाल?',
+        },
+      ],
+    }));
+  }
+
+  async function finishCarePlan(treatmentId: string, cityName: string, label: string, labelHi: string, skipUserTurn = false) {
+    if (busy) return;
+    if (!user) {
+      pushSnapshot((prev) => ({
+        ...prev,
+        intent: 'care_plan',
+        step: 'care_plan_result',
+        turns: [
+          ...prev.turns,
+          ...(skipUserTurn ? [] : [{ id: nextId(), role: 'patient' as const, text: label, textHi: labelHi }]),
+          {
+            id: nextId(),
+            role: 'assistant',
+            kind: 'question',
+            text: 'Please sign in to save a Care Plan to your TRACE account.',
+            textHi: 'केयर प्लान सहेजने के लिए कृपया साइन इन करें।',
+          },
+        ],
+      }));
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const est = await api<EstimateResult>('/estimate', {
+        method: 'POST',
+        body: { treatment_id: treatmentId, city: cityName.toLowerCase(), hospital_type: 'private', room_class: 'semi_private' },
+      });
+      const trObj = treatments.find((tr) => tr.id === treatmentId);
+      const title = `${trObj?.name || treatmentId.replace(/_/g, ' ')} Care Plan`;
+      const created = await api<{ plan: { id: number; title: string; city: string; treatment_slug: string; budget: number } }>('/plans', {
+        method: 'POST',
+        body: {
+          title,
+          patient_relation: 'Self',
+          treatment_id: treatmentId,
+          city: cityName,
+          budget: Math.round(est.mid || 0),
+          notes: 'Created from TRACE Assistant',
+        },
+      });
+      pushSnapshot((prev) => ({
+        ...prev,
+        intent: 'care_plan',
+        city: cityName,
+        step: 'care_plan_result',
+        turns: [
+          ...prev.turns,
+          ...(skipUserTurn ? [] : [{ id: nextId(), role: 'patient' as const, text: label, textHi: labelHi }]),
+          {
+            id: nextId(),
+            role: 'assistant',
+            kind: 'care_plan',
+            care_plan: {
+              id: created.plan.id,
+              title: created.plan.title,
+              city: created.plan.city,
+              treatment: trObj?.name || treatmentId,
+              budget: created.plan.budget,
+            },
+          },
+        ],
+      }));
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Could not create Care Plan.');
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function finishBillCheck(treatmentId: string, amount: number, displayText?: string) {
@@ -1243,6 +1393,20 @@ export default function Assistant() {
       return;
     }
 
+    if (snap.step === 'care_plan_treatment') {
+      const matched = treatments.find((tr) => message.toLowerCase().includes(tr.name.toLowerCase().split(' ')[0])) || treatments[0];
+      setInput('');
+      if (matched) await handleCarePlanTreatment(matched);
+      return;
+    }
+
+    if (snap.step === 'care_plan_city') {
+      setInput('');
+      const cityChoice = message.toLowerCase().includes('bhopal') ? CITY_OPTIONS[1] : CITY_OPTIONS[0];
+      await finishCarePlan(snap.treatmentId, cityChoice.value, cityChoice.label, cityChoice.labelHi);
+      return;
+    }
+
     if (snap.step === 'bill_treatment') {
       const matched = treatments.find((tr) => message.toLowerCase().includes(tr.name.toLowerCase().split(' ')[0])) || treatments[0];
       setInput('');
@@ -1569,6 +1733,35 @@ export default function Assistant() {
         <div className="chips">
           {SCHEME_TREATMENT_OPTIONS.map((opt) => (
             <button key={opt.id} type="button" className="chip" onClick={() => void handleSchemeTreatment(opt)}>
+              {lang === 'hi' ? opt.labelHi : opt.label}
+            </button>
+          ))}
+        </div>
+      );
+    }
+
+    if (step === 'care_plan_treatment') {
+      return (
+        <div className="chips">
+          {treatments.slice(0, 6).map((tr) => (
+            <button key={tr.id} type="button" className="chip" onClick={() => void handleCarePlanTreatment(tr)}>
+              {pick(tr.name, tr.name_hi)}
+            </button>
+          ))}
+        </div>
+      );
+    }
+
+    if (step === 'care_plan_city') {
+      return (
+        <div className="chips">
+          {CITY_OPTIONS.map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              className="chip"
+              onClick={() => void finishCarePlan(snap.treatmentId, opt.value, opt.label, opt.labelHi)}
+            >
               {lang === 'hi' ? opt.labelHi : opt.label}
             </button>
           ))}
@@ -2506,7 +2699,37 @@ export default function Assistant() {
                           t={t}
                           pick={pick}
                           onEstimateForSpecialty={() => void selectIntent('cost')}
+                          onNegativeFeedback={() => {
+                            pushSnapshot((prev) => ({
+                              ...prev,
+                              step: 'clarify_intent',
+                              turns: [
+                                ...prev.turns,
+                                {
+                                  id: nextId(),
+                                  role: 'assistant',
+                                  kind: 'question',
+                                  text: "I'm sorry that wasn't quite what you needed. What would you like me to clarify or help with instead?",
+                                  textHi: 'क्षमा करें, यह आपकी अपेक्षा के अनुसार नहीं था। बताइए मैं आपकी किस तरह बेहतर मदद कर सकता हूँ?',
+                                },
+                              ],
+                            }));
+                          }}
                         />
+                      </div>
+                    );
+                  }
+
+                  if (turn.kind === 'care_plan' && turn.care_plan) {
+                    return (
+                      <div className="bubble bubble-bot ga-msg-in" key={turn.id}>
+                        <p style={{ margin: '0 0 6px', fontWeight: 700 }}>{turn.care_plan.title}</p>
+                        <p className="muted" style={{ margin: '0 0 10px', fontSize: '0.88rem' }}>
+                          {turn.care_plan.city} • Budget: ₹{Number(turn.care_plan.budget || 0).toLocaleString('en-IN')}
+                        </p>
+                        <Link to={`/plans/${turn.care_plan.id}`} className="btn btn-primary btn-small">
+                          {lang === 'hi' ? 'केयर प्लान खोलें' : 'Open Care Plan'}
+                        </Link>
                       </div>
                     );
                   }

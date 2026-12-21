@@ -82,8 +82,9 @@ export function TraceLogo({ size = 32 }: { size?: number }) {
 }
 
 export function Brand() {
+  const { user } = useAuth();
   return (
-    <Link to="/" className="brand" aria-label="TRACE home">
+    <Link to={user ? '/assistant' : '/'} className="brand" aria-label="TRACE home">
       <span className="brand-mark" style={{ background: 'transparent', boxShadow: 'none', paddingTop: 0, width: 36, height: 36 }} aria-hidden="true">
         <TraceLogo size={34} />
       </span>
@@ -242,16 +243,6 @@ export function AppHeader() {
                     onClick={() => setDeckOpen(false)}
                   >
                     Provider
-                  </NavLink>
-                ) : null}
-                {user?.role === 'admin' ? (
-                  <NavLink
-                    to="/admin"
-                    role="menuitem"
-                    className={({ isActive }) => `nav-deck-item ${isActive ? 'is-active' : ''}`}
-                    onClick={() => setDeckOpen(false)}
-                  >
-                    {t('admin')}
                   </NavLink>
                 ) : null}
               </div>
@@ -540,11 +531,6 @@ export function AppShell({ children }: { children: ReactNode }) {
               {user?.role === 'staff' || user?.role === 'admin' ? (
                 <Link to="/provider" className="more-link">
                   Provider Agent
-                </Link>
-              ) : null}
-              {user?.role === 'admin' ? (
-                <Link to="/admin" className="more-link">
-                  {t('admin')}
                 </Link>
               ) : null}
             </div>
