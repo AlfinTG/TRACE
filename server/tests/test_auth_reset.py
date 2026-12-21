@@ -30,6 +30,7 @@ def test_forgot_password_neutral_for_unknown_and_known(client):
 
 
 def test_forgot_password_rate_limit(client):
+    # Repeated calls should eventually be rate limited.
     statuses = []
     for _ in range(8):
         r = client.post("/api/auth/forgot-password", json={"email": "patient@trace.demo"})
@@ -43,6 +44,7 @@ def test_reset_token_expiry_rejected(client):
     assert r.status_code == 201, r.text
     token = r.json()["reset_token"]
 
+    # Expire the token directly in the database.
     db = SessionLocal()
     try:
         row = db.query(PasswordResetToken).order_by(PasswordResetToken.id.desc()).first()
@@ -63,6 +65,7 @@ def test_reset_token_works_when_valid(client):
     token = r.json()["reset_token"]
     rr = client.post("/api/auth/reset-password", json={"token": token, "new_password": "TracePatient#2026"})
     assert rr.status_code == 200, rr.text
+    # Restore demo password for later tests.
     _login(client, {"email": "admin@trace.demo", "password": "TraceAdmin#2026"})
     r2 = client.post("/api/admin/password-resets/issue", json={"email": "patient@trace.demo"})
     t2 = r2.json()["reset_token"]
