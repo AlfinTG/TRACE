@@ -48,6 +48,7 @@ def create_session(db: Session, user: User) -> str:
 
 def set_session_cookie(response: Response, request: Request, token: str) -> None:
     secure = COOKIE_SECURE == "true" or (COOKIE_SECURE == "auto" and request.url.scheme == "https")
+    # HttpOnly and SameSite=Lax are always set below.
     response.set_cookie(
         key=SESSION_COOKIE,
         value=token,
