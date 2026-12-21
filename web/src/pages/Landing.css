@@ -897,6 +897,20 @@
   position: relative;
 }
 
+.lp-final-bg-photo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image: url('/images/cta-bg.jpg');
+  background-size: cover;
+  background-position: center;
+  opacity: 0.14;
+  filter: saturate(0.5) contrast(1.02);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+          mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  pointer-events: none;
+}
+
 .lp-final-title {
   margin: 0 auto 16px;
   max-width: 16ch;

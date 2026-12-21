@@ -730,6 +730,7 @@ export default function Landing() {
 
         {/* FINAL CTA */}
         <section className="lp-final-cta" ref={ctaRef}>
+          <div className="lp-final-bg-photo" aria-hidden="true" />
           <div className="lp-container lp-reveal">
             <p className="lp-eyebrow">Ready to begin</p>
             <h2 className="lp-serif lp-final-title">Make your next healthcare decision with clarity.</h2>
