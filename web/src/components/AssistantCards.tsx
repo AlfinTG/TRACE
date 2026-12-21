@@ -414,13 +414,13 @@ function FeedbackWidget({ query, logId, lang }: { query: string; logId?: number;
     try {
       await api('/assistant/feedback', {
         method: 'POST',
-        body: JSON.stringify({
+        body: {
           triage_log_id: logId,
           question: query,
           vote: selectedVote,
           comment: withComment ? comment.trim() : '',
           model_version: 'triage_v2',
-        }),
+        },
       });
       setSent(true);
       setShowComment(false);
