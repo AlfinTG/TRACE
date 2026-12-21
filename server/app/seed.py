@@ -39,6 +39,7 @@ def seed_users(db: Session) -> dict:
     for email, name, password, role in [
         (DEMO_PATIENT_EMAIL, "Demo Patient", DEMO_PATIENT_PASSWORD, "patient"),
         (DEMO_ADMIN_EMAIL, "TRACE Admin", DEMO_ADMIN_PASSWORD, "admin"),
+        ("staff@trace.demo", "TRACE Staff", "TraceStaff#2026", "staff"),
     ]:
         existing = db.scalar(select(User).where(User.email == email))
         if existing is None:
@@ -142,8 +143,26 @@ def seed_demo_plan(db: Session) -> bool:
     return True
 
 
+def migrate_roles(db: Session) -> int:
+    """Backfill role for existing users; keeps demo accounts working."""
+    count = 0
+    for user in db.scalars(select(User)):
+        if not user.role:
+            user.role = "patient"
+            count += 1
+    # Keep demo accounts' roles correct even if they were changed.
+    for email, role in [(DEMO_PATIENT_EMAIL, "patient"), (DEMO_ADMIN_EMAIL, "admin")]:
+        u = db.scalar(select(User).where(User.email == email))
+        if u is not None and u.role != role:
+            u.role = role
+            count += 1
+    db.commit()
+    return count
+
+
 def seed_database(db: Session) -> dict:
     users = seed_users(db)
+    migrate_roles(db)
     facilities = seed_facilities(db)
     prices = seed_prices(db)
     demo_plan = seed_demo_plan(db)
