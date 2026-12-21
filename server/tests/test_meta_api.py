@@ -4,6 +4,10 @@ from __future__ import annotations
 from conftest import DEMO_ADMIN, DEMO_PATIENT
 
 
+# ---------------------------------------------------------------------------
+# Health and meta
+# ---------------------------------------------------------------------------
+
 def test_health_and_model_card(client):
     h = client.get("/api/health")
     assert h.status_code == 200
@@ -31,6 +35,10 @@ def test_health_and_model_card(client):
     assert "synthetic" in sources["synthetic_data_disclosure"].lower()
     assert len(sources["sources"]) >= 2
 
+
+# ---------------------------------------------------------------------------
+# Auth
+# ---------------------------------------------------------------------------
 
 def test_register_login_logout_flow(client):
     assert client.get("/api/auth/me").status_code == 401
@@ -71,6 +79,10 @@ def test_demo_accounts_work(client):
     assert r.json()["user"]["role"] == "admin"
 
 
+# ---------------------------------------------------------------------------
+# Assistant
+# ---------------------------------------------------------------------------
+
 def test_assistant_emergency_card_comes_first(client):
     r = client.post("/api/assistant/chat", json={"message": "I have severe chest pain and sweating", "lang": "en"})
     assert r.status_code == 200
@@ -100,6 +112,10 @@ def test_assistant_knee_pain_english_and_hindi(client):
     assert low["specialty"] == "general_medicine"
 
 
+# ---------------------------------------------------------------------------
+# Estimator
+# ---------------------------------------------------------------------------
+
 def test_estimate_endpoint_range_and_validation(client):
     r = client.post("/api/estimate", json={"treatment_id": "knee_replacement", "city": "indore", "hospital_type": "private", "room_class": "semi_private"})
     assert r.status_code == 200
@@ -118,6 +134,10 @@ def test_estimate_endpoint_range_and_validation(client):
     assert coerced["room_class"] == "general"
     assert coerced["room_class_coerced"] is True
 
+
+# ---------------------------------------------------------------------------
+# Hospital discovery
+# ---------------------------------------------------------------------------
 
 def test_hospital_list_and_filters(client):
     indore = client.get("/api/hospitals", params={"city": "Indore"}).json()
@@ -157,6 +177,10 @@ def test_hospital_detail_has_sample_prices_and_doctors(client):
     assert "sample" in body["sample_note"].lower()
     assert client.get("/api/hospitals/999999").status_code == 404
 
+
+# ---------------------------------------------------------------------------
+# Compare
+# ---------------------------------------------------------------------------
 
 def _indore_ids(client) -> list[int]:
     items = client.get("/api/hospitals", params={"city": "Indore"}).json()["items"]
@@ -199,6 +223,10 @@ def test_compare_validation(client):
     assert client.post("/api/compare", json={"treatment_id": "knee_replacement", "hospital_ids": [ids[0], 999999], "priority": "lowest_cost"}).status_code == 404
 
 
+# ---------------------------------------------------------------------------
+# Bill Check
+# ---------------------------------------------------------------------------
+
 def test_bill_check_endpoint_verdicts(client):
     inflated = client.post("/api/bill-check", json={"treatment_id": "knee_replacement", "city": "indore", "hospital_type": "private", "quoted_total": 420000})
     assert inflated.status_code == 200
@@ -214,6 +242,10 @@ def test_bill_check_endpoint_verdicts(client):
     bad = client.post("/api/bill-check", json={"treatment_id": "cataract_surgery", "city": "indore", "hospital_type": "trust", "quoted_total": 0})
     assert bad.status_code == 422
 
+
+# ---------------------------------------------------------------------------
+# Report reader
+# ---------------------------------------------------------------------------
 
 def test_report_samples_and_summarize(client):
     samples = client.get("/api/reports/samples").json()["samples"]
