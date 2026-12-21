@@ -245,3 +245,93 @@ class FamilyMember(Base):
     city: Mapped[str] = mapped_column(String(60), default="Indore")
     conditions: Mapped[str] = mapped_column(String(300), default="")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class TreatmentJourney(Base):
+    __tablename__ = "treatment_journeys"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    title: Mapped[str] = mapped_column(String(160))
+    condition: Mapped[str] = mapped_column(String(120), default="")
+    treatment_slug: Mapped[str] = mapped_column(String(80), default="")
+    hospital_id: Mapped[int | None] = mapped_column(ForeignKey("facilities.id", ondelete="SET NULL"), nullable=True)
+    hospital_name: Mapped[str] = mapped_column(String(160), default="")
+    doctor_name: Mapped[str] = mapped_column(String(120), default="")
+    care_plan_id: Mapped[int | None] = mapped_column(ForeignKey("care_plans.id", ondelete="SET NULL"), nullable=True)
+    description: Mapped[str] = mapped_column(Text, default="")
+    start_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    expected_end_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    status: Mapped[str] = mapped_column(String(20), default="planned", index=True)  # planned | ongoing | completed | paused | cancelled
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
+
+    milestones: Mapped[list["JourneyMilestone"]] = relationship(back_populates="journey", cascade="all, delete-orphan")
+    appointments: Mapped[list["JourneyAppointment"]] = relationship(back_populates="journey", cascade="all, delete-orphan")
+    expenses: Mapped[list["JourneyExpense"]] = relationship(back_populates="journey", cascade="all, delete-orphan")
+    documents: Mapped[list["JourneyDocument"]] = relationship(back_populates="journey", cascade="all, delete-orphan")
+
+
+class JourneyMilestone(Base):
+    __tablename__ = "journey_milestones"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    journey_id: Mapped[int] = mapped_column(ForeignKey("treatment_journeys.id", ondelete="CASCADE"), index=True)
+    title: Mapped[str] = mapped_column(String(180))
+    description: Mapped[str] = mapped_column(Text, default="")
+    category: Mapped[str] = mapped_column(String(60), default="initial_consultation")
+    scheduled_date: Mapped[date | None] = mapped_column(Date, nullable=True, index=True)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    status: Mapped[str] = mapped_column(String(20), default="upcoming", index=True)  # upcoming | in_progress | completed | skipped | cancelled
+    notes: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
+
+    journey: Mapped[TreatmentJourney] = relationship(back_populates="milestones")
+
+
+class JourneyAppointment(Base):
+    __tablename__ = "journey_appointments"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    journey_id: Mapped[int] = mapped_column(ForeignKey("treatment_journeys.id", ondelete="CASCADE"), index=True)
+    doctor_name: Mapped[str] = mapped_column(String(120))
+    hospital_name: Mapped[str] = mapped_column(String(160), default="")
+    appointment_date: Mapped[date] = mapped_column(Date, index=True)
+    appointment_time: Mapped[str] = mapped_column(String(20), default="")
+    appointment_type: Mapped[str] = mapped_column(String(60), default="consultation")
+    notes: Mapped[str] = mapped_column(Text, default="")
+    status: Mapped[str] = mapped_column(String(20), default="scheduled", index=True)  # scheduled | completed | cancelled | rescheduled
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
+
+    journey: Mapped[TreatmentJourney] = relationship(back_populates="appointments")
+
+
+class JourneyExpense(Base):
+    __tablename__ = "journey_expenses"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    journey_id: Mapped[int] = mapped_column(ForeignKey("treatment_journeys.id", ondelete="CASCADE"), index=True)
+    milestone_id: Mapped[int | None] = mapped_column(ForeignKey("journey_milestones.id", ondelete="SET NULL"), nullable=True, index=True)
+    title: Mapped[str] = mapped_column(String(180))
+    category: Mapped[str] = mapped_column(String(60), default="other", index=True)
+    amount: Mapped[int] = mapped_column(Integer)
+    expense_date: Mapped[date] = mapped_column(Date, index=True)
+    description: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
+
+    journey: Mapped[TreatmentJourney] = relationship(back_populates="expenses")
+
+
+class JourneyDocument(Base):
+    __tablename__ = "journey_documents"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    journey_id: Mapped[int] = mapped_column(ForeignKey("treatment_journeys.id", ondelete="CASCADE"), index=True)
+    milestone_id: Mapped[int | None] = mapped_column(ForeignKey("journey_milestones.id", ondelete="SET NULL"), nullable=True, index=True)
+    title: Mapped[str] = mapped_column(String(180))
+    document_type: Mapped[str] = mapped_column(String(60), default="other")
+    document_reference: Mapped[str] = mapped_column(String(260), default="")
+    file_name: Mapped[str] = mapped_column(String(180), default="")
+    mime_type: Mapped[str] = mapped_column(String(100), default="text/plain")
+    file_size: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
+
+    journey: Mapped[TreatmentJourney] = relationship(back_populates="documents")

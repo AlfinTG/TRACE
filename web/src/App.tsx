@@ -9,6 +9,8 @@ import Emergency from './pages/Emergency';
 import Estimator from './pages/Estimator';
 import HospitalDetail from './pages/HospitalDetail';
 import Hospitals from './pages/Hospitals';
+import JourneyDetail from './pages/JourneyDetail';
+import Journeys from './pages/Journeys';
 import Landing from './pages/Landing';
 import ModelCard from './pages/ModelCard';
 import PlanDetail from './pages/PlanDetail';
@@ -44,6 +46,8 @@ export default function App() {
       <Route path="/bill-check" element={<Shell><BillCheck /></Shell>} />
       <Route path="/plans" element={<Shell><Plans /></Shell>} />
       <Route path="/plans/:id" element={<Shell><PlanDetail /></Shell>} />
+      <Route path="/journeys" element={<Shell><Journeys /></Shell>} />
+      <Route path="/journeys/:id" element={<Shell><JourneyDetail /></Shell>} />
       <Route path="/reports" element={<Shell><Reports /></Shell>} />
       <Route path="/profile" element={<Shell><Profile /></Shell>} />
       <Route path="/sources" element={<Shell><Sources /></Shell>} />

@@ -274,6 +274,14 @@ export function TriageResultCard({
         <Link className="btn btn-ghost btn-small" to={`/plans?city=${city.toLowerCase()}`}>
           {lang === 'hi' ? 'केयर प्लान बनाएँ' : 'Build Care Plan'}
         </Link>
+        <Link
+          className="btn btn-ghost btn-small"
+          to={`/journeys?condition=${encodeURIComponent(reply.specialty || '')}&title=${encodeURIComponent(
+            reply.specialty ? `${reply.specialty.replace(/_/g, ' ')} care journey` : 'Treatment journey'
+          )}${hospitals && hospitals[0] ? `&hospital_id=${hospitals[0].id}` : ''}`}
+        >
+          {lang === 'hi' ? 'उपचार यात्रा शुरू करें' : 'Start Journey'}
+        </Link>
       </div>
       <FeedbackWidget query={reply.query} logId={reply.log_id} lang={lang} />
       <p className="disclaimer-line">{pick(reply.disclaimer, reply.disclaimer_hi)}</p>
@@ -363,6 +371,14 @@ export function CostResultCard({
         </Link>
         <Link className="btn btn-ghost btn-small" to={`/hospitals?city=${estimate.city}`}>
           {t('findHospitals')}
+        </Link>
+        <Link
+          className="btn btn-ghost btn-small"
+          to={`/journeys?treatment=${encodeURIComponent(estimate.treatment_id)}&title=${encodeURIComponent(
+            `${estimate.treatment_name} (${estimate.city})`
+          )}`}
+        >
+          {lang === 'hi' ? 'उपचार यात्रा शुरू करें' : 'Start Journey'}
         </Link>
       </div>
       <p className="disclaimer-line">{pick(estimate.disclaimer, estimate.disclaimer_hi)}</p>

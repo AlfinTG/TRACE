@@ -115,6 +115,9 @@ export default function HospitalDetail() {
           <Link to={`/compare?treatment=knee_replacement&city=${facility.city.toLowerCase()}`} className="btn btn-ghost btn-small">
             {t('navCompare')}
           </Link>
+          <Link to={`/journeys?hospital_id=${facility.id}`} className="btn btn-ghost btn-small">
+            {lang === 'hi' ? 'उपचार यात्रा शुरू करें' : 'Start Treatment Journey'}
+          </Link>
           <button type="button" className={`btn btn-small ${saved ? 'btn-primary' : 'btn-ghost'}`} onClick={toggleSave} disabled={saveBusy}>
             {saved ? (lang === 'hi' ? 'सहेजा गया' : 'Saved') : (lang === 'hi' ? 'अस्पताल सहेजें' : 'Save hospital')}
           </button>

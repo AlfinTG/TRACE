@@ -213,16 +213,23 @@ def train(seed: int = 42, reps: int = 10) -> dict:
     return metrics
 
 
+import threading
+
+_LOAD_LOCK = threading.Lock()
+
+
 def load():
     global _MODEL, _METRICS
     if _MODEL is None:
-        from .train import ensure_trained
+        with _LOAD_LOCK:
+            if _MODEL is None:
+                from .train import ensure_trained
 
-        ensure_trained()
-        import joblib
+                ensure_trained()
+                import joblib
 
-        _MODEL = joblib.load(ARTIFACTS_DIR / "cost_model.joblib")
-        _METRICS = json.loads((ARTIFACTS_DIR / "cost_metrics.json").read_text(encoding="utf-8"))
+                _MODEL = joblib.load(ARTIFACTS_DIR / "cost_model.joblib")
+                _METRICS = json.loads((ARTIFACTS_DIR / "cost_metrics.json").read_text(encoding="utf-8"))
     return _MODEL, _METRICS
 
 

@@ -927,6 +927,7 @@ export default function Assistant() {
 
   return (
     <div className="page assistant-page">
+      <div className="assistant-bg-photo" aria-hidden="true" />
       <div className={`ga-shell ${isWelcome ? 'ga-shell--welcome' : 'ga-shell--chat'}`}>
         {isWelcome ? (
           <>

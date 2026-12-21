@@ -154,16 +154,23 @@ def train() -> dict:
     return metrics
 
 
+import threading
+
+_LOAD_LOCK = threading.Lock()
+
+
 def load():
     global _PIPELINE, _METRICS
     if _PIPELINE is None:
-        from .train import ensure_trained
+        with _LOAD_LOCK:
+            if _PIPELINE is None:
+                from .train import ensure_trained
 
-        ensure_trained()
-        import joblib
+                ensure_trained()
+                import joblib
 
-        _PIPELINE = joblib.load(ARTIFACTS_DIR / "triage_model.joblib")
-        _METRICS = json.loads((ARTIFACTS_DIR / "triage_metrics.json").read_text(encoding="utf-8"))
+                _PIPELINE = joblib.load(ARTIFACTS_DIR / "triage_model.joblib")
+                _METRICS = json.loads((ARTIFACTS_DIR / "triage_metrics.json").read_text(encoding="utf-8"))
     return _PIPELINE, _METRICS
 
 

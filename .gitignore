@@ -3,6 +3,7 @@
 __pycache__/
 *.pyc
 server/trace.db
+server/uploads/
 server/.pytest_cache/
 server/ai/artifacts/
 data/cost_training.csv

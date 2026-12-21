@@ -143,28 +143,56 @@ const desktopLinks = [
   { to: '/assistant', key: 'navAssistant' },
   { to: '/estimator', key: 'navEstimator' },
   { to: '/hospitals', key: 'navHospitals' },
+  { to: '/journeys', key: 'navJourneys' },
+  { to: '/plans', key: 'navPlans' },
+];
+
+const deckLinks = [
   { to: '/compare', key: 'navCompare' },
   { to: '/bill-check', key: 'navBillCheck' },
-  { to: '/plans', key: 'navPlans' },
   { to: '/reports', key: 'navReports' },
+  { to: '/emergency', key: 'navEmergency' },
+  { to: '/profile', key: 'navProfile' },
+  { to: '/sources', key: 'navSources' },
+  { to: '/model-card', key: 'navModelCard' },
 ];
 
 export function AppHeader() {
   const { t, lang } = useI18n();
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchOpen, setSearchOpen] = useState(false);
+  const [deckOpen, setDeckOpen] = useState(false);
+  const deckRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setDeckOpen(false);
+  }, [location.pathname]);
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setSearchOpen((prev) => !prev);
+      } else if (e.key === 'Escape') {
+        setDeckOpen(false);
+      }
+    }
+    function onClickOutside(e: MouseEvent) {
+      if (deckRef.current && !deckRef.current.contains(e.target as Node)) {
+        setDeckOpen(false);
       }
     }
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener('mousedown', onClickOutside);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('mousedown', onClickOutside);
+    };
   }, []);
+
+  const isDeckActive = deckLinks.some((d) => location.pathname.startsWith(d.to));
 
   return (
     <>
@@ -176,6 +204,35 @@ export function AppHeader() {
               {t(link.key)}
             </NavLink>
           ))}
+          <div className="nav-deck-wrap" ref={deckRef}>
+            <button
+              type="button"
+              className={`navlink nav-deck-trigger ${isDeckActive || deckOpen ? 'navlink-active' : ''}`}
+              aria-expanded={deckOpen}
+              aria-haspopup="menu"
+              onClick={() => setDeckOpen((v) => !v)}
+            >
+              <span>{t('more')}</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+            {deckOpen ? (
+              <div className="nav-deck-panel" role="menu" aria-label={t('more')}>
+                {deckLinks.map((item) => (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    role="menuitem"
+                    className={({ isActive }) => `nav-deck-item ${isActive ? 'is-active' : ''}`}
+                    onClick={() => setDeckOpen(false)}
+                  >
+                    {t(item.key)}
+                  </NavLink>
+                ))}
+              </div>
+            ) : null}
+          </div>
         </nav>
         <div className="top-actions">
           <button
@@ -261,6 +318,7 @@ function GlobalSearchModal({ onClose }: { onClose: () => void }) {
       { id: 'p-compare', label: t('navCompare'), sub: lang === 'hi' ? 'पेज' : 'Page', to: '/compare', kind: 'page' },
       { id: 'p-bill', label: t('navBillCheck'), sub: lang === 'hi' ? 'पेज' : 'Page', to: '/bill-check', kind: 'page' },
       { id: 'p-plans', label: t('navPlans'), sub: lang === 'hi' ? 'पेज' : 'Page', to: '/plans', kind: 'page' },
+      { id: 'p-journeys', label: t('navJourneys'), sub: lang === 'hi' ? 'पेज' : 'Page', to: '/journeys', kind: 'page' },
       { id: 'p-reports', label: t('navReports'), sub: lang === 'hi' ? 'पेज' : 'Page', to: '/reports', kind: 'page' },
       { id: 'p-emergency', label: t('navEmergency'), sub: lang === 'hi' ? 'पेज' : 'Page', to: '/emergency', kind: 'page' },
       { id: 'p-profile', label: t('navProfile'), sub: lang === 'hi' ? 'पेज' : 'Page', to: '/profile', kind: 'page' },
@@ -400,6 +458,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const moreLinks = [
     { to: '/compare', key: 'navCompare' },
     { to: '/bill-check', key: 'navBillCheck' },
+    { to: '/journeys', key: 'navJourneys' },
     { to: '/reports', key: 'navReports' },
     { to: '/emergency', key: 'navEmergency' },
     { to: '/profile', key: 'navProfile' },

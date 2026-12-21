@@ -28,6 +28,8 @@ export default function MapView({ items, height = 420, emptyLabel, failLabel, no
   const markersRef = useRef<Map<number, { marker: L.Marker; emergency?: boolean }>>(new Map());
   const [tilesFailed, setTilesFailed] = useState(false);
   const [ready, setReady] = useState(false);
+  const onSelectRef = useRef(onSelect);
+  onSelectRef.current = onSelect;
   const { t } = useI18n();
 
   useEffect(() => {
@@ -35,7 +37,14 @@ export default function MapView({ items, height = 420, emptyLabel, failLabel, no
     if (!el) return;
     if (mapRef.current) return;
     try {
-      const map = L.map(el, { zoomControl: true, attributionControl: true, scrollWheelZoom: false });
+      const map = L.map(el, {
+        zoomControl: true,
+        attributionControl: true,
+        scrollWheelZoom: true,
+        touchZoom: true,
+        doubleClickZoom: true,
+        boxZoom: true,
+      });
       map.setView([22.75, 75.89], 11);
       const tiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
@@ -82,18 +91,19 @@ export default function MapView({ items, height = 420, emptyLabel, failLabel, no
         `<div class="map-popup"><strong>${escapeHtml(item.name)}</strong><br/><span>${escapeHtml(item.city || '')}</span><br/><a href="/hospitals/${item.id}">${escapeHtml(t('openDetails'))}</a></div>`
       );
       marker.on('click', () => {
-        onSelect?.(item.id);
+        onSelectRef.current?.(item.id);
       });
       marker.addTo(layer);
       markersRef.current.set(item.id, { marker, emergency: item.emergency });
       bounds.extend([item.lat, item.lon]);
     }
+    map.invalidateSize();
     if (valid.length === 1) {
       map.setView([valid[0].lat, valid[0].lon], 14);
     } else {
       map.fitBounds(bounds.pad(0.22), { maxZoom: 14 });
     }
-  }, [items, ready, t, onSelect]);
+  }, [items, ready, t]);
 
   useEffect(() => {
     if (!ready || !mapRef.current) return;
