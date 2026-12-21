@@ -178,6 +178,26 @@ def _build_conversational_outcome(task: AgentTask) -> tuple[str, list[dict[str, 
                     "disclaimer": res.get("disclaimer"),
                 })
                 parts.append(str(res.get("summary") or "I reviewed the lab report values."))
+            elif "document_qa" in res:
+                cards.append({
+                    "type": "document_qa",
+                    "document_id": res.get("document_id"),
+                    "document_title": res.get("document_title"),
+                    "answer": res.get("answer"),
+                    "citations": res.get("citations") or [],
+                    "disclaimer": res.get("disclaimer"),
+                })
+                parts.append(str(res.get("answer") or ""))
+            elif "document_compare" in res:
+                cards.append({
+                    "type": "document_compare",
+                    "first_document": res.get("first_document"),
+                    "second_document": res.get("second_document"),
+                    "comparisons": res.get("comparisons") or [],
+                    "summary": res.get("summary"),
+                    "disclaimer": res.get("disclaimer"),
+                })
+                parts.append(str(res.get("summary") or ""))
             elif "link" in res:
                 cards.append({"type": "created_record", "title": res.get("title"), "link": res.get("link")})
                 parts.append(f"Saved \"{res.get('title')}\" to your TRACE account.")
@@ -297,6 +317,28 @@ def _plan_steps(objective: str, surface: str, user: User, db: Session) -> tuple[
         ]
 
     # Patient surface intents
+    if any(k in lower for k in ("discharge summary", "my prescription", "previous prescription", "uploaded document", "document library", "last two", "previous report", "my report", "my hospital bill", "previous medical")):
+        cat_hint = None
+        if "discharge" in lower:
+            cat_hint = "discharge_summary"
+        elif "prescription" in lower:
+            cat_hint = "prescription"
+        elif "bill" in lower:
+            cat_hint = "hospital_bill"
+        elif "blood" in lower or "lab" in lower or "report" in lower:
+            cat_hint = "lab_report"
+        return "document_library_query", [
+            {
+                "description": "Search and analyze authorized documents in your Document Library",
+                "tool_name": "query_user_documents",
+                "parameters": {
+                    "question": objective,
+                    "category_hint": cat_hint,
+                    "compare_latest": "compare" in lower or "last two" in lower,
+                },
+            }
+        ]
+
     if any(k in lower for k in ("scheme", "ayushman", "pmjay", "pm-jay", "niramayam", "benefit", "yojana")):
         return "scheme_check", [
             {

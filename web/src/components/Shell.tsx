@@ -148,6 +148,7 @@ const desktopLinks = [
 ];
 
 const deckLinks = [
+  { to: '/documents', key: 'navDocuments' },
   { to: '/schemes', key: 'navSchemes' },
   { to: '/compare', key: 'navCompare' },
   { to: '/bill-check', key: 'navBillCheck' },

@@ -17,11 +17,13 @@ from ..models import (
     GovernmentScheme,
     JourneyAppointment,
     JourneyMilestone,
+    MedicalDocument,
     PlanItem,
     ProviderEnquiry,
     TreatmentJourney,
     User,
 )
+from ..services.document_intelligence import ask_document_question, compare_documents
 from ..services.scheme_engine import evaluate_scheme
 
 
@@ -90,6 +92,12 @@ class ListEnquiriesInput(BaseModel):
 class DraftEnquiryReplyInput(BaseModel):
     enquiry_id: int = Field(gt=0)
     draft_reply: str = Field(min_length=5, max_length=1500)
+
+
+class QueryUserDocumentsInput(BaseModel):
+    question: str = Field(min_length=2, max_length=600)
+    category_hint: str | None = Field(default=None, max_length=60)
+    compare_latest: bool = False
 
 
 def _run_search_hospitals(params: dict[str, Any], db: Session, user: User) -> dict[str, Any]:
@@ -251,6 +259,55 @@ def _run_draft_enquiry_reply(params: dict[str, Any], db: Session, user: User) ->
     return {"enquiry_id": enq.id, "status": enq.status, "draft_reply": enq.draft_reply}
 
 
+def _run_query_user_documents(params: dict[str, Any], db: Session, user: User) -> dict[str, Any]:
+    data = QueryUserDocumentsInput(**params)
+    query = db.query(MedicalDocument).filter(MedicalDocument.user_id == user.id)
+    if data.category_hint:
+        query = query.filter(MedicalDocument.category == data.category_hint)
+    docs = query.order_by(MedicalDocument.created_at.desc()).all()
+
+    if not docs and data.category_hint:
+        docs = db.query(MedicalDocument).filter(MedicalDocument.user_id == user.id).order_by(MedicalDocument.created_at.desc()).all()
+
+    if not docs:
+        return {
+            "document_qa": True,
+            "answer": "You don't have any uploaded documents in your Document Library yet. You can attach a PDF or image right here or upload one in Document Intelligence.",
+            "citations": [],
+            "documents_checked": 0,
+        }
+
+    if data.compare_latest and len(docs) >= 2:
+        comp = compare_documents(docs[1], docs[0])
+        return {
+            "document_compare": True,
+            "first_document": comp["first_document"],
+            "second_document": comp["second_document"],
+            "comparisons": comp["comparisons"],
+            "summary": comp["summary"],
+            "disclaimer": comp["disclaimer"],
+        }
+
+    q_lower = data.question.lower()
+    target = docs[0]
+    for d in docs:
+        hay = f"{d.title} {d.category} {d.provider_name}".lower()
+        if any(tok in hay for tok in ("discharge", "bill", "prescription", "lab", "blood", "mri", "insurance") if tok in q_lower):
+            target = d
+            break
+
+    qa = ask_document_question(target, data.question)
+    return {
+        "document_qa": True,
+        "document_id": target.id,
+        "document_title": target.title,
+        "answer": qa["answer"],
+        "citations": qa["citations"],
+        "disclaimer": qa["disclaimer"],
+        "documents_checked": len(docs),
+    }
+
+
 TOOL_REGISTRY: dict[str, ToolSpec] = {
     "search_hospitals": ToolSpec(
         name="search_hospitals",
@@ -341,5 +398,15 @@ TOOL_REGISTRY: dict[str, ToolSpec] = {
         has_external_side_effects=False,
         schema=DraftEnquiryReplyInput,
         handler=_run_draft_enquiry_reply,
+    ),
+    "query_user_documents": ToolSpec(
+        name="query_user_documents",
+        description="Search, explain, or compare authorized documents from the user's Document Library",
+        allowed_roles={"patient", "admin"},
+        mode="read",
+        requires_approval=False,
+        has_external_side_effects=False,
+        schema=QueryUserDocumentsInput,
+        handler=_run_query_user_documents,
     ),
 }

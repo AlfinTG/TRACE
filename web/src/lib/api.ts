@@ -56,3 +56,36 @@ export function queryString(params: Record<string, string | number | boolean | n
   const out = search.toString();
   return out ? `?${out}` : '';
 }
+
+export function uploadDocumentFile<T = any>(
+  formData: FormData,
+  onProgress?: (pct: number) => void,
+): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', '/api/documents/upload?wait=true');
+    xhr.withCredentials = true;
+    xhr.upload.onprogress = (ev) => {
+      if (ev.lengthComputable && onProgress) {
+        onProgress(Math.round((ev.loaded / ev.total) * 100));
+      }
+    };
+    xhr.onload = () => {
+      let data: any = null;
+      try {
+        data = xhr.responseText ? JSON.parse(xhr.responseText) : null;
+      } catch {
+        data = null;
+      }
+      if (xhr.status >= 200 && xhr.status < 300) {
+        resolve(data as T);
+      } else {
+        let detail = data?.detail;
+        if (Array.isArray(detail)) detail = detail.map((d: any) => d.msg || 'Invalid value').join('. ');
+        reject(new ApiError(String(detail || 'Document upload failed.'), xhr.status));
+      }
+    };
+    xhr.onerror = () => reject(new ApiError('Cannot reach the server. Check your connection and try again.', 0));
+    xhr.send(formData);
+  });
+}

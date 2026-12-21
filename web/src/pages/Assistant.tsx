@@ -12,7 +12,7 @@ import {
 } from '../components/AssistantCards';
 import { ErrorNote } from '../components/ui';
 import { useI18n } from '../i18n';
-import { api, ApiError, queryString } from '../lib/api';
+import { api, ApiError, queryString, uploadDocumentFile } from '../lib/api';
 import { useAuth } from '../state';
 import {
   AGE_OPTIONS,
@@ -74,6 +74,7 @@ export default function Assistant() {
   const [agentBusy, setAgentBusy] = useState(false);
   const [agentError, setAgentError] = useState<string | null>(null);
   const agentLogRef = useRef<HTMLDivElement | null>(null);
+  const agentDocFileRef = useRef<HTMLInputElement | null>(null);
 
   const [snap, setSnap] = useState<AssistantSnapshot>(loadSavedSnapshot);
   const [undoStack, setUndoStack] = useState<AssistantSnapshot[]>([]);
@@ -1032,6 +1033,70 @@ export default function Assistant() {
     }
   }
 
+  async function handleAgentDocumentUpload(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file || agentBusy || !user) return;
+    e.target.value = '';
+    const optimisticId = -Date.now();
+    setAgentMessages((prev) => [
+      ...prev,
+      {
+        id: optimisticId,
+        role: 'user',
+        content: `Uploaded document: ${file.name}`,
+        cards: [],
+        quick_replies: [],
+        created_at: new Date().toISOString(),
+      },
+    ]);
+    setAgentBusy(true);
+    setAgentError(null);
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      fd.append('source_channel', 'assistant');
+      fd.append('consent_granted', 'true');
+      const res = await uploadDocumentFile<{ duplicate: boolean; document: any }>(fd);
+      const doc = res.document;
+      const citations = (doc.fields || []).slice(0, 4).map((f: any) => ({
+        document_id: doc.id,
+        title: doc.title,
+        page: f.page_number || 1,
+        snippet: `${f.field_label}: ${f.original_text}`,
+      }));
+      setAgentMessages((prev) => [
+        ...prev,
+        {
+          id: -Date.now() - 1,
+          role: 'assistant',
+          content:
+            (res.duplicate ? `Found "${doc.title}" already in your Document Library. ` : `Saved "${doc.title}" (${doc.category_label}) to your encrypted Document Library. `) +
+            (doc.summary || ''),
+          cards: [
+            {
+              type: 'document_qa',
+              document_id: doc.id,
+              document_title: doc.title,
+              answer: doc.summary || '',
+              citations,
+              disclaimer: 'Informational summary grounded in your uploaded document only. TRACE does not provide a medical diagnosis.',
+            },
+          ],
+          quick_replies: [
+            `Explain ${doc.title} in simple language`,
+            'What questions should I ask my doctor?',
+          ],
+          created_at: new Date().toISOString(),
+        },
+      ]);
+    } catch (err) {
+      setAgentMessages((prev) => prev.filter((m) => m.id !== optimisticId));
+      setAgentError(err instanceof ApiError ? err.message : 'Document upload failed.');
+    } finally {
+      setAgentBusy(false);
+    }
+  }
+
   async function handleAgentApproval(approvalId: number, action: 'approve' | 'reject') {
     if (agentBusy || !user) return;
     setAgentBusy(true);
@@ -1278,6 +1343,25 @@ export default function Assistant() {
                       autoComplete="off"
                     />
                   )}
+                  <input
+                    ref={agentDocFileRef}
+                    type="file"
+                    accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+                    hidden
+                    onChange={(e) => void handleAgentDocumentUpload(e)}
+                  />
+                  <button
+                    type="button"
+                    className="chat-mic-btn"
+                    onClick={() => agentDocFileRef.current?.click()}
+                    disabled={agentBusy}
+                    title="Attach medical document (PDF, JPG, PNG)"
+                    aria-label="Attach medical document"
+                  >
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+                    </svg>
+                  </button>
                   <button
                     type="button"
                     className={`chat-mic-btn ${listening ? 'is-listening' : ''}`}

@@ -523,3 +523,84 @@ class AgentMessage(Base):
     cards: Mapped[list] = mapped_column(JSON, default=list)
     quick_replies: Mapped[list] = mapped_column(JSON, default=list)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
+
+
+class MedicalDocument(Base):
+    __tablename__ = "medical_documents"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    family_member_id: Mapped[int | None] = mapped_column(ForeignKey("family_members.id", ondelete="SET NULL"), nullable=True, index=True)
+    patient_confirmed: Mapped[bool] = mapped_column(Boolean, default=False)
+    title: Mapped[str] = mapped_column(String(200))
+    original_filename: Mapped[str] = mapped_column(String(255))
+    mime_type: Mapped[str] = mapped_column(String(100))
+    file_size: Mapped[int] = mapped_column(Integer)
+    sha256_hash: Mapped[str] = mapped_column(String(64), index=True)
+    storage_key: Mapped[str] = mapped_column(String(255))
+    page_count: Mapped[int] = mapped_column(Integer, default=1)
+    category: Mapped[str] = mapped_column(String(60), default="other", index=True)
+    category_confidence: Mapped[float] = mapped_column(Float, default=0.0)
+    category_confirmed: Mapped[bool] = mapped_column(Boolean, default=False)
+    processing_status: Mapped[str] = mapped_column(String(30), default="UPLOADED", index=True)
+    processing_error: Mapped[str] = mapped_column(String(400), default="")
+    document_date: Mapped[str] = mapped_column(String(60), default="")
+    provider_name: Mapped[str] = mapped_column(String(160), default="")
+    patient_name_extracted: Mapped[str] = mapped_column(String(120), default="")
+    source_channel: Mapped[str] = mapped_column(String(30), default="library")
+    consent_granted: Mapped[bool] = mapped_column(Boolean, default=True)
+    retention_days: Mapped[int] = mapped_column(Integer, default=365)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
+
+    extraction: Mapped["DocumentExtraction | None"] = relationship(
+        back_populates="document", cascade="all, delete-orphan", uselist=False
+    )
+    fields: Mapped[list["DocumentField"]] = relationship(
+        back_populates="document", cascade="all, delete-orphan", order_by="DocumentField.id"
+    )
+
+
+class DocumentExtraction(Base):
+    __tablename__ = "document_extractions"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    document_id: Mapped[int] = mapped_column(ForeignKey("medical_documents.id", ondelete="CASCADE"), unique=True, index=True)
+    schema_type: Mapped[str] = mapped_column(String(60), default="other")
+    raw_ocr_text: Mapped[str] = mapped_column(Text, default="")
+    pages_json: Mapped[list] = mapped_column(JSON, default=list)
+    summary: Mapped[str] = mapped_column(Text, default="")
+    warnings: Mapped[list] = mapped_column(JSON, default=list)
+    structured_data: Mapped[dict] = mapped_column(JSON, default=dict)
+    overall_confidence: Mapped[float] = mapped_column(Float, default=0.0)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
+
+    document: Mapped[MedicalDocument] = relationship(back_populates="extraction")
+
+
+class DocumentField(Base):
+    __tablename__ = "document_fields"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    document_id: Mapped[int] = mapped_column(ForeignKey("medical_documents.id", ondelete="CASCADE"), index=True)
+    field_key: Mapped[str] = mapped_column(String(80))
+    field_label: Mapped[str] = mapped_column(String(120))
+    original_text: Mapped[str] = mapped_column(String(400))
+    normalized_value: Mapped[str] = mapped_column(String(255), default="")
+    unit: Mapped[str] = mapped_column(String(40), default="")
+    page_number: Mapped[int] = mapped_column(Integer, default=1)
+    source_span: Mapped[str] = mapped_column(String(200), default="")
+    confidence: Mapped[float] = mapped_column(Float, default=0.0)
+    extraction_method: Mapped[str] = mapped_column(String(30), default="explicit")
+    validation_status: Mapped[str] = mapped_column(String(30), default="needs_review")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+    document: Mapped[MedicalDocument] = relationship(back_populates="fields")
+
+
+class DocumentAccessLog(Base):
+    __tablename__ = "document_access_logs"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    document_id: Mapped[int | None] = mapped_column(ForeignKey("medical_documents.id", ondelete="SET NULL"), nullable=True, index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    action: Mapped[str] = mapped_column(String(40), index=True)
+    detail: Mapped[str] = mapped_column(String(240), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)

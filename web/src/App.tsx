@@ -5,6 +5,7 @@ import Assistant from './pages/Assistant';
 import AuthPage from './pages/Auth';
 import BillCheck from './pages/BillCheck';
 import Compare from './pages/Compare';
+import DocumentIntelligence from './pages/DocumentIntelligence';
 import Emergency from './pages/Emergency';
 import Estimator from './pages/Estimator';
 import HospitalDetail from './pages/HospitalDetail';
@@ -54,6 +55,7 @@ export default function App() {
       <Route path="/schemes" element={<Shell><SchemeMatch /></Shell>} />
       <Route path="/schemes/:slug" element={<Shell><SchemeDetail /></Shell>} />
       <Route path="/reports" element={<Shell><Reports /></Shell>} />
+      <Route path="/documents" element={<Shell><DocumentIntelligence /></Shell>} />
       <Route path="/profile" element={<Shell><Profile /></Shell>} />
       <Route path="/provider" element={<Shell><ProviderAgent /></Shell>} />
       <Route path="/sources" element={<Shell><Sources /></Shell>} />

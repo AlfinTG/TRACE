@@ -56,7 +56,31 @@ export type AgentCard =
       detail: string;
       status: string;
     }
-  | { type: 'emergency'; message: string };
+  | { type: 'emergency'; message: string }
+  | {
+      type: 'document_qa';
+      document_id?: number | null;
+      document_title?: string | null;
+      answer: string;
+      citations: { document_id: number; title: string; page: number; snippet: string }[];
+      disclaimer: string;
+    }
+  | {
+      type: 'document_compare';
+      first_document: { id: number; title: string; document_date: string };
+      second_document: { id: number; title: string; document_date: string };
+      comparisons: {
+        field_label: string;
+        first_value: string;
+        first_page: number;
+        second_value: string;
+        second_page: number;
+        delta: number | null;
+        unit: string;
+      }[];
+      summary: string;
+      disclaimer: string;
+    };
 
 export type AgentChatMessage = {
   id: number;
@@ -415,6 +439,63 @@ export const AgentChatCards: React.FC<Props> = ({
                   {isApproved ? 'Approved and saved' : 'Declined'}
                 </div>
               )}
+            </div>
+          );
+        }
+
+        if (card.type === 'document_qa') {
+          return (
+            <div key={idx} style={cardStyle}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginBottom: '6px', flexWrap: 'wrap' }}>
+                <strong style={{ fontSize: '0.9rem', color: 'var(--ink)' }}>
+                  {card.document_title || 'Document Intelligence'}
+                </strong>
+                <Link to="/documents" style={{ fontSize: '0.8rem', color: 'var(--ink)', textDecoration: 'underline' }}>
+                  Open Document Library
+                </Link>
+              </div>
+              {card.citations && card.citations.length > 0 && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', marginBottom: '6px' }}>
+                  {card.citations.map((c, cIdx) => (
+                    <div key={cIdx} style={{ fontSize: '0.78rem', padding: '6px 8px', borderRadius: '8px', background: 'var(--bg)', border: '1px solid var(--line)' }}>
+                      <strong>Page {c.page}:</strong> {c.snippet}
+                    </div>
+                  ))}
+                </div>
+              )}
+              <div className="muted" style={{ fontSize: '0.75rem' }}>{card.disclaimer}</div>
+            </div>
+          );
+        }
+
+        if (card.type === 'document_compare') {
+          return (
+            <div key={idx} style={cardStyle}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginBottom: '8px', flexWrap: 'wrap' }}>
+                <strong style={{ fontSize: '0.9rem', color: 'var(--ink)' }}>
+                  Document Comparison
+                </strong>
+                <Link to="/documents" style={{ fontSize: '0.8rem', color: 'var(--ink)', textDecoration: 'underline' }}>
+                  Open Document Library
+                </Link>
+              </div>
+              <div className="muted" style={{ fontSize: '0.8rem', marginBottom: '8px' }}>
+                {card.first_document.title} vs {card.second_document.title}
+              </div>
+              {card.comparisons.length > 0 && (
+                <div style={{ display: 'grid', gap: '6px', marginBottom: '8px' }}>
+                  {card.comparisons.map((row, rIdx) => (
+                    <div key={rIdx} style={{ padding: '7px 10px', borderRadius: '8px', background: 'var(--bg)', border: '1px solid var(--line)', fontSize: '0.82rem' }}>
+                      <div style={{ fontWeight: 600 }}>{row.field_label}</div>
+                      <div className="muted" style={{ fontSize: '0.78rem' }}>
+                        Earlier (p.{row.first_page}): {row.first_value} → Latest (p.{row.second_page}): {row.second_value}
+                        {row.delta !== null ? ` (Δ ${row.delta > 0 ? '+' : ''}${row.delta}${row.unit ? ' ' + row.unit : ''})` : ''}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <div className="muted" style={{ fontSize: '0.75rem' }}>{card.disclaimer}</div>
             </div>
           );
         }
