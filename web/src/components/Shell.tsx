@@ -148,6 +148,7 @@ const desktopLinks = [
 ];
 
 const deckLinks = [
+  { to: '/schemes', key: 'navSchemes' },
   { to: '/compare', key: 'navCompare' },
   { to: '/bill-check', key: 'navBillCheck' },
   { to: '/reports', key: 'navReports' },
@@ -319,6 +320,7 @@ function GlobalSearchModal({ onClose }: { onClose: () => void }) {
       { id: 'p-bill', label: t('navBillCheck'), sub: lang === 'hi' ? 'पेज' : 'Page', to: '/bill-check', kind: 'page' },
       { id: 'p-plans', label: t('navPlans'), sub: lang === 'hi' ? 'पेज' : 'Page', to: '/plans', kind: 'page' },
       { id: 'p-journeys', label: t('navJourneys'), sub: lang === 'hi' ? 'पेज' : 'Page', to: '/journeys', kind: 'page' },
+      { id: 'p-schemes', label: t('navSchemes'), sub: lang === 'hi' ? 'पेज' : 'Page', to: '/schemes', kind: 'page' },
       { id: 'p-reports', label: t('navReports'), sub: lang === 'hi' ? 'पेज' : 'Page', to: '/reports', kind: 'page' },
       { id: 'p-emergency', label: t('navEmergency'), sub: lang === 'hi' ? 'पेज' : 'Page', to: '/emergency', kind: 'page' },
       { id: 'p-profile', label: t('navProfile'), sub: lang === 'hi' ? 'पेज' : 'Page', to: '/profile', kind: 'page' },
@@ -457,6 +459,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const moreLinks = [
     { to: '/compare', key: 'navCompare' },
+    { to: '/schemes', key: 'navSchemes' },
     { to: '/bill-check', key: 'navBillCheck' },
     { to: '/journeys', key: 'navJourneys' },
     { to: '/reports', key: 'navReports' },

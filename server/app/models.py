@@ -335,3 +335,76 @@ class JourneyDocument(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
 
     journey: Mapped[TreatmentJourney] = relationship(back_populates="documents")
+
+
+class GovernmentScheme(Base):
+    __tablename__ = "government_schemes"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    slug: Mapped[str] = mapped_column(String(80), unique=True, index=True)
+    name: Mapped[str] = mapped_column(String(200))
+    description: Mapped[str] = mapped_column(Text, default="")
+    authority: Mapped[str] = mapped_column(String(200), default="")
+    applicable_states: Mapped[list] = mapped_column(JSON, default=list)  # ["All India"] or ["Madhya Pradesh"]
+    category: Mapped[str] = mapped_column(String(80), default="health_insurance", index=True)
+    beneficiary_categories: Mapped[list] = mapped_column(JSON, default=list)
+    benefits_summary: Mapped[str] = mapped_column(Text, default="")
+    limitations_summary: Mapped[str] = mapped_column(Text, default="")
+    verification_instructions: Mapped[str] = mapped_column(Text, default="")
+    official_source_url: Mapped[str] = mapped_column(String(300), default="")
+    official_verification_url: Mapped[str] = mapped_column(String(300), default="")
+    application_url: Mapped[str] = mapped_column(String(300), default="")
+    last_verified_at: Mapped[str] = mapped_column(String(40), default="Needs verification")
+    rule_version: Mapped[str] = mapped_column(String(30), default="v1.0")
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+    rules: Mapped[list["SchemeEligibilityRule"]] = relationship(back_populates="scheme", cascade="all, delete-orphan")
+    document_requirements: Mapped[list["SchemeDocumentRequirement"]] = relationship(back_populates="scheme", cascade="all, delete-orphan")
+
+
+class SchemeEligibilityRule(Base):
+    __tablename__ = "scheme_eligibility_rules"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    scheme_id: Mapped[int] = mapped_column(ForeignKey("government_schemes.id", ondelete="CASCADE"), index=True)
+    criterion_key: Mapped[str] = mapped_column(String(60))
+    criterion_type: Mapped[str] = mapped_column(String(40), default="mandatory")  # mandatory | alternative | state
+    operator: Mapped[str] = mapped_column(String(20), default="eq")  # eq | in | gte | lte | bool_true
+    expected_value: Mapped[dict] = mapped_column(JSON, default=dict)  # {"value": ...}
+    required: Mapped[bool] = mapped_column(Boolean, default=True)
+    rule_group: Mapped[str] = mapped_column(String(40), default="core")
+    explanation: Mapped[str] = mapped_column(String(300), default="")
+    source_reference: Mapped[str] = mapped_column(String(240), default="")
+
+    scheme: Mapped[GovernmentScheme] = relationship(back_populates="rules")
+
+
+class SchemeDocumentRequirement(Base):
+    __tablename__ = "scheme_document_requirements"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    scheme_id: Mapped[int] = mapped_column(ForeignKey("government_schemes.id", ondelete="CASCADE"), index=True)
+    document_type: Mapped[str] = mapped_column(String(60))  # identity_proof | residence_proof | income_certificate | ration_card | beneficiary_document
+    title: Mapped[str] = mapped_column(String(160))
+    description: Mapped[str] = mapped_column(String(300), default="")
+    mandatory: Mapped[bool] = mapped_column(Boolean, default=True)
+    applicable_condition: Mapped[str] = mapped_column(String(200), default="All applicants")
+
+    scheme: Mapped[GovernmentScheme] = relationship(back_populates="document_requirements")
+
+
+class SchemeEligibilityAssessment(Base):
+    __tablename__ = "scheme_eligibility_assessments"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    family_member_id: Mapped[int | None] = mapped_column(ForeignKey("family_members.id", ondelete="SET NULL"), nullable=True, index=True)
+    scheme_id: Mapped[int] = mapped_column(ForeignKey("government_schemes.id", ondelete="CASCADE"), index=True)
+    status: Mapped[str] = mapped_column(String(40), index=True)  # POTENTIAL_MATCH | MORE_INFORMATION_REQUIRED | CRITERIA_NOT_MATCHED | OFFICIAL_VERIFICATION_REQUIRED | VERIFIED
+    answers: Mapped[dict] = mapped_column(JSON, default=dict)
+    matched_criteria: Mapped[list] = mapped_column(JSON, default=list)
+    unmet_criteria: Mapped[list] = mapped_column(JSON, default=list)
+    missing_information: Mapped[list] = mapped_column(JSON, default=list)
+    explanation: Mapped[str] = mapped_column(Text, default="")
+    evaluated_rule_version: Mapped[str] = mapped_column(String(30), default="v1.0")
+    source_verification_note: Mapped[str] = mapped_column(String(300), default="")
+    assessed_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
+
+    scheme: Mapped[GovernmentScheme] = relationship()

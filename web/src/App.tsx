@@ -17,6 +17,8 @@ import PlanDetail from './pages/PlanDetail';
 import Plans from './pages/Plans';
 import Profile from './pages/Profile';
 import Reports from './pages/Reports';
+import SchemeDetail from './pages/SchemeDetail';
+import SchemeMatch from './pages/SchemeMatch';
 import Sources from './pages/Sources';
 
 function Shell({ children }: { children: React.ReactNode }) {
@@ -48,6 +50,8 @@ export default function App() {
       <Route path="/plans/:id" element={<Shell><PlanDetail /></Shell>} />
       <Route path="/journeys" element={<Shell><Journeys /></Shell>} />
       <Route path="/journeys/:id" element={<Shell><JourneyDetail /></Shell>} />
+      <Route path="/schemes" element={<Shell><SchemeMatch /></Shell>} />
+      <Route path="/schemes/:slug" element={<Shell><SchemeDetail /></Shell>} />
       <Route path="/reports" element={<Shell><Reports /></Shell>} />
       <Route path="/profile" element={<Shell><Profile /></Shell>} />
       <Route path="/sources" element={<Shell><Sources /></Shell>} />
