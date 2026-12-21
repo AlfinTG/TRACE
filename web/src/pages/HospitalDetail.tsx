@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import MapView from '../components/MapView';
 import { ErrorNote, Loading } from '../components/ui';
 import { useI18n } from '../i18n';
 import { api, ApiError } from '../lib/api';
 import { formatINR } from '../lib/logic';
-import { useAuth } from '../state';
+import { useAuth, useHealthcareContext } from '../state';
 
 type Doctor = { role: string; specialty: string; availability: string; fee: number };
 type Price = { id: number; treatment_id: string; treatment_name: string; treatment_name_hi: string; price: number; basis: string };
@@ -32,8 +32,13 @@ type Facility = {
 export default function HospitalDetail() {
   const { t, lang, pick } = useI18n();
   const { user } = useAuth();
+  const { healthcareContext, updateHealthcareContext } = useHealthcareContext();
   const navigate = useNavigate();
   const { id } = useParams();
+  const [params] = useSearchParams();
+  const activeSpecialty = params.get('specialty') || healthcareContext.specialty || '';
+  const activeTreatment = params.get('treatment') || healthcareContext.treatment || '';
+  const activeCondition = healthcareContext.condition || '';
   const [facility, setFacility] = useState<Facility | null>(null);
   const [saved, setSaved] = useState(false);
   const [saveBusy, setSaveBusy] = useState(false);
@@ -47,6 +52,15 @@ export default function HospitalDetail() {
       .then((data) => {
         if (!alive) return;
         setFacility(data.facility);
+        updateHealthcareContext({
+          selected_hospital_id: data.facility.id,
+          selected_hospital_name: data.facility.name,
+          city: data.facility.city,
+          ...(params.get('specialty') ? { specialty: params.get('specialty') || '' } : {}),
+          ...(params.get('treatment') ? { treatment: params.get('treatment') || '' } : {}),
+          workflow_stage: 'hospital_detail',
+          provenance: { selected_hospital_name: 'system_retrieved' },
+        });
         setLoading(false);
       })
       .catch((err) => {
@@ -103,19 +117,33 @@ export default function HospitalDetail() {
           {t(`facKind_${facility.kind}`)}, {t(`type_${facility.type}`)}, {t(`band_${facility.price_band}`)}, {facility.area}, {facility.city === 'Indore' ? (lang === 'hi' ? 'इंदौर' : 'Indore') : lang === 'hi' ? 'भोपाल' : 'Bhopal'}
         </p>
         <p className="hint">{t('sampleListingNote')}</p>
+        {(activeSpecialty || activeTreatment) && (
+          <p className="hint" style={{ fontWeight: 600, color: 'var(--ink)' }}>
+            Continuing context: {[activeSpecialty && t(`sp_${activeSpecialty}`), activeTreatment && activeTreatment.replace(/_/g, ' '), facility.city].filter(Boolean).join(' • ')}
+          </p>
+        )}
         <div className="facility-actions">
           {facility.emergency ? (
             <a href="tel:108" className="btn btn-primary btn-small">
               {t('call108Short')}
             </a>
           ) : null}
-          <Link to={`/estimator?city=${facility.city.toLowerCase()}&hospital_type=${facility.type}`} className="btn btn-ghost btn-small">
+          <Link
+            to={`/estimator?city=${encodeURIComponent(facility.city.toLowerCase())}&hospital_type=${encodeURIComponent(facility.type)}&hospital_id=${facility.id}${activeSpecialty ? `&specialty=${encodeURIComponent(activeSpecialty)}` : ''}${activeTreatment ? `&treatment=${encodeURIComponent(activeTreatment)}` : ''}`}
+            className="btn btn-ghost btn-small"
+          >
             {t('estimateCost')}
           </Link>
-          <Link to={`/compare?treatment=knee_replacement&city=${facility.city.toLowerCase()}`} className="btn btn-ghost btn-small">
+          <Link
+            to={`/compare?city=${encodeURIComponent(facility.city.toLowerCase())}&hospital_id=${facility.id}${activeSpecialty ? `&specialty=${encodeURIComponent(activeSpecialty)}` : ''}${activeTreatment ? `&treatment=${encodeURIComponent(activeTreatment)}` : ''}`}
+            className="btn btn-ghost btn-small"
+          >
             {t('navCompare')}
           </Link>
-          <Link to={`/journeys?hospital_id=${facility.id}`} className="btn btn-ghost btn-small">
+          <Link
+            to={`/journeys?hospital_id=${facility.id}&city=${encodeURIComponent(facility.city)}${activeSpecialty ? `&specialty=${encodeURIComponent(activeSpecialty)}` : ''}${activeTreatment ? `&treatment=${encodeURIComponent(activeTreatment)}` : ''}&title=${encodeURIComponent(`${activeTreatment ? activeTreatment.replace(/_/g, ' ') : (activeSpecialty || activeCondition || 'Treatment')} care at ${facility.name}`)}`}
+            className="btn btn-ghost btn-small"
+          >
             {lang === 'hi' ? 'उपचार यात्रा शुरू करें' : 'Start Treatment Journey'}
           </Link>
           <button type="button" className={`btn btn-small ${saved ? 'btn-primary' : 'btn-ghost'}`} onClick={toggleSave} disabled={saveBusy}>

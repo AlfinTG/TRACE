@@ -1,8 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ErrorNote, Loading } from '../components/ui';
 import { api, ApiError } from '../lib/api';
-import { useAuth } from '../state';
+import { useAuth, useHealthcareContext } from '../state';
 
 type FamilyMember = { id: number; full_name: string; relation: string; consent_granted?: boolean };
 type HospitalOption = { id: number; name: string; city: string; area: string };
@@ -31,20 +31,22 @@ function makeIdempotencyKey() {
 
 export default function Appointments() {
   const { user, loading: authLoading } = useAuth();
+  const { healthcareContext } = useHealthcareContext();
+  const [params] = useSearchParams();
   const [appointments, setAppointments] = useState<AppointmentItem[]>([]);
   const [members, setMembers] = useState<FamilyMember[]>([]);
   const [hospitals, setHospitals] = useState<HospitalOption[]>([]);
   const [integrationNote, setIntegrationNote] = useState('');
 
   const [form, setForm] = useState({
-    family_member_id: '',
-    hospital_id: '',
-    doctor_name: '',
-    specialty: 'cardiology',
+    family_member_id: healthcareContext.selected_family_member_id ? String(healthcareContext.selected_family_member_id) : '',
+    hospital_id: params.get('hospital_id') || (healthcareContext.selected_hospital_id ? String(healthcareContext.selected_hospital_id) : ''),
+    doctor_name: healthcareContext.selected_doctor || '',
+    specialty: params.get('specialty') || healthcareContext.specialty || 'cardiology',
     preferred_date: new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10),
     preferred_time: '10:30',
     appointment_type: 'in_person',
-    notes: '',
+    notes: healthcareContext.user_objective ? `Context: ${healthcareContext.user_objective}` : '',
   });
   const [idempKey, setIdempKey] = useState(makeIdempotencyKey);
   const [rescheduleId, setRescheduleId] = useState<number | null>(null);

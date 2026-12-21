@@ -139,7 +139,7 @@ export default function HealthRecords() {
       fd.append('file', uploadFile);
       if (uploadTitle.trim()) fd.append('title', uploadTitle.trim());
       if (selectedScope !== 'self' && selectedScope !== 'all') fd.append('family_member_id', selectedScope);
-      fd.append('consent', String(uploadConsent));
+      fd.append('consent_granted', String(uploadConsent));
       await uploadDocumentFile(fd);
       setUploadFile(null);
       setUploadTitle('');

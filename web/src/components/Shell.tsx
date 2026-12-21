@@ -159,7 +159,6 @@ const deckLinks = [
   { to: '/emergency', key: 'navEmergency' },
   { to: '/profile', key: 'navProfile' },
   { to: '/sources', key: 'navSources' },
-  { to: '/model-card', key: 'navModelCard' },
 ];
 
 export function AppHeader() {
@@ -477,7 +476,6 @@ export function AppShell({ children }: { children: ReactNode }) {
     { to: '/emergency', key: 'navEmergency' },
     { to: '/profile', key: 'navProfile' },
     { to: '/sources', key: 'navSources' },
-    { to: '/model-card', key: 'navModelCard' },
   ];
 
   return (

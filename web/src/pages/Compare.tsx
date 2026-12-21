@@ -6,7 +6,7 @@ import { useI18n } from '../i18n';
 import { api, queryString, ApiError } from '../lib/api';
 import { allowedRoomClasses, formatINR, formatPercent, resolveRoomClass } from '../lib/logic';
 import { downloadSummaryCardPng } from '../lib/shareVisual';
-import { useAuth } from '../state';
+import { useAuth, useHealthcareContext } from '../state';
 import type { Area, FacilityCard } from './Hospitals';
 
 type Treatment = { id: string; name: string; name_hi: string; specialty: string; icu_allowed: boolean };
@@ -47,18 +47,24 @@ const PRIORITIES = [
 export default function Compare() {
   const { t, lang, pick } = useI18n();
   const { user } = useAuth();
+  const { healthcareContext } = useHealthcareContext();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const shareToken = params.get('share');
+  const activeSpecialty = params.get('specialty') || (!params.get('treatment') ? healthcareContext.specialty : '') || '';
+  const initialCityLower = (params.get('city') || healthcareContext.city || 'indore').toLowerCase();
   const [treatments, setTreatments] = useState<Treatment[]>([]);
   const [areas, setAreas] = useState<Area[]>([]);
-  const [treatmentId, setTreatmentId] = useState(params.get('treatment') || 'knee_replacement');
-  const [city, setCity] = useState(params.get('city') === 'bhopal' ? 'Bhopal' : 'Indore');
+  const [treatmentId, setTreatmentId] = useState(params.get('treatment') || healthcareContext.treatment || '');
+  const [city, setCity] = useState(initialCityLower === 'bhopal' ? 'Bhopal' : 'Indore');
   const [roomClass, setRoomClass] = useState(params.get('room') || 'semi_private');
-  const [areaId, setAreaId] = useState(params.get('city') === 'bhopal' ? 'bhopal-mp-nagar' : 'indore-vijay-nagar');
+  const [areaId, setAreaId] = useState(initialCityLower === 'bhopal' ? 'bhopal-mp-nagar' : 'indore-vijay-nagar');
   const [priority, setPriority] = useState('lowest_cost');
   const [facilities, setFacilities] = useState<FacilityCard[]>([]);
-  const [selected, setSelected] = useState<number[]>([]);
+  const [selected, setSelected] = useState<number[]>(() => {
+    const hid = Number(params.get('hospital_id') || healthcareContext.selected_hospital_id || 0);
+    return hid ? [hid] : [];
+  });
   const [savedIds, setSavedIds] = useState<number[]>([]);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [shareCopied, setShareCopied] = useState(false);
@@ -69,11 +75,20 @@ export default function Compare() {
 
   useEffect(() => {
     api<{ treatments: Treatment[] }>('/treatments')
-      .then((data) => setTreatments(data.treatments))
+      .then((data) => {
+        setTreatments(data.treatments);
+        if (!params.get('treatment') && data.treatments?.length) {
+          const specMatch = activeSpecialty ? data.treatments.find((tr) => tr.specialty === activeSpecialty) : undefined;
+          const prevTr = healthcareContext.treatment ? data.treatments.find((tr) => tr.id === healthcareContext.treatment) : undefined;
+          const chosen = (prevTr && (!activeSpecialty || prevTr.specialty === activeSpecialty)) ? prevTr : (specMatch || data.treatments[0]);
+          setTreatmentId(chosen.id);
+        }
+      })
       .catch(() => undefined);
     api<{ areas: Area[] }>('/areas')
       .then((data) => setAreas(data.areas))
       .catch(() => undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -178,16 +193,22 @@ export default function Compare() {
     setSelected((prev) => prev.filter((id) => facilities.some((f) => f.id === id)));
   }, [facilities]);
 
-  // Pre-select three sensible hospitals: those with the treatment specialty first.
+  // Pre-select three sensible hospitals: keep selected hospital + those with the treatment specialty.
   useEffect(() => {
     if (!treatment || !facilities.length) return;
     setSelected((prev) => {
       if (prev.length >= 2) return prev;
-      const matched = facilities.filter((f) => f.specialties.includes(treatment.specialty));
+      const specToMatch = activeSpecialty || treatment.specialty;
+      const matched = facilities.filter((f) => f.specialties.includes(specToMatch));
       const pool = matched.length >= 2 ? matched : facilities;
-      return pool.slice(0, 3).map((f) => f.id);
+      const combined = [...prev];
+      for (const f of pool) {
+        if (combined.length >= 3) break;
+        if (!combined.includes(f.id)) combined.push(f.id);
+      }
+      return combined;
     });
-  }, [facilities, treatment]);
+  }, [facilities, treatment, activeSpecialty]);
 
   function toggle(id: number) {
     setSelected((prev) => {

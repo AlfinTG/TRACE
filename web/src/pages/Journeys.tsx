@@ -5,7 +5,7 @@ import { ErrorNote, Field, Loading, TrustDisclaimer } from '../components/ui';
 import { useI18n } from '../i18n';
 import { api, ApiError } from '../lib/api';
 import { clampPercent, formatINR } from '../lib/logic';
-import { useAuth } from '../state';
+import { useAuth, useHealthcareContext } from '../state';
 
 type JourneyCard = {
   id: number;
@@ -65,6 +65,7 @@ const TITLE_PRESETS = [
 export default function Journeys() {
   const { t, lang, pick } = useI18n();
   const { user, loading: authLoading } = useAuth();
+  const { healthcareContext } = useHealthcareContext();
   const navigate = useNavigate();
   const [params] = useSearchParams();
 
@@ -77,10 +78,11 @@ export default function Journeys() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const initialTitle = params.get('title') || '';
-  const initialCondition = params.get('condition') || '';
-  const initialTreatment = params.get('treatment') || '';
-  const initialHospital = params.get('hospital_id') || '';
+  const activeSpecialty = params.get('specialty') || healthcareContext.specialty || '';
+  const initialTreatment = params.get('treatment') || healthcareContext.treatment || '';
+  const initialHospital = params.get('hospital_id') || (healthcareContext.selected_hospital_id ? String(healthcareContext.selected_hospital_id) : '');
+  const initialTitle = params.get('title') || (activeSpecialty ? `${activeSpecialty.replace(/_/g, ' ')} care journey${healthcareContext.selected_hospital_name ? ` at ${healthcareContext.selected_hospital_name}` : ''}` : '');
+  const initialCondition = params.get('condition') || healthcareContext.condition || activeSpecialty || '';
 
   const [titleChoice, setTitleChoice] = useState(initialTitle ? '__custom__' : TITLE_PRESETS[0]);
   const [title, setTitle] = useState(initialTitle || TITLE_PRESETS[0]);
@@ -129,9 +131,11 @@ export default function Journeys() {
       .then((res) => {
         const docs = res.facility?.doctors || [];
         setDoctors(docs);
-        if (docs.length > 0) {
-          setDoctorChoice(docs[0].role);
-          setDoctorName(docs[0].role);
+        const preferredDoc = activeSpecialty ? docs.find((d) => d.specialty === activeSpecialty) : docs[0];
+        const chosenDoc = preferredDoc || docs[0];
+        if (chosenDoc) {
+          setDoctorChoice(chosenDoc.role);
+          setDoctorName(chosenDoc.role);
         } else {
           setDoctorChoice('__custom__');
         }

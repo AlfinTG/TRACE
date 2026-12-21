@@ -13,7 +13,7 @@ import {
 import { ErrorNote } from '../components/ui';
 import { useI18n } from '../i18n';
 import { api, ApiError, queryString, uploadDocumentFile } from '../lib/api';
-import { useAuth } from '../state';
+import { useAuth, useHealthcareContext } from '../state';
 import {
   AGE_OPTIONS,
   BILL_AMOUNT_OPTIONS,
@@ -75,6 +75,7 @@ function loadSavedSnapshot(): AssistantSnapshot {
 export default function Assistant() {
   const { t, lang, pick } = useI18n();
   const { user, welcomePending, markWelcomeDone } = useAuth();
+  const { updateHealthcareContext, resetHealthcareContext } = useHealthcareContext();
   const [agentMode, setAgentMode] = useState(false);
   const [welcomeText, setWelcomeText] = useState<string | null>(null);
   const [autoplayBlocked, setAutoplayBlocked] = useState(false);
@@ -379,6 +380,7 @@ export default function Assistant() {
       setInput('');
       setError(null);
       setClosingChat(false);
+      resetHealthcareContext();
       try {
         sessionStorage.removeItem(STORAGE_KEY);
       } catch {
@@ -1248,6 +1250,16 @@ export default function Assistant() {
           hospitals = [];
         }
       }
+      updateHealthcareContext({
+        intent: 'health',
+        city: snap.city,
+        specialty: triage.specialty || '',
+        condition: updatedHealth.symptoms,
+        treatment: '',
+        user_objective: updatedHealth.symptoms,
+        workflow_stage: 'triage_completed',
+        provenance: { condition: 'user_provided', specialty: 'inferred', city: 'user_provided' },
+      });
       pushSnapshot((prev) => ({
         ...prev,
         step: 'health_result',
@@ -1296,6 +1308,15 @@ export default function Assistant() {
     setError(null);
     try {
       const items = await fetchHospitalPreview(snap.city, specialty);
+      updateHealthcareContext({
+        intent: 'hospitals',
+        city: snap.city,
+        specialty,
+        treatment: '',
+        user_objective: `Find ${specialty || 'hospitals'} in ${snap.city}`,
+        workflow_stage: 'hospitals_shown',
+        provenance: { city: 'user_provided', ...(specialty ? { specialty: 'user_provided' } : {}) },
+      });
       pushSnapshot((prev) => ({
         ...prev,
         hospitalSpecialty: specialty,
@@ -1369,6 +1390,14 @@ export default function Assistant() {
           hospital_type: opt.value,
           room_class: 'semi_private',
         },
+      });
+      updateHealthcareContext({
+        intent: 'cost',
+        city: snap.city,
+        treatment: snap.treatmentId,
+        user_objective: `Estimate cost for ${est.treatment_name} in ${snap.city}`,
+        workflow_stage: 'cost_estimated',
+        provenance: { city: 'user_provided', treatment: 'user_provided' },
       });
       pushSnapshot((prev) => ({
         ...prev,
@@ -1501,6 +1530,7 @@ export default function Assistant() {
       (switched !== 'clarify' && switched !== snap.intent && switched !== 'health');
     if (wantsSwitch && switched !== 'clarify') {
       setInput('');
+      updateHealthcareContext({ intent: switched, user_objective: message }, { switchTask: true });
       await selectIntent(switched, message);
       return;
     }

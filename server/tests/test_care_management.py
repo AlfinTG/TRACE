@@ -82,11 +82,12 @@ def test_phr_history_family_consent_revocation_and_isolation():
     assert gr.status_code == 200
 
     # Upload a PNG/PDF document via Document Intelligence and verify PHR records returns it cleanly
+    uid = uuid.uuid4().hex
     up = client.post(
         "/api/documents/upload?wait=true",
         cookies=c1,
-        files={"file": ("father_lab.pdf", b"%PDF-1.4\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF\n", "application/pdf")},
-        data={"title": "Father CBC", "family_member_id": str(father_id), "consent": "true"},
+        files={"file": (f"father_lab_{uid}.pdf", f"%PDF-1.4\n%{uid}\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF\n".encode(), "application/pdf")},
+        data={"title": "Father CBC", "family_member_id": str(father_id), "consent_granted": "true"},
     )
     assert up.status_code in (200, 201)
 

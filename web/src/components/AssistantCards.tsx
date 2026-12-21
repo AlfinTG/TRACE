@@ -407,7 +407,7 @@ export function HospitalListCard({
       {items.length ? (
         <div className="ga-mini-list">
           {items.slice(0, 4).map((h) => (
-            <Link key={h.id} to={`/hospitals/${h.id}`} className="ga-mini-item">
+            <Link key={h.id} to={`/hospitals/${h.id}${qs}`} className="ga-mini-item">
               <div>
                 <strong>{h.name}</strong>
                 <small>
@@ -425,7 +425,7 @@ export function HospitalListCard({
         <Link className="btn btn-primary btn-small" to={`/hospitals${qs}`}>
           {t('findHospitals')}
         </Link>
-        <Link className="btn btn-ghost btn-small" to={`/compare?city=${city}`}>
+        <Link className="btn btn-ghost btn-small" to={`/compare?city=${encodeURIComponent(city.toLowerCase())}${specialty ? `&specialty=${encodeURIComponent(specialty)}` : ''}`}>
           {t('navCompare')}
         </Link>
       </div>

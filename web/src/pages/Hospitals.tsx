@@ -6,6 +6,7 @@ import { ErrorNote, Loading } from '../components/ui';
 import { useI18n } from '../i18n';
 import { api, queryString } from '../lib/api';
 import { formatINR } from '../lib/logic';
+import { useHealthcareContext } from '../state';
 
 export type Area = { id: string; city: string; name: string; name_hi: string; lat: number; lon: number };
 export type FacilityCard = {
@@ -39,6 +40,7 @@ export function FacilityCardView({
   lang,
   pick,
   treatmentLabel,
+  detailQuery,
   selected,
   onSelect,
 }: {
@@ -47,6 +49,7 @@ export function FacilityCardView({
   lang: string;
   pick: (a?: string | null, b?: string | null) => string;
   treatmentLabel?: string;
+  detailQuery?: string;
   selected?: boolean;
   onSelect?: (id: number) => void;
 }) {
@@ -62,7 +65,7 @@ export function FacilityCardView({
       <div className="hospital-top">
         <div>
           <h3 className="hospital-name">
-            <Link to={`/hospitals/${item.id}`}>{item.name}</Link>
+            <Link to={`/hospitals/${item.id}${detailQuery || ''}`}>{item.name}</Link>
           </h3>
           <p className="hospital-meta">
             {t(`facKind_${item.kind}`)}, {t(`type_${item.type}`)}, {t(`band_${item.price_band}`)}
@@ -92,7 +95,7 @@ export function FacilityCardView({
         ) : (
           <span />
         )}
-        <Link to={`/hospitals/${item.id}`} className="btn btn-ghost btn-small">
+        <Link to={`/hospitals/${item.id}${detailQuery || ''}`} className="btn btn-ghost btn-small">
           {t('openDetails')}
         </Link>
       </div>
@@ -102,18 +105,19 @@ export function FacilityCardView({
 
 export default function Hospitals() {
   const { t, lang, pick } = useI18n();
+  const { healthcareContext, updateHealthcareContext } = useHealthcareContext();
   const [params, setParams] = useSearchParams();
-  const rawCity = (params.get('city') || '').toLowerCase();
+  const rawCity = (params.get('city') || healthcareContext.city || '').toLowerCase();
   const initialCity = rawCity === 'bhopal' ? 'Bhopal' : 'Indore';
   const initialBand = params.get('band') || (params.get('hospital_type') === 'government' ? 'budget' : '');
   const [city, setCity] = useState<string>(initialCity);
-  const [specialty, setSpecialty] = useState(params.get('specialty') || '');
+  const [specialty, setSpecialty] = useState(params.get('specialty') || healthcareContext.specialty || '');
   const [area, setArea] = useState(initialCity === 'Bhopal' ? 'bhopal-mp-nagar' : 'indore-vijay-nagar');
   const [maxDistance, setMaxDistance] = useState('');
   const [band, setBand] = useState(initialBand);
   const [service, setService] = useState('');
   const [emergency, setEmergency] = useState(false);
-  const [treatmentId, setTreatmentId] = useState(params.get('treatment') || '');
+  const [treatmentId, setTreatmentId] = useState(params.get('treatment') || healthcareContext.treatment || '');
   const [areas, setAreas] = useState<Area[]>([]);
   const [treatments, setTreatments] = useState<Treatment[]>([]);
   const [items, setItems] = useState<FacilityCard[]>([]);
@@ -352,18 +356,36 @@ export default function Hospitals() {
             </div>
           ) : null}
           <div className="hospital-list">
-            {items.map((item) => (
-              <FacilityCardView
-                key={item.id}
-                item={item}
-                t={t}
-                lang={lang}
-                pick={pick}
-                treatmentLabel={treatmentLabel}
-                selected={selectedId === item.id}
-                onSelect={setSelectedId}
-              />
-            ))}
+            {items.map((item) => {
+              const dq = queryString({
+                city: item.city,
+                specialty,
+                treatment: treatmentId,
+              });
+              return (
+                <FacilityCardView
+                  key={item.id}
+                  item={item}
+                  t={t}
+                  lang={lang}
+                  pick={pick}
+                  treatmentLabel={treatmentLabel}
+                  detailQuery={dq}
+                  selected={selectedId === item.id}
+                  onSelect={(hid) => {
+                    setSelectedId(hid);
+                    updateHealthcareContext({
+                      selected_hospital_id: hid,
+                      selected_hospital_name: item.name,
+                      city: item.city,
+                      ...(specialty ? { specialty } : {}),
+                      ...(treatmentId ? { treatment: treatmentId } : {}),
+                      workflow_stage: 'hospital_selected',
+                    });
+                  }}
+                />
+              );
+            })}
           </div>
         </div>
       </div>

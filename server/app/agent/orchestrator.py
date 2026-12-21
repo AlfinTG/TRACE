@@ -19,6 +19,7 @@ from ..models import (
     AgentTaskStep,
     Facility,
     HealthProfile,
+    HealthcareContext,
     ProviderEnquiry,
     User,
 )
@@ -26,6 +27,7 @@ from .registry import TOOL_REGISTRY
 from .safety import check_emergency_first, compute_action_hash, detect_prompt_injection, verify_approval_for_execution
 from ..services.blood_intelligence import classify_blood_subintent, parse_blood_component, parse_blood_group, parse_blood_location
 from ..services.question_intelligence import interpret_query
+from ..routers.context import upsert_healthcare_context
 
 
 def _log_event(db: Session, user: User, event_type: str, task_id: int | None = None, meta: dict | None = None) -> None:
@@ -135,6 +137,18 @@ def _extract_conversation_context(
 
     treatment_slug = _match_treatment_slug(combined_text) if _has_explicit_treatment(combined_text) else None
     specialty = _detect_specialty(current_message) or _detect_specialty(combined_text)
+
+    # Recover persisted context for follow-ups referencing ongoing task ("other hospital", "same", "what about")
+    curr_low = current_message.lower()
+    if any(k in curr_low for k in ("other hospital", "another hospital", "that hospital", "same treatment", "same specialty")):
+        hc = db.query(HealthcareContext).filter(HealthcareContext.user_id == user.id).first()
+        if hc:
+            if not city and hc.city:
+                city = hc.city
+            if not specialty and hc.specialty:
+                specialty = hc.specialty
+            if not treatment_slug and hc.treatment:
+                treatment_slug = hc.treatment
 
     hospital_type: str | None = None
     if any(k in lower for k in ("government", "govt", "public", "budget")):
@@ -509,9 +523,33 @@ def handle_conversational_turn(
 
     qi = interpret_query(user_message, db, surface="ai_coordinator", log_telemetry=True)
 
+    history = (
+        db.query(AgentMessage)
+        .filter(AgentMessage.session_id == session.id, AgentMessage.role == "user")
+        .order_by(AgentMessage.id.asc())
+        .all()
+    )
+    ctx = _extract_conversation_context(" ".join(m.content for m in history), user_message, user, db)
+    curr_lower = user_message.lower()
+    is_switch = any(k in curr_lower for k in ("instead", "actually", "switch", "rather"))
+    prov: dict[str, str] = {}
+    updates: dict[str, Any] = {"conversation_id": session.id, "user_objective": user_message[:380]}
+    if ctx["city"]:
+        updates["city"] = ctx["city"]
+        prov["city"] = "user_provided"
+    if ctx["specialty"]:
+        updates["specialty"] = ctx["specialty"]
+        prov["specialty"] = "user_provided"
+    if ctx["treatment_slug"]:
+        updates["treatment"] = ctx["treatment_slug"]
+        prov["treatment"] = "user_provided"
+    if prov:
+        updates["provenance"] = prov
+
     clarification = _needs_clarification(session, user_message, db, user)
     if clarification is not None:
         question, quick_replies = clarification
+        upsert_healthcare_context(db, user.id, {**updates, "workflow_stage": "clarifying"}, switch_task=is_switch)
         msg = AgentMessage(
             session_id=session.id,
             user_id=user.id,
@@ -564,15 +602,13 @@ def handle_conversational_turn(
         db.commit()
         return {"clarification": True, "task": None}
 
-    history = (
+    history_msgs = (
         db.query(AgentMessage)
         .filter(AgentMessage.session_id == session.id, AgentMessage.role == "user")
         .order_by(AgentMessage.id.asc())
         .all()
     )
-    curr_lower = user_message.lower()
-    if any(k in curr_lower for k in ("instead", "actually", "switch", "rather")):
-        ctx = _extract_conversation_context(" ".join(m.content for m in history), user_message, user, db)
+    if is_switch:
         extra = []
         if ctx["city"] and ctx["city"].lower() not in curr_lower:
             extra.append(ctx["city"])
@@ -582,8 +618,14 @@ def handle_conversational_turn(
             extra.append(ctx["treatment_slug"].replace("_", " "))
         objective = f"{user_message} ({', '.join(extra)})" if extra else user_message
     else:
-        objective = " — ".join(m.content for m in history[-4:]) if len(history) > 1 else user_message
+        objective = " — ".join(m.content for m in history_msgs[-4:]) if len(history_msgs) > 1 else user_message
     task = start_agent_task(session, objective, db, user)
+    upsert_healthcare_context(
+        db,
+        user.id,
+        {**updates, "task_id": task.id, "intent": task.intent, "workflow_stage": task.status.lower()},
+        switch_task=is_switch,
+    )
     reply_text, cards = _build_conversational_outcome(task)
     db.add(
         AgentMessage(

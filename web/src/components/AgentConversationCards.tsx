@@ -237,7 +237,7 @@ export const AgentChatCards: React.FC<Props> = ({
                   {card.hospitals.map((h) => (
                     <Link
                       key={h.id}
-                      to={`/hospitals/${h.id}`}
+                      to={`/hospitals/${h.id}?city=${encodeURIComponent(h.city || card.city || '')}`}
                       style={{
                         display: 'flex',
                         justifyContent: 'space-between',
@@ -578,7 +578,7 @@ export const AgentChatCards: React.FC<Props> = ({
                 {card.rows.map((r) => (
                   <Link
                     key={r.hospital_id}
-                    to={`/hospitals/${r.hospital_id}`}
+                    to={`/hospitals/${r.hospital_id}?city=${encodeURIComponent(card.city || '')}`}
                     style={{
                       display: 'flex',
                       justifyContent: 'space-between',
