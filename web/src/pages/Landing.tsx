@@ -123,7 +123,6 @@ export default function Landing() {
       const jRect = journey.getBoundingClientRect();
       const w = Math.max(320, journey.clientWidth);
       const h = Math.max(800, journey.scrollHeight);
-      const isMobile = w <= 768;
 
       const relY = (el: HTMLElement | null, offset = 0.5) => {
         if (!el) return h * 0.5;
@@ -140,43 +139,9 @@ export default function Landing() {
       const y5 = relY(moreRef.current, 0.28);
       const yEnd = relY(ctaRef.current, 0.20);
 
-      if (isMobile) {
-        const cx = w * 0.5;
-        const railX = 18;
-        const pts = [
-          { id: 'hero', x: railX, y: heroStartY + 120 },
-          { id: 'dash', x: railX, y: dashY },
-          { id: 'assistant', x: railX, y: y1 },
-          { id: 'estimator', x: railX, y: y2 },
-          { id: 'hospitals', x: railX, y: y3 },
-          { id: 'compare', x: railX, y: y4 },
-          { id: 'more', x: railX, y: y5 },
-          { id: 'cta', x: cx, y: yEnd },
-        ];
-        const segs: string[] = [`M ${cx.toFixed(1)} ${heroStartY.toFixed(1)}`];
-        segs.push(
-          `C ${(cx * 0.4).toFixed(1)} ${(heroStartY + 20).toFixed(1)}, ${railX} ${(heroStartY + 70).toFixed(1)}, ${pts[0].x} ${pts[0].y.toFixed(1)}`
-        );
-        for (let i = 0; i < pts.length - 1; i++) {
-          const a = pts[i];
-          const b = pts[i + 1];
-          const dy = (b.y - a.y) * 0.5;
-          if (i === pts.length - 2) {
-            segs.push(
-              `C ${a.x.toFixed(1)} ${(a.y + dy).toFixed(1)}, ${b.x.toFixed(1)} ${(b.y - dy).toFixed(1)}, ${b.x.toFixed(1)} ${b.y.toFixed(1)}`
-            );
-          } else {
-            const curveX = i % 2 === 0 ? railX + 10 : railX - 6;
-            segs.push(`Q ${curveX} ${(a.y + dy).toFixed(1)}, ${b.x} ${b.y.toFixed(1)}`);
-          }
-        }
-        setThreadGeom({ width: w, height: h, d: segs.join(' '), milestones: pts });
-        return;
-      }
-
       const cx = w * 0.5;
-      const leftSweep = Math.max(48, w * 0.11);
-      const rightSweep = Math.min(w - 48, w * 0.89);
+      const leftSweep = Math.max(24, w * 0.11);
+      const rightSweep = Math.min(w - 24, w * 0.89);
 
       const pts = [
         { id: 'hero', x: w * 0.18, y: heroStartY + 140 },
