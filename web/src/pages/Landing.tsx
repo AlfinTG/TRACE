@@ -1,449 +1,640 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { AppHeader } from '../components/Shell';
-import { api, ApiError } from '../lib/api';
-import { useI18n } from '../i18n';
-import { useAuth, type User } from '../state';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import Footer from '../components/Footer';
+import { api } from '../lib/api';
+import { formatINR } from '../lib/logic';
+import { useAuth } from '../state';
 import './Landing.css';
 
-const HERO_IMAGE = '/images/hero-doctor.jpg';
-
-type CityKey = 'indore' | 'bengaluru' | 'mumbai' | 'delhi';
-type WardKey = 'general' | 'sharing' | 'private';
-
-type EstimateRow = {
-  total: string;
-  surgeon: string;
-  implant: string;
-  ward: string;
-  physio: string;
+type FacilityItem = {
+  id: number;
+  name: string;
+  city: string;
+  area: string;
+  type: string;
+  price_band: string;
+  lat: number;
+  lon: number;
+  specialties: string[];
 };
 
-const ESTIMATES: Record<CityKey, Record<WardKey, EstimateRow>> = {
-  indore: {
-    general: { total: '₹95,000 – ₹1,75,000', surgeon: '₹32,000 – ₹60,000', implant: '₹42,000 – ₹72,000', ward: '₹13,000 – ₹27,000', physio: '₹8,000 – ₹16,000' },
-    sharing: { total: '₹1,20,000 – ₹2,40,000', surgeon: '₹42,000 – ₹82,000', implant: '₹46,000 – ₹88,000', ward: '₹22,000 – ₹48,000', physio: '₹10,000 – ₹22,000' },
-    private: { total: '₹1,65,000 – ₹2,95,000', surgeon: '₹56,000 – ₹98,000', implant: '₹54,000 – ₹98,000', ward: '₹40,000 – ₹72,000', physio: '₹15,000 – ₹27,000' },
-  },
-  bengaluru: {
-    general: { total: '₹1,35,000 – ₹2,05,000', surgeon: '₹48,000 – ₹72,000', implant: '₹52,000 – ₹82,000', ward: '₹23,000 – ₹33,000', physio: '₹12,000 – ₹18,000' },
-    sharing: { total: '₹1,75,000 – ₹2,65,000', surgeon: '₹64,000 – ₹96,000', implant: '₹58,000 – ₹92,000', ward: '₹38,000 – ₹55,000', physio: '₹15,000 – ₹22,000' },
-    private: { total: '₹2,25,000 – ₹3,35,000', surgeon: '₹82,000 – ₹1,18,000', implant: '₹66,000 – ₹1,04,000', ward: '₹58,000 – ₹85,000', physio: '₹19,000 – ₹28,000' },
-  },
-  mumbai: {
-    general: { total: '₹1,50,000 – ₹2,25,000', surgeon: '₹54,000 – ₹80,000', implant: '₹56,000 – ₹86,000', ward: '₹26,000 – ₹39,000', physio: '₹14,000 – ₹20,000' },
-    sharing: { total: '₹1,95,000 – ₹2,95,000', surgeon: '₹72,000 – ₹1,08,000', implant: '₹64,000 – ₹98,000', ward: '₹42,000 – ₹64,000', physio: '₹17,000 – ₹25,000' },
-    private: { total: '₹2,55,000 – ₹3,75,000', surgeon: '₹92,000 – ₹1,32,000', implant: '₹72,000 – ₹1,12,000', ward: '₹68,000 – ₹99,000', physio: '₹23,000 – ₹32,000' },
-  },
-  delhi: {
-    general: { total: '₹1,40,000 – ₹2,15,000', surgeon: '₹50,000 – ₹76,000', implant: '₹54,000 – ₹84,000', ward: '₹24,000 – ₹36,000', physio: '₹12,000 – ₹19,000' },
-    sharing: { total: '₹1,85,000 – ₹2,80,000', surgeon: '₹68,000 – ₹1,02,000', implant: '₹60,000 – ₹94,000', ward: '₹40,000 – ₹60,000', physio: '₹17,000 – ₹24,000' },
-    private: { total: '₹2,40,000 – ₹3,55,000', surgeon: '₹86,000 – ₹1,24,000', implant: '₹68,000 – ₹1,08,000', ward: '₹64,000 – ₹93,000', physio: '₹22,000 – ₹30,000' },
-  },
+type EstimatePreview = {
+  low: number;
+  mid: number;
+  high: number;
+  confidence: string;
 };
 
-const LANDING_COPY = {
-  en: {
-    tagline: 'Know the cost before you go.',
-    sign_in: 'Sign in',
-    open_app: 'Open Assistant',
-    hero_headline: 'Healthcare costs should never be a surprise.',
-    hero_body:
-      'Understand treatment costs before visiting a hospital. Discover the right specialist, compare indicative hospital expenses and make informed healthcare decisions with TRACE.',
-    cta_primary: 'Estimate treatment cost',
-    h1_prefix: 'Your care',
-    h1_word: 'plans',
-    hero_sub: 'Healthcare decisions, made simpler.',
-    hero_lead: 'Sign in to create, manage and keep track of your personalized healthcare plans.',
-    trust_line: 'Your healthcare journey, organized in one place.',
-    step_1_title: 'Find the right specialist.',
-    step_1_desc: 'Match with verified, in-network doctors tailored to your diagnosis.',
-    step_2_title: 'Understand treatment costs.',
-    step_2_desc: 'Review clear out-of-pocket estimates and coverage before you book.',
-    step_3_title: 'Organize your care journey.',
-    step_3_desc: 'Keep referrals, appointments, and follow-ups in one calm timeline.',
-    procedure_label: 'Procedure',
-    sample_procedure: 'Total Knee Replacement',
-    sample_tag: 'Sample estimate',
-    city_label: 'Location',
-    room_label: 'Room category',
-    ward_general: 'General',
-    ward_sharing: 'Twin Sharing',
-    ward_private: 'Private',
-    estimated_range: 'Estimated treatment expense',
-    line_surgeon: 'Surgeon and operation theatre charges',
-    line_implant: 'Implant and consumables',
-    line_ward: 'Hospital stay and nursing',
-    line_physio: 'Physiotherapy and other associated expenses',
-    synthetic_notice: 'Illustrative estimate based on synthetic sample data. Not a hospital quotation.',
-    trust_headline: 'Understand the cost. Compare your options. Check your hospital bill.',
-    trust_1: 'No hospital registration required to explore estimates.',
-    trust_2: 'Indicative estimates based on reference rate schedules and sample data.',
-    trust_3: 'Bill Check helps review hospital quotations.',
-    cap_1_title: 'Symptom Guidance',
-    cap_1_body:
-      'Describe symptoms in English or Hindi to discover an appropriate specialist and receive relevant guidance. Emergency warning signs must always prioritize urgent medical care.',
-    cap_2_title: 'Hospital Comparison',
-    cap_2_body: 'Compare indicative treatment expenses across sample public, trust and private facilities.',
-    cap_3_title: 'Bill Check',
-    cap_3_body:
-      'Review hospital quotations and identify line items that may need clarification against available reference benchmarks.',
-    modal_title: 'Sign in to TRACE',
-    modal_sub: 'Access your personalized care plans and coverage details.',
-    close_dialog: 'Close sign in dialog',
-    email_label: 'Email address',
-    password_label: 'Password',
-    email_placeholder: 'name@example.com',
-    password_placeholder: 'Enter your password',
-    continue_btn: 'Continue',
-    signing_in: 'Signing in...',
-    demo_sign_in: 'Use demo patient account',
-    create_account: 'Create account',
-    footer_privacy: 'Privacy',
-    footer_terms: 'Terms',
-    footer_disclaimer_link: 'Disclaimer',
-    footer_disclaimer:
-      'Disclaimer: TRACE provides indicative cost estimates based on reference rate schedules and synthetic sample data, and does not replace professional medical advice or official hospital quotations.',
-  },
-  hi: {
-    tagline: 'जाने से पहले खर्च जानें।',
-    sign_in: 'साइन इन',
-    open_app: 'TRACE खोलें',
-    hero_headline: 'इलाज का खर्च कभी अचानक चौंकाने वाला नहीं होना चाहिए।',
-    hero_body:
-      'अस्पताल जाने से पहले इलाज का खर्च समझें। सही विशेषज्ञ खोजें, सांकेतिक अस्पताल खर्च की तुलना करें और TRACE के साथ सोच-समझकर निर्णय लें।',
-    cta_primary: 'इलाज का खर्च जानें',
-    h1_prefix: 'आपकी',
-    h1_word: 'इलाज योजनाएँ',
-    hero_sub: 'स्वास्थ्य निर्णय, और आसान।',
-    hero_lead: 'अपनी व्यक्तिगत स्वास्थ्य योजनाएँ बनाने, संभालने और ट्रैक करने के लिए साइन इन करें।',
-    trust_line: 'आपकी स्वास्थ्य यात्रा, एक ही जगह व्यवस्थित।',
-    step_1_title: 'सही विशेषज्ञ खोजें।',
-    step_1_desc: 'आपके निदान के अनुसार सत्यापित, इन-नेटवर्क डॉक्टरों से मिलान।',
-    step_2_title: 'इलाज का खर्च समझें।',
-    step_2_desc: 'बुक करने से पहले स्पष्ट अनुमानित खर्च और कवरेज देखें।',
-    step_3_title: 'अपनी देखभाल यात्रा व्यवस्थित करें।',
-    step_3_desc: 'रेफरल, अपॉइंटमेंट और फॉलो-अप एक शांत समयरेखा में रखें।',
-    procedure_label: 'प्रक्रिया',
-    sample_procedure: 'टोटल नी रिप्लेसमेंट',
-    sample_tag: 'नमूना अनुमान',
-    city_label: 'स्थान',
-    room_label: 'कमरे की श्रेणी',
-    ward_general: 'जनरल',
-    ward_sharing: 'ट्विन शेयरिंग',
-    ward_private: 'प्राइवेट',
-    estimated_range: 'अनुमानित उपचार खर्च',
-    line_surgeon: 'सर्जन और ऑपरेशन थिएटर शुल्क',
-    line_implant: 'इम्प्लांट और उपभोग्य सामग्री',
-    line_ward: 'अस्पताल में ठहराव और नर्सिंग',
-    line_physio: 'फिजियोथेरेपी और अन्य संबंधित खर्च',
-    synthetic_notice: 'सिंथेटिक नमूना डेटा पर आधारित सांकेतिक अनुमान। यह अस्पताल का कोटेशन नहीं है।',
-    trust_headline: 'खर्च समझें। विकल्पों की तुलना करें। अपने अस्पताल बिल की जांच करें।',
-    trust_1: 'अनुमान देखने के लिए किसी अस्पताल पंजीकरण की आवश्यकता नहीं है।',
-    trust_2: 'संदर्भ दर अनुसूचियों और नमूना डेटा पर आधारित सांकेतिक अनुमान।',
-    trust_3: 'बिल जांच अस्पताल के कोटेशन की समीक्षा करने में मदद करती है।',
-    cap_1_title: 'लक्षण मार्गदर्शन',
-    cap_1_body:
-      'सही विशेषज्ञ खोजने और प्रासंगिक मार्गदर्शन पाने के लिए अंग्रेजी या हिंदी में लक्षण बताएं। आपातकालीन चेतावनी संकेतों में हमेशा तुरंत चिकित्सा सहायता को प्राथमिकता दें।',
-    cap_2_title: 'अस्पताल तुलना',
-    cap_2_body: 'सरकारी, ट्रस्ट और निजी अस्पतालों के नमूना विकल्पों में सांकेतिक उपचार खर्च की तुलना करें।',
-    cap_3_title: 'बिल जांच',
-    cap_3_body:
-      'अस्पताल के कोटेशन की समीक्षा करें और उपलब्ध संदर्भ मानकों के आधार पर स्पष्टीकरण योग्य मदों की पहचान करें।',
-    modal_title: 'TRACE में साइन इन करें',
-    modal_sub: 'अपनी व्यक्तिगत देखभाल योजनाएँ और कवरेज विवरण देखें।',
-    close_dialog: 'साइन इन डायलॉग बंद करें',
-    email_label: 'ईमेल पता',
-    password_label: 'पासवर्ड',
-    email_placeholder: 'name@example.com',
-    password_placeholder: 'अपना पासवर्ड दर्ज करें',
-    continue_btn: 'आगे बढ़ें',
-    signing_in: 'साइन इन हो रहा है...',
-    demo_sign_in: 'डेमो मरीज़ खाता उपयोग करें',
-    create_account: 'खाता बनाएं',
-    footer_privacy: 'गोपनीयता',
-    footer_terms: 'नियम',
-    footer_disclaimer_link: 'अस्वीकरण',
-    footer_disclaimer:
-      'अस्वीकरण: TRACE संदर्भ दर अनुसूचियों और सिंथेटिक नमूना डेटा पर आधारित सांकेतिक खर्च अनुमान प्रदान करता है, और यह पेशेवर चिकित्सा सलाह या आधिकारिक अस्पताल कोटेशन का विकल्प नहीं है।',
-  },
-} as const;
+type StatsPreview = {
+  counts?: {
+    facilities?: number;
+    treatments?: number;
+    price_entries?: number;
+  };
+};
+
+const TREATMENT_OPTIONS = [
+  { id: 'knee_replacement', label: 'Knee replacement' },
+  { id: 'cataract_surgery', label: 'Cataract surgery' },
+  { id: 'mri_knee', label: 'MRI knee' },
+];
+
+const CITY_OPTIONS = ['Indore', 'Bhopal'] as const;
+
+const DESKTOP_THREAD_PATH =
+  'M 600 40 C 780 280, 960 440, 880 760 C 800 1080, 260 1240, 320 1580 C 380 1920, 940 2060, 870 2380 C 800 2700, 260 2860, 340 3180 C 420 3500, 720 3740, 600 4120';
+
+const MILESTONES = [
+  { id: 'assistant', threshold: 0.14, x: 880, y: 760 },
+  { id: 'estimator', threshold: 0.34, x: 320, y: 1580 },
+  { id: 'hospitals', threshold: 0.54, x: 870, y: 2380 },
+  { id: 'compare', threshold: 0.72, x: 340, y: 3180 },
+  { id: 'cta', threshold: 0.92, x: 600, y: 4120 },
+];
 
 export default function Landing() {
-  const { lang } = useI18n();
-  const { user, setUser } = useAuth();
-  const navigate = useNavigate();
-  const [modalOpen, setModalOpen] = useState(false);
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [city, setCity] = useState<CityKey>('indore');
-  const [ward, setWard] = useState<WardKey>('sharing');
-  const emailRef = useRef<HTMLInputElement>(null);
-  const openBtnRef = useRef<HTMLButtonElement>(null);
+  const { user } = useAuth();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
 
-  const copy = LANDING_COPY[lang];
-  const estimate = ESTIMATES[city][ward];
+  // Real TRACE data states
+  const [stats, setStats] = useState<StatsPreview | null>(null);
+  const [hospitals, setHospitals] = useState<FacilityItem[]>([]);
+  const [selectedHospIdx, setSelectedHospIdx] = useState(0);
 
+  // Interactive Cost Estimator preview state (real /api/estimate)
+  const [estTreatment, setEstTreatment] = useState('cataract_surgery');
+  const [estCity, setEstCity] = useState<(typeof CITY_OPTIONS)[number]>('Indore');
+  const [estimate, setEstimate] = useState<EstimatePreview | null>(null);
+
+  const journeyRef = useRef<HTMLDivElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
+  const pathRef = useRef<SVGPathElement>(null);
+  const [pathLength, setPathLength] = useState(5200);
+
+  // Fetch real stats & hospitals on mount
   useEffect(() => {
-    if (!modalOpen) return;
-    document.body.style.overflow = 'hidden';
-    emailRef.current?.focus();
+    api<StatsPreview>('/stats').then(setStats).catch(() => undefined);
+    api<{ items: FacilityItem[] }>('/hospitals')
+      .then((d) => setHospitals((d.items || []).slice(0, 6)))
+      .catch(() => undefined);
+  }, []);
 
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape') {
-        setModalOpen(false);
-        openBtnRef.current?.focus();
-      }
-    }
-    document.addEventListener('keydown', onKeyDown);
+  // Fetch real estimate whenever preview selection changes
+  useEffect(() => {
+    let alive = true;
+    api<EstimatePreview>('/estimate', {
+      method: 'POST',
+      body: {
+        treatment_id: estTreatment,
+        city: estCity,
+        hospital_type: 'private',
+        room_class: 'semi_private',
+      },
+    })
+      .then((res) => {
+        if (alive) setEstimate(res);
+      })
+      .catch(() => undefined);
     return () => {
-      document.body.style.overflow = '';
-      document.removeEventListener('keydown', onKeyDown);
+      alive = false;
     };
-  }, [modalOpen]);
+  }, [estTreatment, estCity]);
 
-  function closeModal() {
-    setModalOpen(false);
-    setError(null);
-    openBtnRef.current?.focus();
-  }
-
-  async function handleSignIn(e: FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    setError(null);
-    try {
-      const data = await api<{ user: User }>('/auth/login', {
-        method: 'POST',
-        body: { email, password },
-      });
-      setUser(data.user);
-      setModalOpen(false);
-      navigate(data.user.role === 'admin' ? '/admin' : '/assistant');
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Sign in failed. Please check your credentials.');
-    } finally {
-      setBusy(false);
+  // Measure SVG thread length
+  useEffect(() => {
+    if (pathRef.current) {
+      setPathLength(pathRef.current.getTotalLength());
     }
-  }
+  }, []);
 
-  async function handleDemoSignIn() {
-    setBusy(true);
-    setError(null);
-    try {
-      const data = await api<{ user: User }>('/auth/login', {
-        method: 'POST',
-        body: { email: 'patient@trace.demo', password: 'TracePatient#2026' },
-      });
-      setUser(data.user);
-      setModalOpen(false);
-      navigate('/assistant');
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Demo sign-in failed.');
-    } finally {
-      setBusy(false);
+  // Single shared scroll-progress + parallax controller
+  useEffect(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let raf = 0;
+
+    const update = () => {
+      raf = 0;
+      const y = window.scrollY;
+      setScrolled(y > 36);
+
+      if (journeyRef.current) {
+        const rect = journeyRef.current.getBoundingClientRect();
+        const total = Math.max(1, journeyRef.current.offsetHeight - window.innerHeight);
+        const raw = Math.min(1, Math.max(0, -rect.top / total));
+        setScrollProgress(reduced ? 1 : raw);
+      }
+
+      if (!reduced && heroRef.current) {
+        const heroH = heroRef.current.offsetHeight || 800;
+        const p = Math.min(1, Math.max(0, y / heroH));
+        heroRef.current.style.setProperty('--hero-bg-y', `${(p * 36).toFixed(1)}px`);
+        heroRef.current.style.setProperty('--hero-dash-y', `${(-p * 28).toFixed(1)}px`);
+      }
+    };
+
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, []);
+
+  // Scroll-triggered reveals via IntersectionObserver
+  useEffect(() => {
+    const nodes = Array.from(document.querySelectorAll('.lp-reveal'));
+    if (!nodes.length) return;
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      nodes.forEach((n) => n.classList.add('is-visible'));
+      return;
     }
-  }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        }
+      },
+      { threshold: 0.14, rootMargin: '0px 0px -40px 0px' }
+    );
+
+    nodes.forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, []);
+
+  const displayedHospitals = useMemo(() => hospitals.slice(0, 3), [hospitals]);
+  const dashOffset = Math.max(0, pathLength * (1 - scrollProgress));
+
+  const facilitiesCount = stats?.counts?.facilities ?? 21;
+  const treatmentsCount = stats?.counts?.treatments ?? 15;
+  const pricesCount = stats?.counts?.price_entries ?? 315;
+
+  const mapPins = [
+    { top: '28%', left: '38%' },
+    { top: '52%', left: '66%' },
+    { top: '74%', left: '44%' },
+  ];
 
   return (
-    <div className="lp-root">
-      <div className="lp-page-bg" aria-hidden="true" />
-      <div className="lp-page-grid" aria-hidden="true" />
+    <div className="lp-root" id="top">
+      {/* Floating Navigation */}
+      <div className="lp-nav-wrap">
+        <nav className={`lp-nav ${scrolled ? 'lp-nav-scrolled' : ''}`} aria-label="Primary navigation">
+          <a href="#top" className="lp-brand">
+            <span className="lp-brand-mark" aria-hidden="true">T</span>
+            <span>TRACE</span>
+          </a>
 
-      <AppHeader />
-
-      <div id="top" className="lp-shell">
-        <main className="lp-main">
-          <div className="lp-grid">
-            <section className="lp-left">
-              <div className="lp-titles">
-                <h1 className="lp-h1 lp-rise lp-rise-1">
-                  {copy.h1_prefix}{' '}
-                  <span className="lp-underline-word">
-                    {copy.h1_word}
-                    <span className="lp-underline-bar" aria-hidden="true" />
-                  </span>
-                  .
-                </h1>
-                <h2 className="lp-h2 lp-rise lp-rise-2">{copy.hero_sub}</h2>
-              </div>
-
-              <p className="lp-lead lp-rise lp-rise-3">{copy.hero_lead}</p>
-
-              <div className="lp-actions lp-rise lp-rise-4">
-                <div className="lp-action-row">
-                  {user ? (
-                    <Link to="/assistant" className="lp-cta-btn">
-                      <span>{copy.open_app}</span>
-                    </Link>
-                  ) : (
-                    <button
-                      ref={openBtnRef}
-                      id="open-signin-btn"
-                      type="button"
-                      aria-haspopup="dialog"
-                      aria-controls="signin-modal"
-                      className="lp-cta-btn"
-                      onClick={() => setModalOpen(true)}
-                    >
-                      <span>{copy.sign_in}</span>
-                    </button>
-                  )}
-
-                  <Link to="/estimator" className="lp-cta-btn lp-cta-btn--ghost">
-                    <span>{copy.cta_primary}</span>
-                  </Link>
-                </div>
-
-                <span className="lp-trust">
-                  <span className="material-symbols-outlined lp-trust-icon" aria-hidden="true">
-                    verified_user
-                  </span>
-                  {copy.trust_line}
-                </span>
-              </div>
-            </section>
-
-            <section className="lp-right lp-rise lp-rise-3" aria-label="What you can do with TRACE">
-              <div className="lp-panel">
-                <div className="lp-step-list">
-                  <article className="lp-step-card">
-                    <div className="lp-step-icon-box lp-step-icon-box--primary">
-                      <span className="material-symbols-outlined" aria-hidden="true">
-                        medical_services
-                      </span>
-                    </div>
-                    <div className="lp-step-body">
-                      <h3 className="lp-step-title">{copy.step_1_title}</h3>
-                      <p className="lp-step-desc">{copy.step_1_desc}</p>
-                    </div>
-                  </article>
-
-                  <article className="lp-step-card">
-                    <div className="lp-step-icon-box">
-                      <span className="material-symbols-outlined" aria-hidden="true">
-                        receipt_long
-                      </span>
-                    </div>
-                    <div className="lp-step-body">
-                      <h3 className="lp-step-title">{copy.step_2_title}</h3>
-                      <p className="lp-step-desc">{copy.step_2_desc}</p>
-                    </div>
-                  </article>
-
-                  <article className="lp-step-card">
-                    <div className="lp-step-icon-box">
-                      <span className="material-symbols-outlined" aria-hidden="true">
-                        calendar_today
-                      </span>
-                    </div>
-                    <div className="lp-step-body">
-                      <h3 className="lp-step-title">{copy.step_3_title}</h3>
-                      <p className="lp-step-desc">{copy.step_3_desc}</p>
-                    </div>
-                  </article>
-                </div>
-              </div>
-            </section>
+          <div className="lp-nav-links">
+            <a href="#top" className="lp-nav-link">Home</a>
+            <a href="#assistant" className="lp-nav-link">Features</a>
+            <a href="#estimator" className="lp-nav-link">How it works</a>
+            <Link to="/hospitals" className="lp-nav-link">Hospitals</Link>
           </div>
-        </main>
+
+          <div className="lp-nav-actions">
+            {user ? (
+              <Link to={user.role === 'admin' ? '/admin' : '/assistant'} className="lp-btn-pill-light">
+                Open App
+              </Link>
+            ) : (
+              <>
+                <Link to="/login" className="lp-btn-ghost-light">Sign in</Link>
+                <Link to="/signup" className="lp-btn-pill-light">Create account</Link>
+              </>
+            )}
+            <button
+              type="button"
+              className="lp-mobile-toggle"
+              aria-expanded={mobileOpen}
+              aria-label="Toggle navigation menu"
+              onClick={() => setMobileOpen((v) => !v)}
+            >
+              {mobileOpen ? 'Close' : 'Menu'}
+            </button>
+          </div>
+        </nav>
+
+        {mobileOpen ? (
+          <div className="lp-mobile-drawer">
+            <a href="#top" onClick={() => setMobileOpen(false)}>Home</a>
+            <a href="#assistant" onClick={() => setMobileOpen(false)}>Features</a>
+            <a href="#estimator" onClick={() => setMobileOpen(false)}>How it works</a>
+            <Link to="/hospitals" onClick={() => setMobileOpen(false)}>Hospitals</Link>
+            {user ? (
+              <Link to={user.role === 'admin' ? '/admin' : '/assistant'} onClick={() => setMobileOpen(false)}>
+                Open App
+              </Link>
+            ) : (
+              <>
+                <Link to="/login" onClick={() => setMobileOpen(false)}>Sign in</Link>
+                <Link to="/signup" onClick={() => setMobileOpen(false)}>Create account</Link>
+              </>
+            )}
+          </div>
+        ) : null}
       </div>
 
-      {modalOpen && (
-        <div
-          id="signin-modal"
-          className="lp-modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="signin-modal-title"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) closeModal();
-          }}
-        >
-          <div className="lp-modal-card">
-            <div className="lp-modal-head">
-              <div>
-                <h2 id="signin-modal-title" className="lp-modal-title">
-                  {copy.modal_title}
-                </h2>
-                <p className="lp-modal-sub">{copy.modal_sub}</p>
-              </div>
-              <button
-                type="button"
-                aria-label={copy.close_dialog}
-                className="lp-modal-close"
-                onClick={closeModal}
-              >
-                <span className="material-symbols-outlined" aria-hidden="true">
-                  close
-                </span>
-              </button>
+      {/* Continuous Scroll Journey Container */}
+      <div className="lp-journey" ref={journeyRef}>
+        {/* Continuous Animated SVG Thread */}
+        <div className="lp-thread-layer" aria-hidden="true">
+          <svg className="lp-thread-svg" viewBox="0 0 1200 4200" preserveAspectRatio="none">
+            <path className="lp-thread-base" d={DESKTOP_THREAD_PATH} />
+            <path
+              ref={pathRef}
+              className="lp-thread-active"
+              d={DESKTOP_THREAD_PATH}
+              strokeDasharray={pathLength}
+              strokeDashoffset={dashOffset}
+            />
+            {MILESTONES.map((m) => (
+              <circle
+                key={m.id}
+                cx={m.x}
+                cy={m.y}
+                r={scrollProgress >= m.threshold ? 8 : 5}
+                className={`lp-milestone-dot ${scrollProgress >= m.threshold ? 'is-active' : ''}`}
+              />
+            ))}
+          </svg>
+        </div>
+
+        {/* HERO SECTION */}
+        <header className="lp-hero" ref={heroRef}>
+          <div className="lp-hero-bg-photo" aria-hidden="true" />
+          <div className="lp-hero-inner">
+            <span className="lp-pill">Healthcare cost transparency</span>
+            <h1 className="lp-serif lp-hero-title">Healthcare decisions deserve clarity.</h1>
+            <p className="lp-hero-sub">
+              Understand treatment costs, compare hospitals and make informed healthcare decisions with TRACE.
+            </p>
+            <div className="lp-hero-ctas">
+              <a href="#assistant" className="lp-btn-coral">Explore TRACE</a>
+              <Link to={user ? '/assistant' : '/login'} className="lp-btn-ghost-light">
+                {user ? 'Open Assistant' : 'Sign in'}
+              </Link>
             </div>
 
-            <form className="lp-modal-form" onSubmit={handleSignIn}>
-              <div className="lp-field">
-                <label htmlFor="signin-email" className="lp-label">
-                  {copy.email_label}
-                </label>
-                <div className="lp-input-wrap">
-                  <span className="material-symbols-outlined lp-input-icon" aria-hidden="true">
-                    mail
-                  </span>
-                  <input
-                    ref={emailRef}
-                    id="signin-email"
-                    type="email"
-                    required
-                    autoComplete="email"
-                    placeholder={copy.email_placeholder}
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="lp-input"
-                  />
+            {/* Faithful TRACE Dashboard Preview */}
+            <div className="lp-hero-dash-wrap">
+              <div className="lp-hero-glow" aria-hidden="true" />
+              <div className="lp-dash-frame">
+                <div className="lp-dash-chrome">
+                  <span className="lp-dot" style={{ background: '#FF6B57' }} />
+                  <span className="lp-dot" style={{ background: '#E5B84B' }} />
+                  <span className="lp-dot" style={{ background: '#3F8E6E' }} />
+                  <span className="lp-dash-pill">TRACE</span>
+                </div>
+                <div className="lp-dash-body">
+                  <aside className="lp-dash-sidebar" aria-hidden="true">
+                    <div className="lp-dash-nav-item is-active">Overview</div>
+                    <div className="lp-dash-nav-item">TRACE Assistant</div>
+                    <div className="lp-dash-nav-item">Cost Estimator</div>
+                    <div className="lp-dash-nav-item">Hospitals</div>
+                    <div className="lp-dash-nav-item">Compare</div>
+                    <div className="lp-dash-nav-item">Care Plans</div>
+                  </aside>
+                  <div className="lp-dash-main">
+                    <p className="lp-dash-kicker">Indore &amp; Bhopal • Live Platform Data</p>
+                    <h2 className="lp-serif lp-dash-heading">Your care, in clear numbers.</h2>
+                    <div className="lp-dash-cards">
+                      <div className="lp-dash-stat">
+                        <strong>{facilitiesCount}</strong>
+                        <span>Hospitals &amp; clinics indexed</span>
+                      </div>
+                      <div className="lp-dash-stat">
+                        <strong>{treatmentsCount}</strong>
+                        <span>Treatments with cost bands</span>
+                      </div>
+                      <div className="lp-dash-stat">
+                        <strong>{pricesCount}</strong>
+                        <span>Reference price entries</span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
-
-              <div className="lp-field">
-                <label htmlFor="signin-password" className="lp-label">
-                  {copy.password_label}
-                </label>
-                <div className="lp-input-wrap">
-                  <span className="material-symbols-outlined lp-input-icon" aria-hidden="true">
-                    lock
-                  </span>
-                  <input
-                    id="signin-password"
-                    type="password"
-                    required
-                    autoComplete="current-password"
-                    placeholder={copy.password_placeholder}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="lp-input"
-                  />
-                </div>
-              </div>
-
-              {error && <p className="lp-error">{error}</p>}
-
-              <button type="submit" disabled={busy} className="lp-cta-btn" style={{ width: '100%' }}>
-                <span>{busy ? copy.signing_in : copy.continue_btn}</span>
-              </button>
-
-              <div className="lp-demo-row">
-                <button type="button" className="lp-link-btn" onClick={handleDemoSignIn} disabled={busy}>
-                  {copy.demo_sign_in}
-                </button>
-                <Link to="/signup" className="lp-link-btn">
-                  {copy.create_account}
-                </Link>
-              </div>
-            </form>
+            </div>
           </div>
-        </div>
-      )}
+        </header>
+
+        {/* SECTION 1 — TRACE ASSISTANT */}
+        <section className="lp-section lp-section-mint" id="assistant">
+          <div className="lp-container lp-split">
+            <div className="lp-copy lp-reveal">
+              <p className="lp-eyebrow">01 TRACE Assistant</p>
+              <h2 className="lp-serif lp-h2">Healthcare questions deserve clear answers.</h2>
+              <p className="lp-lead">
+                Ask questions in English or Hindi about symptoms, treatment costs, or hospital choices. TRACE checks for emergency red flags first and guides you to the right care tool with transparent sources.
+              </p>
+              <Link to="/assistant" className="lp-btn-pine">Open Assistant</Link>
+            </div>
+
+            <div className="lp-stage lp-reveal">
+              <div className="lp-card">
+                <div className="lp-card-head">
+                  <div>
+                    <div className="lp-card-head-title">TRACE Assistant</div>
+                    <div className="lp-card-head-sub">Bilingual EN / HI • Emergency screening first</div>
+                  </div>
+                </div>
+                <div className="lp-card-body">
+                  <div className="lp-chat-stack">
+                    <div className="lp-msg lp-msg-user">
+                      I have knee pain while walking in Indore. What should I check?
+                    </div>
+                    <div className="lp-msg lp-msg-bot">
+                      <strong>Suggested specialty: Orthopedics</strong>
+                      <p style={{ margin: '6px 0 0' }}>
+                        No emergency red flags detected. You can estimate knee MRI or knee replacement costs in Indore and compare nearby hospitals side by side.
+                      </p>
+                      <div className="lp-source-chips">
+                        <span className="lp-chip-tag">See Hospitals</span>
+                        <span className="lp-chip-tag">Estimate Cost</span>
+                        <span className="lp-chip-tag">Build Care Plan</span>
+                      </div>
+                    </div>
+                  </div>
+                  <p className="lp-note-caption">
+                    Guidance only — TRACE never provides a medical diagnosis.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION 2 — COST ESTIMATOR */}
+        <section className="lp-section lp-section-soft" id="estimator">
+          <div className="lp-container lp-split lp-split-reverse">
+            <div className="lp-copy lp-reveal">
+              <p className="lp-eyebrow">02 Cost Estimator</p>
+              <h2 className="lp-serif lp-h2">Understand treatment costs before making decisions.</h2>
+              <p className="lp-lead">
+                Select a procedure and city to see an indicative cost range powered by TRACE&apos;s trained cost model, along with the main drivers such as hospital tier and room class.
+              </p>
+              <Link to={`/estimator?treatment=${estTreatment}&city=${estCity.toLowerCase()}`} className="lp-btn-pine">
+                Open Cost Estimator
+              </Link>
+            </div>
+
+            <div className="lp-stage lp-reveal">
+              <div className="lp-card">
+                <div className="lp-card-head">
+                  <div>
+                    <div className="lp-card-head-title">Cost Estimator</div>
+                    <div className="lp-card-head-sub">Indicative range — not a final hospital bill</div>
+                  </div>
+                </div>
+                <div className="lp-card-body">
+                  <p className="lp-dash-kicker" style={{ marginBottom: 8 }}>Treatment</p>
+                  <div className="lp-chip-group">
+                    {TREATMENT_OPTIONS.map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        className={`lp-choice-btn ${estTreatment === opt.id ? 'is-active' : ''}`}
+                        onClick={() => setEstTreatment(opt.id)}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <p className="lp-dash-kicker" style={{ marginBottom: 8 }}>City</p>
+                  <div className="lp-chip-group">
+                    {CITY_OPTIONS.map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        className={`lp-choice-btn is-coral ${estCity === c ? 'is-active' : ''}`}
+                        onClick={() => setEstCity(c)}
+                      >
+                        {c}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="lp-range-box">
+                    <p className="lp-dash-kicker">Indicative Private Semi-Private Range</p>
+                    <p className="lp-serif lp-range-amount">
+                      {estimate ? `${formatINR(estimate.low)} – ${formatINR(estimate.high)}` : 'Loading estimate...'}
+                    </p>
+                    <div className="lp-range-bar" aria-hidden="true">
+                      <div className="lp-range-fill" style={{ width: estCity === 'Indore' ? '62%' : '56%' }} />
+                    </div>
+                    <ul className="lp-driver-list">
+                      <li>✓ City factor ({estCity})</li>
+                      <li>✓ Hospital tier (Private / Trust / Government)</li>
+                      <li>✓ Room category (General / Semi-private / Private)</li>
+                    </ul>
+                  </div>
+                  <p className="lp-note-caption">
+                    Live TRACE API estimate. Actual bills vary by clinical complexity and hospital.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION 3 — HOSPITAL DISCOVERY */}
+        <section className="lp-section lp-section-mint" id="hospitals">
+          <div className="lp-container lp-split">
+            <div className="lp-copy lp-reveal">
+              <p className="lp-eyebrow">03 Hospital Discovery</p>
+              <h2 className="lp-serif lp-h2">Find hospitals with more confidence.</h2>
+              <p className="lp-lead">
+                Browse real indexed facilities across Indore and Bhopal by specialty, locality distance, emergency availability, and cost band with interactive Leaflet maps.
+              </p>
+              <Link to="/hospitals" className="lp-btn-pine">Explore Hospitals</Link>
+            </div>
+
+            <div className="lp-stage lp-reveal">
+              <div className="lp-card">
+                <div className="lp-card-head">
+                  <div>
+                    <div className="lp-card-head-title">Hospitals in TRACE</div>
+                    <div className="lp-card-head-sub">Real indexed facilities in Indore &amp; Bhopal</div>
+                  </div>
+                </div>
+                <div className="lp-hosp-grid">
+                  <div className="lp-hosp-list">
+                    {displayedHospitals.length ? (
+                      displayedHospitals.map((h, i) => (
+                        <button
+                          key={h.id}
+                          type="button"
+                          className={`lp-hosp-row ${selectedHospIdx === i ? 'is-selected' : ''}`}
+                          onClick={() => setSelectedHospIdx(i)}
+                        >
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                            <span className="lp-hosp-idx">{i + 1}</span>
+                            <div>
+                              <strong style={{ display: 'block', fontSize: '0.92rem' }}>{h.name}</strong>
+                              <small style={{ color: 'var(--lp-muted)' }}>
+                                {h.area}, {h.city} • {h.type}
+                              </small>
+                            </div>
+                          </div>
+                          <span className="lp-chip-tag">{h.price_band}</span>
+                        </button>
+                      ))
+                    ) : (
+                      <div className="lp-card-body">Loading hospitals...</div>
+                    )}
+                  </div>
+                  <div className="lp-map-preview" aria-label="Hospital map preview">
+                    {displayedHospitals.map((h, i) => (
+                      <span
+                        key={h.id}
+                        className={`lp-map-pin ${selectedHospIdx === i ? 'is-selected' : ''}`}
+                        style={mapPins[i % mapPins.length]}
+                        title={`${h.name} (${h.city})`}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION 4 — HOSPITAL COMPARISON */}
+        <section className="lp-section lp-section-soft" id="compare">
+          <div className="lp-container lp-split lp-split-reverse">
+            <div className="lp-copy lp-reveal">
+              <p className="lp-eyebrow">04 Hospital Comparison</p>
+              <h2 className="lp-serif lp-h2">Compare your options more clearly.</h2>
+              <p className="lp-lead">
+                Put up to three hospitals side by side for any treatment, weigh cost against distance and specialty fit, and share a read-only comparison link with family.
+              </p>
+              <Link to="/compare" className="lp-btn-pine">Compare Hospitals</Link>
+            </div>
+
+            <div className="lp-stage lp-reveal">
+              <div className="lp-card">
+                <div className="lp-card-head">
+                  <div>
+                    <div className="lp-card-head-title">Side-by-side Comparison</div>
+                    <div className="lp-card-head-sub">Real facilities &amp; indicative cost bands</div>
+                  </div>
+                </div>
+                <div style={{ overflowX: 'auto' }}>
+                  <table className="lp-compare-table">
+                    <thead>
+                      <tr>
+                        <th>Facility</th>
+                        <th>City</th>
+                        <th>Type</th>
+                        <th>Cost Band</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {displayedHospitals.map((h, idx) => (
+                        <tr key={h.id} className={idx === 1 ? 'is-highlight' : ''}>
+                          <td><strong>{h.name}</strong></td>
+                          <td>{h.city}</td>
+                          <td style={{ textTransform: 'capitalize' }}>{h.type}</td>
+                          <td style={{ textTransform: 'capitalize' }}>{h.price_band}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION 5 — OTHER REAL TRACE FEATURES */}
+        <section className="lp-section lp-section-dark" id="more-features">
+          <div className="lp-container">
+            <div className="lp-reveal" style={{ textAlign: 'center', maxWidth: 680, margin: '0 auto' }}>
+              <p className="lp-eyebrow">Also inside TRACE</p>
+              <h2 className="lp-serif lp-h2" style={{ color: '#FFFFFF' }}>
+                Everything you need for the full care journey.
+              </h2>
+              <p className="lp-lead" style={{ margin: '0 auto' }}>
+                Every tool below is live in TRACE and ready to use without leaving the platform.
+              </p>
+            </div>
+
+            <div className="lp-tools-grid lp-reveal">
+              <Link to="/plans" className="lp-tool-card">
+                <div>
+                  <h3>Care Plans</h3>
+                  <p>Track budget, hospital checklist, doctor questions, and export A4 PDF summaries.</p>
+                </div>
+                <span style={{ color: '#FF6B57', fontWeight: 600, fontSize: '0.86rem' }}>Open Care Plans →</span>
+              </Link>
+
+              <Link to="/reports" className="lp-tool-card">
+                <div>
+                  <h3>Report Reader</h3>
+                  <p>Paste lab reports to extract values, reference ranges, and plain-language explanations.</p>
+                </div>
+                <span style={{ color: '#FF6B57', fontWeight: 600, fontSize: '0.86rem' }}>Open Report Reader →</span>
+              </Link>
+
+              <Link to="/bill-check" className="lp-tool-card">
+                <div>
+                  <h3>Bill Checker</h3>
+                  <p>Compare hospital bill line items against city reference benchmarks and spot high charges.</p>
+                </div>
+                <span style={{ color: '#FF6B57', fontWeight: 600, fontSize: '0.86rem' }}>Open Bill Checker →</span>
+              </Link>
+
+              <Link to="/emergency" className="lp-tool-card">
+                <div>
+                  <h3>Emergency Guide</h3>
+                  <p>Instant access to 112 / 108 numbers and nearest emergency-capable hospitals.</p>
+                </div>
+                <span style={{ color: '#FF6B57', fontWeight: 600, fontSize: '0.86rem' }}>Open Emergency →</span>
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* FINAL CTA */}
+        <section className="lp-final-cta">
+          <div className="lp-container lp-reveal">
+            <p className="lp-eyebrow">Ready to begin</p>
+            <h2 className="lp-serif lp-final-title">Make your next healthcare decision with clarity.</h2>
+            <p className="lp-final-sub">
+              Create an account to save hospitals and care plans, or sign in to continue with TRACE.
+            </p>
+            <div className="lp-hero-ctas">
+              {user ? (
+                <Link to={user.role === 'admin' ? '/admin' : '/assistant'} className="lp-btn-coral">
+                  Open TRACE Assistant
+                </Link>
+              ) : (
+                <>
+                  <Link to="/signup" className="lp-btn-coral">Create account</Link>
+                  <Link to="/login" className="lp-btn-pine">Sign in</Link>
+                </>
+              )}
+            </div>
+          </div>
+        </section>
+      </div>
+
+      {/* Unchanged TRACE Footer */}
+      <Footer />
     </div>
   );
 }
