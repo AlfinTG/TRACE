@@ -21,6 +21,7 @@ from ..models import (
     ProviderOrganization,
     User,
 )
+from ..rate_limit import rate_limit
 from ..security import require_staff_or_admin, require_user
 
 router = APIRouter(prefix="/api/agent", tags=["agent"])
@@ -187,7 +188,7 @@ def close_session(
     return {"closed": True}
 
 
-@router.post("/message", status_code=status.HTTP_201_CREATED)
+@router.post("/message", status_code=status.HTTP_201_CREATED, dependencies=[Depends(rate_limit("agent_msg", 30, 60))])
 def send_message(payload: MessageIn, db: Session = Depends(get_db), user: User = Depends(require_agent_entitlement)):
     surface = payload.surface.strip().lower()
     if surface not in ("patient", "provider"):

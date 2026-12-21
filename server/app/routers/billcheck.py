@@ -11,6 +11,7 @@ import ai
 
 from ..database import get_db
 from ..models import BillCheckLog, User
+from ..rate_limit import rate_limit
 from ..security import get_current_user
 
 router = APIRouter(prefix="/api", tags=["bill-check"])
@@ -24,7 +25,7 @@ class BillCheckIn(BaseModel):
     lines: list[Any] | None = None
 
 
-@router.post("/bill-check")
+@router.post("/bill-check", dependencies=[Depends(rate_limit("bill_check", 30, 60))])
 def bill_check_route(payload: BillCheckIn, db: Session = Depends(get_db), user: User | None = Depends(get_current_user)):
     try:
         result = ai.bill_check(payload.treatment_id, payload.city, payload.hospital_type, payload.quoted_total, payload.lines)
