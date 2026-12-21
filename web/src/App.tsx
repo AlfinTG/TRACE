@@ -16,6 +16,7 @@ import Plans from './pages/Plans';
 import Profile from './pages/Profile';
 import Reports from './pages/Reports';
 import Sources from './pages/Sources';
+import SharedShortlist from './pages/SharedShortlist';
 
 function Shell({ children }: { children: React.ReactNode }) {
   const location = useLocation();
@@ -48,6 +49,7 @@ export default function App() {
       <Route path="/profile" element={<Shell><Profile /></Shell>} />
       <Route path="/sources" element={<Shell><Sources /></Shell>} />
       <Route path="/model-card" element={<Shell><ModelCard /></Shell>} />
+      <Route path="/shortlist/:token" element={<SharedShortlist />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
