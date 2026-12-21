@@ -180,12 +180,15 @@ export function AppHeader() {
         <div className="top-actions">
           <button
             type="button"
-            className="btn btn-ghost btn-small"
+            className="theme-toggle"
             onClick={() => setSearchOpen(true)}
             aria-label={lang === 'hi' ? 'खोजें (Ctrl+K)' : 'Search (Ctrl+K)'}
             title={lang === 'hi' ? 'खोजें (Ctrl+K)' : 'Search (Ctrl+K)'}
           >
-            ⌘K
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
           </button>
           <LangToggle />
           <ThemeToggle />
@@ -308,60 +311,65 @@ function GlobalSearchModal({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <div className="more-backdrop" onClick={onClose} role="presentation">
+    <div className="search-backdrop" onClick={onClose} role="presentation">
       <div
-        className="panel"
+        className="search-dialog"
         role="dialog"
         aria-modal="true"
         aria-label={lang === 'hi' ? 'तुरंत खोजें' : 'Instant Search'}
         onClick={(e) => e.stopPropagation()}
-        style={{ width: 'min(560px, 94vw)', margin: '10vh auto 0', padding: 18, maxHeight: '76vh', overflow: 'auto' }}
       >
-        <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
+        <div className="search-header">
+          <svg className="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
           <input
             ref={inputRef}
-            className="input"
+            className="search-input"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder={lang === 'hi' ? 'अस्पताल, इलाज या पेज खोजें...' : 'Search hospitals, treatments, or pages...'}
             aria-label={lang === 'hi' ? 'खोजें' : 'Search'}
           />
-          <button type="button" className="btn btn-ghost btn-small" onClick={onClose}>
-            {lang === 'hi' ? 'बंद करें' : 'Esc'}
+          <button type="button" className="search-esc" onClick={onClose}>
+            {lang === 'hi' ? 'बंद' : 'Esc'}
           </button>
         </div>
-        {results.length ? (
-          <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 6 }}>
-            {results.map((item, idx) => (
-              <li key={item.id}>
-                <button
-                  type="button"
-                  className={`btn btn-small ${idx === activeIdx ? 'btn-primary' : 'btn-ghost'}`}
-                  style={{ width: '100%', justifyContent: 'space-between', textAlign: 'left' }}
-                  onClick={() => {
-                    navigate(item.to);
-                    onClose();
-                  }}
-                >
-                  <span>{item.label}</span>
-                  <span style={{ opacity: 0.75, fontSize: '0.82rem' }}>{item.sub}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <div>
-            <p className="empty-note">
-              {lang === 'hi' ? 'कोई परिणाम नहीं मिला। इनमें से एक आज़माएँ:' : 'No results found. Try one of these:'}
-            </p>
-            <div className="chip-row" style={{ marginTop: 8 }}>
-              <button type="button" className="chip" onClick={() => setQuery('Knee')}>Knee replacement</button>
-              <button type="button" className="chip" onClick={() => setQuery('Indore')}>Indore</button>
-              <button type="button" className="chip" onClick={() => setQuery('Emergency')}>Emergency</button>
+        <div className="search-body">
+          {results.length ? (
+            <ul className="search-list">
+              {results.map((item, idx) => (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    className={`search-item ${idx === activeIdx ? 'is-active' : ''}`}
+                    onMouseEnter={() => setActiveIdx(idx)}
+                    onClick={() => {
+                      navigate(item.to);
+                      onClose();
+                    }}
+                  >
+                    <span className="search-item-label">{item.label}</span>
+                    <span className="search-badge">{item.sub}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="search-empty">
+              <p className="empty-note">
+                {lang === 'hi' ? 'कोई परिणाम नहीं मिला। इनमें से एक आज़माएँ:' : 'No results found. Try one of these:'}
+              </p>
+              <div className="chip-row" style={{ marginTop: 10 }}>
+                <button type="button" className="chip" onClick={() => setQuery('Knee')}>Knee replacement</button>
+                <button type="button" className="chip" onClick={() => setQuery('Indore')}>Indore</button>
+                <button type="button" className="chip" onClick={() => setQuery('Emergency')}>Emergency</button>
+              </div>
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </div>
   );
