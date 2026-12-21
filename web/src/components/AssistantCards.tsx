@@ -18,29 +18,60 @@ export function HealthcareBot({
   state?: BotState;
   size?: 'sm' | 'lg';
 }) {
-  const px = size === 'lg' ? 84 : 38;
+  const px = size === 'lg' ? 104 : 42;
   return (
     <div className={`ga-bot ga-bot--${size} ga-bot--${state}`} aria-hidden="true">
       <span className="ga-bot-halo" />
-      <svg width={px} height={px} viewBox="0 0 84 84" fill="none" className="ga-bot-svg">
+      <svg width={px} height={px} viewBox="0 0 120 120" fill="none" className="ga-bot-svg">
         <defs>
-          <linearGradient id="botBody" x1="16" y1="12" x2="68" y2="74" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#164A68" />
-            <stop offset="100%" stopColor="#092436" />
-          </linearGradient>
+          <radialGradient id="botBadgeBg" cx="35%" cy="30%" r="75%">
+            <stop offset="0%" stopColor="#E6F0EA" />
+            <stop offset="100%" stopColor="#9EC1B4" />
+          </radialGradient>
         </defs>
-        <circle cx="42" cy="42" r="36" fill="url(#botBody)" stroke="#2B5B78" strokeWidth="1.5" />
-        <rect x="21" y="28" width="42" height="26" rx="13" fill="#071B29" stroke="#366E8F" strokeWidth="1.4" />
-        <circle cx="33.5" cy="41" r="3.4" fill="#B9F52B" className="ga-bot-eye" />
-        <circle cx="50.5" cy="41" r="3.4" fill="#B9F52B" className="ga-bot-eye" />
+
+        {/* Circular badge */}
+        <circle cx="60" cy="64" r="44" fill="url(#botBadgeBg)" stroke="#D5E4DC" strokeWidth="2.5" />
+
+        {/* Doctor coat & stethoscope */}
         <path
-          d="M36 47.5C37.8 49.3 46.2 49.3 48 47.5"
-          stroke="#8FA6B3"
-          strokeWidth="1.8"
-          strokeLinecap="round"
+          d="M27 98C30 83 41 77 60 77C79 77 90 83 93 98C85 104 73 108 60 108C47 108 35 104 27 98Z"
+          fill="#FFFFFF"
         />
-        <rect x="38.5" y="16" width="7" height="7" rx="3.5" fill="#B9F52B" />
-        <path d="M42 19.5V28" stroke="#366E8F" strokeWidth="1.6" />
+        <path d="M47 78L60 95L73 78" fill="#5D8A7B" />
+        <path d="M47 78L53 91L60 85L67 91L73 78" fill="#F1F6F1" />
+        {/* Stethoscope */}
+        <path d="M44 78C40 85 40 93 43 97" stroke="#153D35" strokeWidth="2.6" strokeLinecap="round" />
+        <path d="M76 78C80 84 80 90 78 94" stroke="#153D35" strokeWidth="2.6" strokeLinecap="round" />
+        <circle cx="78" cy="96" r="4" fill="#F1F6F1" stroke="#153D35" strokeWidth="2.2" />
+        {/* Coral medical cross on coat */}
+        <path d="M68 94H74M71 91V97" stroke="#F47763" strokeWidth="2.6" strokeLinecap="round" />
+
+        {/* Antenna */}
+        <path d="M60 22V32" stroke="#153D35" strokeWidth="2.6" strokeLinecap="round" />
+        <circle cx="60" cy="18" r="5.5" fill="#F47763" />
+
+        {/* Ear cups */}
+        <rect x="21" y="47" width="8" height="16" rx="4" fill="#FFFFFF" />
+        <rect x="91" y="47" width="8" height="16" rx="4" fill="#FFFFFF" />
+
+        {/* Head & visor */}
+        <rect x="27" y="31" width="66" height="47" rx="22" fill="#FFFFFF" />
+        <rect x="34" y="38" width="52" height="33" rx="15" fill="#153D35" />
+
+        {/* Happy eyes & smile */}
+        <path d="M43 52C44.5 48.5 50 48.5 51.5 52" stroke="#FFFFFF" strokeWidth="2.8" strokeLinecap="round" />
+        <path d="M68.5 52C70 48.5 75.5 48.5 77 52" stroke="#FFFFFF" strokeWidth="2.8" strokeLinecap="round" />
+        <path d="M55 59C57 62 63 62 65 59" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" />
+
+        {/* Floating speech bubble with coral cross */}
+        <path
+          d="M84 28C84 24.686 86.686 22 90 22H106C109.314 22 112 24.686 112 28V39C112 42.314 109.314 45 106 45H95L90 49V45C86.686 45 84 42.314 84 39V28Z"
+          fill="#FFFFFF"
+          stroke="#D5E4DC"
+          strokeWidth="1.2"
+        />
+        <path d="M93.5 33.5H102.5M98 29V38" stroke="#F47763" strokeWidth="3.2" strokeLinecap="round" />
       </svg>
       {state === 'completed' ? <span className="ga-bot-check">✓</span> : null}
     </div>

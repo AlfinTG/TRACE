@@ -138,7 +138,7 @@ export default function Footer() {
             );
           })}
           {ports.map((pt, idx) => (
-            <circle key={idx} cx={pt.x} cy={pt.y} r={3.5} fill="#B9F52B" />
+            <circle key={idx} cx={pt.x} cy={pt.y} r={3.5} fill="#F47763" />
           ))}
         </svg>
 

@@ -127,12 +127,12 @@ function escapeHtml(text: string): string {
 }
 
 function makeMarkerIcon(emergency?: boolean, selected?: boolean) {
-  const bg = emergency ? '#B9F12F' : '#0B3048';
-  const fg = emergency ? '#0B3048' : '#F2F0E9';
-  const border = selected ? '#B9F12F' : emergency ? '#0B3048' : '#F2F0E9';
+  const bg = emergency ? '#F47763' : '#153D35';
+  const fg = emergency ? '#153D35' : '#F1F6F1';
+  const border = selected ? '#F47763' : emergency ? '#153D35' : '#F1F6F1';
   const size = selected ? 38 : 32;
   const shadow = selected
-    ? '0 0 0 4px rgba(185, 241, 47, 0.35), 0 8px 18px rgba(0, 0, 0, 0.45)'
+    ? '0 0 0 4px rgba(244, 119, 99, 0.35), 0 8px 18px rgba(0, 0, 0, 0.45)'
     : '0 4px 12px rgba(0, 0, 0, 0.4)';
 
   return L.divIcon({

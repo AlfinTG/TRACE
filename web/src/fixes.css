@@ -4,24 +4,24 @@
 .form-panel.plans-form .input,
 .form-panel.plans-form .select,
 .form-panel.plans-form .textarea {
-  color: #F2F0E9;
+  color: var(--ink);
 }
 
 [data-theme='light'] .form-panel.plans-form .input,
 [data-theme='light'] .form-panel.plans-form .select,
 [data-theme='light'] .form-panel.plans-form .textarea {
-  background-color: #F2F0E9;
-  color: #0B3048;
-  border-color: rgba(11, 48, 72, 0.28);
+  background-color: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
 }
 
 [data-theme='light'] .form-panel.plans-form .select {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230B3048' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23153D35' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
 }
 
 [data-theme='light'] .form-panel.plans-form .input::placeholder,
 [data-theme='light'] .form-panel.plans-form .textarea::placeholder {
-  color: rgba(11, 48, 72, 0.55);
+  color: var(--muted);
 }
 
 /* ALF-65: keep the landing room toggle readable at every width. */

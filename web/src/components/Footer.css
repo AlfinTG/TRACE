@@ -1,12 +1,12 @@
 /* Minimal animated circuit-node footer for TRACE */
 .tr-footer {
   position: relative;
-  background-color: #082030;
-  border-top: 1px solid #2B4A60;
+  background-color: #102B26;
+  border-top: 1px solid #36574D;
   border-top-left-radius: 28px;
   border-top-right-radius: 28px;
   margin-top: 24px;
-  color: #EAF2F5;
+  color: #F1F6F1;
   font-family: 'Commissioner', sans-serif;
   overflow: hidden;
 }
@@ -41,14 +41,14 @@
 
 .tr-wire-base {
   fill: none;
-  stroke: #234156;
+  stroke: #36574D;
   stroke-width: 1.25;
   transition: stroke 200ms ease-out, opacity 200ms ease-out;
 }
 
 .tr-wire-flow {
   fill: none;
-  stroke: rgba(185, 245, 43, 0.32);
+  stroke: rgba(244, 119, 99, 0.32);
   stroke-width: 1.4;
   stroke-dasharray: 6 18;
   stroke-linecap: round;
@@ -57,9 +57,9 @@
 
 .tr-wire-active {
   fill: none;
-  stroke: #B9F52B;
+  stroke: #F47763;
   stroke-width: 1.75;
-  filter: drop-shadow(0 0 6px rgba(185, 245, 43, 0.65));
+  filter: drop-shadow(0 0 6px rgba(244, 119, 99, 0.65));
   transition: opacity 180ms ease-out;
 }
 
@@ -100,8 +100,8 @@
   position: relative;
   width: 100%;
   border-radius: 14px;
-  background-color: #0D3045;
-  border: 1px solid #2B4A60;
+  background-color: #153D35;
+  border: 1px solid #36574D;
   padding: 20px 22px;
   box-shadow: 0 20px 50px -24px rgba(0, 0, 0, 0.6);
 }
@@ -120,26 +120,26 @@
   font-family: 'Spline Sans Mono', monospace;
   font-size: 11px;
   letter-spacing: 0.08em;
-  color: #8FA6B3;
+  color: #D5E4DC;
 }
 
 .tr-hub-dot {
   width: 7px;
   height: 7px;
   border-radius: 9999px;
-  background-color: #B9F52B;
+  background-color: #F47763;
   animation: tr-hub-pulse 2.2s ease-out infinite;
 }
 
 @keyframes tr-hub-pulse {
-  0% { box-shadow: 0 0 0 0 rgba(185, 245, 43, 0.65); }
-  100% { box-shadow: 0 0 0 8px rgba(185, 245, 43, 0); }
+  0% { box-shadow: 0 0 0 0 rgba(244, 119, 99, 0.65); }
+  100% { box-shadow: 0 0 0 8px rgba(244, 119, 99, 0); }
 }
 
 .tr-hub-ver {
   font-family: 'Spline Sans Mono', monospace;
   font-size: 11px;
-  color: #6B8594;
+  color: #D5E4DC;
 }
 
 .tr-hub-title-row {
@@ -155,7 +155,7 @@
   font-size: 21px;
   font-weight: 700;
   letter-spacing: -0.02em;
-  color: #FFFFFF;
+  color: #F1F6F1;
 }
 
 .tr-hub-tag {
@@ -163,9 +163,9 @@
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.08em;
-  color: #B9F52B;
-  border: 1px solid rgba(185, 245, 43, 0.45);
-  background: rgba(185, 245, 43, 0.08);
+  color: #F47763;
+  border: 1px solid rgba(244, 119, 99, 0.45);
+  background: rgba(244, 119, 99, 0.08);
   border-radius: 5px;
   padding: 2px 7px;
 }
@@ -174,7 +174,7 @@
   margin: 0;
   font-size: 13.5px;
   line-height: 20px;
-  color: #8FA6B3;
+  color: #D5E4DC;
 }
 
 /* Social nodes row */
@@ -192,17 +192,17 @@
   width: 34px;
   height: 34px;
   border-radius: 9999px;
-  background-color: #0D3045;
-  border: 1px solid #2B4A60;
-  color: #8FA6B3;
+  background-color: #153D35;
+  border: 1px solid #36574D;
+  color: #D5E4DC;
   cursor: default;
   transition: border-color 150ms ease-out, color 150ms ease-out, transform 150ms ease-out, box-shadow 150ms ease-out;
 }
 .tr-social-node:hover {
-  border-color: #B9F52B;
-  color: #B9F52B;
+  border-color: #F47763;
+  color: #F47763;
   transform: translateY(-2px);
-  box-shadow: 0 0 12px rgba(185, 245, 43, 0.25);
+  box-shadow: 0 0 12px rgba(244, 119, 99, 0.25);
 }
 
 /* Link columns */
@@ -212,7 +212,7 @@
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.1em;
-  color: #B9F52B;
+  color: #F47763;
 }
 
 .tr-node-list {
@@ -230,23 +230,23 @@
   gap: 10px;
   font-size: 14px;
   line-height: 20px;
-  color: #CBD9E1;
+  color: #F1F6F1;
   cursor: default;
   transition: color 150ms ease-out;
 }
 .tr-node-item:hover {
-  color: #FFFFFF;
+  color: #F1F6F1;
 }
 .tr-node-item:hover .tr-node-bullet {
-  background-color: #B9F52B;
-  box-shadow: 0 0 0 4px rgba(185, 245, 43, 0.2);
+  background-color: #F47763;
+  box-shadow: 0 0 0 4px rgba(244, 119, 99, 0.2);
 }
 
 .tr-node-bullet {
   width: 7px;
   height: 7px;
   border-radius: 9999px;
-  background-color: #3A5E75;
+  background-color: #36574D;
   flex-shrink: 0;
   transition: background-color 150ms ease-out, box-shadow 150ms ease-out;
 }
@@ -264,29 +264,29 @@
   align-items: center;
   gap: 8px;
   font-size: 13px;
-  color: #CBD9E1;
+  color: #F1F6F1;
   font-family: 'Spline Sans Mono', monospace;
 }
 .tr-contact-line--muted {
-  color: #8FA6B3;
+  color: #D5E4DC;
   font-family: 'Commissioner', sans-serif;
 }
 .tr-contact-icon {
   font-size: 16px;
-  color: #B9F52B;
+  color: #F47763;
 }
 
 .tr-update-form {
   display: flex;
   align-items: center;
   border-radius: 10px;
-  background-color: #0D3045;
-  border: 1px solid #2B4A60;
+  background-color: #153D35;
+  border: 1px solid #36574D;
   padding: 5px 5px 5px 14px;
   transition: border-color 150ms ease-out;
 }
 .tr-update-form:focus-within {
-  border-color: #B9F52B;
+  border-color: #F47763;
 }
 
 .tr-update-input {
@@ -294,13 +294,13 @@
   min-width: 0;
   border: 0;
   background: transparent;
-  color: #FFFFFF;
+  color: #F1F6F1;
   font-family: 'Spline Sans Mono', monospace;
   font-size: 12.5px;
   outline: none;
 }
 .tr-update-input::placeholder {
-  color: #6B8594;
+  color: #D5E4DC;
 }
 
 .tr-update-btn {
@@ -311,20 +311,20 @@
   height: 32px;
   border: 0;
   border-radius: 7px;
-  background-color: #B9F52B;
-  color: #0D3045;
+  background-color: #F47763;
+  color: #153D35;
   cursor: pointer;
   flex-shrink: 0;
   transition: background-color 150ms ease-out;
 }
 .tr-update-btn:hover {
-  background-color: #D7FF84;
+  background-color: #F79282;
 }
 
 .tr-update-note {
   margin: 8px 0 0;
   font-size: 12px;
-  color: #B9F52B;
+  color: #F47763;
 }
 
 .tr-footer-bottom {
@@ -332,14 +332,14 @@
   z-index: 1;
   margin-top: 36px;
   padding-top: 18px;
-  border-top: 1px solid rgba(43, 74, 96, 0.55);
+  border-top: 1px solid rgba(54, 87, 77, 0.7);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   font-size: 12px;
-  color: #6B8594;
+  color: #D5E4DC;
 }
 
 @media (prefers-reduced-motion: reduce) {
