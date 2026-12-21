@@ -744,7 +744,38 @@
 /* Hospital Discovery Preview */
 .lp-hosp-grid {
   display: grid;
-  grid-template-columns: 1.2fr 0.9fr;
+  grid-template-columns: 1.1fr 1fr;
+}
+
+.lp-hosp-map {
+  border-left: 1px solid var(--lp-sage);
+  min-width: 0;
+  background: #DCE9E1;
+}
+
+.lp-hosp-map .map-wrap {
+  height: 100%;
+}
+
+.lp-hosp-map .map-canvas {
+  border-radius: 0;
+  border: 0;
+}
+
+.lp-hosp-map .map-note {
+  padding: 6px 12px;
+  margin: 0;
+  font-size: 0.74rem;
+  color: var(--lp-muted);
+  background: var(--lp-mint-soft);
+  border-top: 1px solid var(--lp-sage);
+}
+
+@media (max-width: 768px) {
+  .lp-hosp-map {
+    border-left: 0;
+    border-top: 1px solid var(--lp-sage);
+  }
 }
 
 .lp-hosp-list {

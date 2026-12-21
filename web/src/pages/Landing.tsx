@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { HealthcareBot } from '../components/AssistantCards';
 import Footer from '../components/Footer';
+import MapView from '../components/MapView';
 import { TraceLogo } from '../components/Shell';
 import { api } from '../lib/api';
 import { formatINR } from '../lib/logic';
@@ -263,17 +264,12 @@ export default function Landing() {
   }, []);
 
   const displayedHospitals = useMemo(() => hospitals.slice(0, 3), [hospitals]);
+  const selectedHospitalId = displayedHospitals[selectedHospIdx]?.id ?? null;
   const dashOffset = Math.max(0, pathLength * (1 - scrollProgress));
 
   const facilitiesCount = stats?.counts?.facilities ?? 21;
   const treatmentsCount = stats?.counts?.treatments ?? 15;
   const pricesCount = stats?.counts?.price_entries ?? 315;
-
-  const mapPins = [
-    { top: '28%', left: '38%' },
-    { top: '52%', left: '66%' },
-    { top: '74%', left: '44%' },
-  ];
 
   return (
     <div className="lp-root" id="top">
@@ -599,15 +595,25 @@ export default function Landing() {
                       <div className="lp-card-body">Loading hospitals...</div>
                     )}
                   </div>
-                  <div className="lp-map-preview" aria-label="Hospital map preview">
-                    {displayedHospitals.map((h, i) => (
-                      <span
-                        key={h.id}
-                        className={`lp-map-pin ${selectedHospIdx === i ? 'is-selected' : ''}`}
-                        style={mapPins[i % mapPins.length]}
-                        title={`${h.name} (${h.city})`}
-                      />
-                    ))}
+                  <div className="lp-hosp-map">
+                    <MapView
+                      items={displayedHospitals.map((h) => ({
+                        id: h.id,
+                        name: h.name,
+                        lat: h.lat,
+                        lon: h.lon,
+                        city: h.city,
+                      }))}
+                      height={270}
+                      emptyLabel="Loading map..."
+                      failLabel="Map tiles unavailable offline."
+                      noteLabel="OpenStreetMap • Real facility coordinates"
+                      selectedId={selectedHospitalId}
+                      onSelect={(id) => {
+                        const idx = displayedHospitals.findIndex((x) => x.id === id);
+                        if (idx >= 0) setSelectedHospIdx(idx);
+                      }}
+                    />
                   </div>
                 </div>
               </div>
